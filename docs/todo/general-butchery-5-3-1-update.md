@@ -4,7 +4,7 @@ Update Butchery from `butchery-5.2-forge-1.20.1.jar` to `butchery-5.3.1-forge-1.
 
 - **Feature:** `general` (touches butchery-jei, carcass-butchering, fishing, mod-configs, guides and structures; the jar diff below shows the rest unaffected)
 - **Added:** 2026-11-28
-- **Progress:** 4/12 (keep in sync with the row in [../TODO.md](../TODO.md))
+- **Progress:** 5/12 (keep in sync with the row in [../TODO.md](../TODO.md))
 
 ## Decisions
 
@@ -54,7 +54,7 @@ From the file page and a name-and-data diff of the two jars (2026-11-28, no code
 - [ ] Compare JEI page counts with 5.2 (acid 27, skull 8, plus carcass, tanning, blood, bone meal, cleaning and salt)
 - [ ] [fishing](../features/fishing.md): the mixin targets still exist, but `ButcheryCarcassMixin` is `@Pseudo` and fails silently. Catch and kill a cod, salmon and pufferfish in game and confirm that no carcass drops
 - [ ] New content: keep the elder spike trap and the `hunter` enchantment as shipped, and document both. Check whether `butchery:dragon` spawns on its own (the jar ships no biome modifier for it)
-- [ ] [guides](../features/guides.md): run `/winterheart dump_ids`, copy the result over `tools/guide_editor/registry_ids.json`, and validate `datapacks/winterheart_guides/data/winterheart/guides/guides.json` in the guide editor
+- [x] [guides](../features/guides.md): run `/winterheart dump_ids`, copy the result over `tools/guide_editor/registry_ids.json`, and validate `datapacks/winterheart_guides/data/winterheart/guides/guides.json` in the guide editor
 - [ ] In-game spot checks: butcher a cow on the ground and on a hook, drain and butcher an enderman, pour acid on a horse and a wolf, hammer an iron golem head, open every Winterheart Butchery JEI page
 - [ ] Update every touched feature doc's Changes, re-read the changed logic behind [carcass-butchering](../features/carcass-butchering.md), correct the spec and mark it as covering 5.3.1, and add a CHANGELOG.md line with the jar name and version. Hand the player corpse findings to the [articulation todo](butchery-articulation-random-cut-order.md)
 
