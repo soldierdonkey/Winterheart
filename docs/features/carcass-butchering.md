@@ -1,6 +1,6 @@
 # carcass-butchering
 
-Clean-room behaviour spec of how Butchery (`butchery-5.2-forge-1.20.1.jar`) turns a dead animal into a carcass and then into items. It is written so that someone who has never looked inside that jar can build the same behaviour, for example for [butchery-compat](../todo/butchery-compat-deer-mod.md). Winterheart does not implement any of it; [butchery-jei](butchery-jei.md) only displays it.
+Clean-room behaviour spec of how Butchery (`butchery-5.3.1-forge-1.20.1.jar`) turns a dead animal into a carcass and then into items. It is written so that someone who has never looked inside that jar can build the same behaviour, for example for [butchery-compat](../todo/butchery-compat-deer-mod.md). Winterheart does not implement any of it; [butchery-jei](butchery-jei.md) only displays it.
 
 ## Files
 
@@ -11,7 +11,7 @@ Clean-room behaviour spec of how Butchery (`butchery-5.2-forge-1.20.1.jar`) turn
 
 ### Clean-room rules
 
-- **Source:** static reading of the 5.2 jar (data files, in-game guide book, compiled logic) and `config/Butchery.toml`. Nothing here was confirmed in a running game.
+- **Source:** static reading of the 5.2 jar (data files, in-game guide book, compiled logic) and `config/Butchery.toml`, then of the 5.3.1 logic where it differs. The cow's bleed time and blood amount and all its butchering stages were confirmed in a running game on 5.3.1; the rest was not.
 - **Contents:** behaviour, numbers and public IDs only. No code, class names, models, textures, hitbox shapes or text from Butchery, which is All Rights Reserved.
 - **Implementers:** work from this document. Don't open or decompile the jar. Whoever wrote or extends this spec from the jar should not write the implementation. If something is missing, ask for the spec to be extended.
 - **Scope:** the **cow** is the reference animal. Other species differ in drops and sometimes in stages and tools, and this spec does not describe them, apart from the [player corpse](#player-corpse-531).
@@ -52,7 +52,7 @@ When an entity in the cow tag dies, a carcass drops only if all of these hold:
 
 1. It is not a baby.
 2. The species switch (`Cow Carcass`) is on.
-3. If `Only Cleavers Drop Carcasses` is on, the killer's main hand holds a cleaver or an item with Butchery's Butcher's Touch enchantment. If the setting is off, any death counts, including deaths with no killer.
+3. If `Only Cleavers Drop Carcasses` is on, the killer's main hand holds an item in `butchery:cleaver` (Butchery's own cleavers, not the whole `forge:cleaver` tag) or one with the Butcher or Hunter enchantment (`butchery:butcherstouch`, `butchery:hunter`). With `Farmers Delight Knives Drop Carcasses` also on, an item in `farmersdelight:tools/knives` counts too. If the first setting is off, any death counts, including deaths with no killer.
 
 Then:
 
@@ -63,14 +63,7 @@ If the conditions fail, vanilla drops are left alone.
 
 ### 2. Carrying
 
-While `Weighted Carcasses` is on, a non-creative player with a carcass anywhere in their inventory gets Slowness, refreshed every tick. Carcasses are tagged light (`butchery:weighted_carcass_l`) or heavy (`butchery:weighted_carcass_ll`). Fresh and drained cow carcasses are heavy.
-
-| Player's Strength | Light | Heavy |
-| --- | --- | --- |
-| none | Slowness I | Slowness II |
-| Strength I | none | Slowness I |
-| Strength II | none | none |
-| Strength III or higher | none | Slowness II (see Gotchas) |
+Carrying a carcass has no effect. Butchery 5.3 switched carcass weight off "temporarily", so `Weighted Carcasses` does nothing. Carcasses are still tagged light (`butchery:weighted_carcass_l`) or heavy (`butchery:weighted_carcass_ll`); cow carcasses are heavy. Up to 5.2 a non-creative player carrying one got Slowness I (light) or II (heavy), one level less per Strength level.
 
 ### 3. Placing and hanging
 
@@ -82,22 +75,23 @@ A drained carcass counts as drained however it was placed.
 
 ### 4. Bleeding
 
-**Trigger:** right-click a fresh, **hanging** carcass with a cleaver in the main hand, while it is not already bleeding. The cleaver takes no damage.
+**Trigger:** right-click a fresh, **hanging** carcass with a cleaver in the main hand, while it is not already bleeding. On a lying carcass nothing happens. The cleaver takes no damage.
 
 On the click: arm swing, a sweep-attack sound and a sticky (honey block) hit sound. The carcass is marked as bleeding.
 
 **Timed bleed** (`Instant Bleeding` off):
 
-- Blood drip particles fall from the carcass for about the whole duration: several in the first second, then one about every 28 ticks.
-- Every 45 ticks, starting immediately, 50 mB of blood goes into a grate below, for 20 transfers (1000 mB in total).
-- After 900 ticks (45 s) the block becomes a drained, hanging carcass with the same facing.
-- If the carcass is removed before then, no further blood is transferred and nothing converts.
+- Progress is saved with the carcass and advances only while it ticks: it pauses when the world is closed or the chunk unloaded, and resumes afterwards.
+- Blood drip particles fall about every 28 ticks, a few at a time.
+- 50 mB of blood goes into a grate below at ticks 45, 90, and so on up to 900: 20 transfers, 1000 mB in total.
+- At tick 900 (45 s) the block becomes a drained, hanging carcass with the same facing.
+- If the carcass is removed before then, no further blood is transferred, and a new carcass in the same place starts from nothing.
 
-**Instant bleed** (`Instant Bleeding` on): on the click the carcass becomes drained, 1000 mB goes into a grate below at once, and one particle burst plays.
+**Instant bleed** (`Instant Bleeding` on): on the click the carcass becomes drained, one particle burst plays, and only 50 mB goes into a grate below (5.2 gave 1000 mB; static reading).
 
-**Blood grate:** the carcass looks straight down up to 16 blocks and uses the first grate that is set to accept its blood. Blocks in between don't matter. The fluid is `butchery:blood`. The grate has other modes for other mods' blood, cycled with Butchery's butcher's papers item.
+**Blood grate:** the carcass looks straight down up to 16 blocks and uses the first grate that is set to accept its blood. Blocks in between don't matter. The fluid is `butchery:blood`. Collecting other mods' blood from it is chosen by sneak-right-clicking with an empty bucket or bottle (Butchery's 5.3 changelog; not traced).
 
-**Blood puddle** (`Blood Puddle` on): 40 ticks after a cleaver click on a fresh carcass, if there is no grate within 16 blocks below, a puddle block appears on the first floor below. With `Blood Spread` on it can then grow. The spreading pattern was not traced.
+**Blood puddle** (`Blood Puddle` on): 40 ticks after a cleaver click on a fresh carcass, if there is no grate within 16 blocks below, a puddle block appears on the first floor below. With `Blood Spread` on it can then grow into the blocks around it, up to 3x3.
 
 ### 5. Butchering stages
 
@@ -165,7 +159,7 @@ Other species and their special tools (hacksaws, hammers), boss carcasses, butch
 
 ## Player corpse (5.3.1)
 
-How `butchery-5.3.1-forge-1.20.1.jar` butchers `butchery:playercorpse`. Unlike the rest of this spec, it was read from 5.3.1 and checked in a running game. Tools are cleavers (`forge:cleaver` or `c:cleaver`).
+How `butchery-5.3.1-forge-1.20.1.jar` butchers `butchery:playercorpse`, read from the jar and checked in a running game. Tools are cleavers (`forge:cleaver` or `c:cleaver`).
 
 - **One block for both conditions.** Bleeding does not swap the block. The drained condition is the `isDrained` flag, kept in the block's saved data and on the item.
 - **Placing:** as an ordinary block it lies (`blockstate` 0). Right-clicking a hook or rope with it hangs it (`blockstate` 1).
@@ -255,14 +249,16 @@ All in `config/Butchery.toml`. "Pack" is the value Winterheart ships.
 | `Cow Carcass` | `Mobs` | true | Cows drop carcasses |
 | `Only Cleavers Drop Carcasses` | `General` | false | Restrict carcass drops to cleaver or Butcher's Touch kills |
 | `Instant Bleeding` | `General` | false | Skip the 45 s bleed |
+| `Farmers Delight Knives Drop Carcasses` | `Farmers Delight Compatibility` | false | Knives count as cleavers for carcass drops |
 | `Organs` | `General` | true | Organ drops in cuts 1–3 |
-| `Weighted Carcasses` | `General` | true | Carry slowness |
+| `Weighted Carcasses` | `General` | true | Nothing in 5.3.1 (was carry slowness) |
 | `Looting Enchantment` | `General` | true | Looting bonus rolls |
 | `Blood Puddle` | `General` | true | Puddles when no grate is below |
 | `Blood Spread` | `General` | true | Puddles can spread |
 
 ## Changes
 
+- 2026-11-29: Brought the cow spec up to 5.3.1 by re-reading the logic that differs: who counts as a cleaver kill, no carcass weight, a bleed that is saved with the carcass and starts transferring at tick 45, 50 mB when instant, no bleeding of lying carcasses, 3x3 puddles. Tested in game with a temporary probe mod, since removed: a hung cow drained with 1000 mB in the grate, and butchered hanging and lying with the stages above. Carcass drops, puddles, instant bleeding and breaking were not tried.
 - 2026-11-29: Added [Player corpse (5.3.1)](#player-corpse-531). Read from the 5.3.1 jar, then tested in a copy of `New World` with a temporary probe mod, since removed: hung, bled, and butchered all 11 clicks hanging and all 10 lying, picked a drained corpse up and laid it down, and broke a part-butchered one. Stages and drops matched. Looting not tested.
 - 2026-11-26: Wrote the spec from `butchery-5.2-forge-1.20.1.jar`. Documentation only; nothing was tested in game.
 - 2026-11-26: Added the planned [JEI support](#jei-support-planned) for custom butchering, and the hanging first cut gotcha, found by static reading.
@@ -272,12 +268,7 @@ All in `config/Butchery.toml`. "Pack" is the value Winterheart ships.
 Observed in Butchery, or inferred from its logic where marked. An implementation does not need to copy these.
 
 - **Drop cleanup is too broad:** it deletes all raw beef and leather item entities within 20 blocks, including ones players dropped.
-- **Hanging first cut:** on a hanging cow, stage 3 asks for its loot table under an ID that doesn't exist, so only the organ drops appear. A lying cow gives the full stage 3 drops.
+- **Hanging first cut:** on a hanging cow, stage 3 asks for its loot table under an ID that doesn't exist, so only the organ drops appear. A lying cow gives the full stage 3 drops. Confirmed in game on 5.3.1.
 - **Looting I does nothing**, and so do levels above III.
-- **Strength III or higher** brings back full heavy-carcass slowness.
-- **Lying fresh carcass:** a cleaver click does nothing visible but still marks it as bleeding and can leave a puddle.
-- **Repeat clicks** on a fresh carcass, even one already bleeding, can each trigger a puddle.
-- **Replaced carcass:** the 45 s finish timer only checks that a hanging fresh cow carcass is at that position, so a replacement can drain early.
-- **Stuck bleed (inferred):** the bleeding mark is saved with the block but the timer is not, so a carcass that is bleeding when the world closes should never finish. Breaking and rehanging it should reset it.
 - **Dual-purpose knives:** Butchery puts `#farmersdelight:tools/knives` in both tool tags. An item in both is treated as a cleaver, so it can never skin. This reaches Winterheart, which ships `FarmersDelight-1.20.1-1.3.4.jar` and does not override those tags.
 - **Creative mode** still wears down the tool when butchering.
