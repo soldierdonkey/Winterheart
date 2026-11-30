@@ -30,6 +30,7 @@ The golem heads are also in `butchery:heads`, but `butchery:unbreakable_heads` k
 
 ## Changes
 
+- 2026-11-29: Checked on Butchery 5.3.1, which still ships none of the three tags. In game on a copy of `New World`, with a temporary probe mod, since removed: acid turned a black horse carcass into `butchery:skeleton_horse_carcass` and a wolf carcass into `butchery:wolf_skeleton`, and an iron hammer broke the plain and the repaired iron golem head.
 - 2026-11-27: Added the pack. Headless load test (`New World`): pass, joined after 27 s, `Found new data pack winterheart_butchery`, and JEI went from 7 to 8 skull pages and from 25 to 27 acid pages, so the three tags load. No log errors about them. Pouring acid and hammering heads has not been tried in game.
 - 2026-11-27: Zombie horses stay included (confirmed). Closed the todo on the user's word; no separate record of an in-game check of acid or the hammer.
 

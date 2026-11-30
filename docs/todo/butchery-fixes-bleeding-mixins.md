@@ -1,6 +1,6 @@
 # butchery-fixes-bleeding-mixins
 
-Fix the carcasses that Butchery 5.3.1 can't bleed correctly, with mixins in a Winterheart mod. This replaces the current choice of only documenting them ([update todo](general-butchery-5-3-1-update.md)). This file is also the clean-room spec the implementer works from.
+Fix the carcasses that Butchery 5.3.1 can't bleed correctly, with mixins in a Winterheart mod. Until then they are only documented ([butchery-jei](../features/butchery-jei.md)). This file is also the clean-room spec the implementer works from.
 
 - **Feature:** `butchery-fixes` ([doc](../features/butchery-fixes.md))
 - **Added:** 2026-11-29
@@ -121,7 +121,7 @@ Found in the same update. Add them to this todo only if the user asks. The Reach
 | --- | --- | --- |
 | A grate holding `butchery:infected_blood` gives `butchery:bottle_of_blood` or `butchery:blood_bucket`, not the infected items. The grate's block data has `isInfectedButchery` | Yes (zombies) | Mixin: `BloodgratewithdrawbloodProcedure` (bleeding descriptor) |
 | Hanging cow: the first body cut drops only organs, because it asks for the loot table `minecraft:cow_cut_1_drop` | Yes | No mixin: a datapack table `data/minecraft/loot_tables/cow_cut_1_drop.json` with the contents of `butchery:blocks/cow_cut_1_drop` |
-| Salt basin: seen in code only. A stage seems to advance only if it is day, dry and under open sky on the exact tick its timer reaches a multiple of 1000, and one miss stalls the basin | Yes | Mixin: `BasinupdatetickProcedure`, descriptor `(Lnet/minecraft/world/level/LevelAccessor;DDDLnet/minecraft/world/level/block/state/BlockState;)V`. Confirm in game first |
+| Salt basin: rain or snow on the exact tick its timer reaches a multiple of 1000 stalls it for good (confirmed in game with rain). By the code, night or a covered sky does the same | Yes | Mixin: `BasinupdatetickProcedure`, descriptor `(Lnet/minecraft/world/level/LevelAccessor;DDDLnet/minecraft/world/level/block/state/BlockState;)V` |
 | `Instant Bleeding`: seen in code only. Most carcasses give 50 mB instead of 1000 | No (setting is off) | Mixin: `InstantfillbloodgrateProcedure`, `InstantfillinfectedbloodgrateProcedure` (tick descriptor) |
 | A cleaver kill of a piglin drops an evoker corpse: seen in code only | No (`Only Cleavers Drop Carcasses` is off) | Mixin: `PiglincorpsedropProcedure` |
 | Pufferfish death asks for the missing table `butchery:blocks/pufferfish_carcass_loot`: seen in code and data | No ([fishing](../features/fishing.md) blocks fish carcass drops) | Datapack table |

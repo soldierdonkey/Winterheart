@@ -162,6 +162,7 @@ Other species and their special tools (hacksaws, hammers), boss carcasses, butch
 How `butchery-5.3.1-forge-1.20.1.jar` butchers `butchery:playercorpse`, read from the jar and checked in a running game. Tools are cleavers (`forge:cleaver` or `c:cleaver`).
 
 - **One block for both conditions.** Bleeding does not swap the block. The drained condition is the `isDrained` flag, kept in the block's saved data and on the item.
+- **Death:** a player killed by an entity drops one corpse item named "<name> Corpse", carrying `PlayerUUID` and `PlayerName`, and nothing else from `butchery:blocks/player_corpse_loot`. A death with no killer, such as `/kill` or a fall, drops no corpse (as in 5.2; static reading). With `Only Cleavers Drop Carcasses` on, the killer needs a cleaver or a carcass enchantment.
 - **Placing:** as an ordinary block it lies (`blockstate` 0). Right-clicking a hook or rope with it hangs it (`blockstate` 1).
 - **Bleeding:** right-click a hanging, undrained corpse with a cleaver. After 900 ticks `isDrained` is set.
 - **Butchering:** only a drained corpse. Each click advances `blockstate`, costs 1 durability and drops one part.
@@ -182,6 +183,8 @@ How `butchery-5.3.1-forge-1.20.1.jar` butchers `butchery:playercorpse`, read fro
 | 9 | 19 → 18, body, `player_body_drop` | 9 → 10, liver, `player_liver_drop` |
 | 10 | 18 → gone, legs, `player_leg_drop` twice | 10 → 20, intestines, `player_intestine_drop` |
 | 11 | — | 20 → gone, body, `player_body_drop` |
+
+In Winterheart the corpse of a player who dies is not left behind: MineZero rewinds to its checkpoint, and after a mob kill in game no corpse was found at the death spot. Corpses in structures are unaffected.
 
 Loot tables are under `butchery:blocks/…`. The head is not rolled from a table: it drops one `minecraft:player_head` carrying the corpse's owner. Looting can re-roll every part but the head.
 
@@ -258,6 +261,7 @@ All in `config/Butchery.toml`. "Pack" is the value Winterheart ships.
 
 ## Changes
 
+- 2026-11-29: Added the player corpse's death drop. Tested in game on a copy of `New World`: with the two MineZero jars set aside for one run, a zombie kill dropped one named corpse item with `PlayerUUID` and `PlayerName`, and hanging it kept both; with MineZero installed, no corpse was found after the rewind.
 - 2026-11-29: Brought the cow spec up to 5.3.1 by re-reading the logic that differs: who counts as a cleaver kill, no carcass weight, a bleed that is saved with the carcass and starts transferring at tick 45, 50 mB when instant, no bleeding of lying carcasses, 3x3 puddles. Tested in game with a temporary probe mod, since removed: a hung cow drained with 1000 mB in the grate, and butchered hanging and lying with the stages above. Carcass drops, puddles, instant bleeding and breaking were not tried.
 - 2026-11-29: Added [Player corpse (5.3.1)](#player-corpse-531). Read from the 5.3.1 jar, then tested in a copy of `New World` with a temporary probe mod, since removed: hung, bled, and butchered all 11 clicks hanging and all 10 lying, picked a drained corpse up and laid it down, and broke a part-butchered one. Stages and drops matched. Looting not tested.
 - 2026-11-26: Wrote the spec from `butchery-5.2-forge-1.20.1.jar`. Documentation only; nothing was tested in game.
