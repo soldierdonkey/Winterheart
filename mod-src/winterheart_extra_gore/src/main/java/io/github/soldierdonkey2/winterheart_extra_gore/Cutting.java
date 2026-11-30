@@ -104,22 +104,20 @@ public final class Cutting {
         ItemStack tool = player.getMainHandItem();
         int looting = ButcheryCorpse.lootingAllowed() ? tool.getEnchantmentLevel(Enchantments.MOB_LOOTING) : 0;
 
-        int taken = 0;
-        for (Part part : cut.parts()) {
-            taken += removed.add(part) ? 1 : 0;
-        }
+        List<Part> taken = cut.parts().stream().filter(removed::add).toList();
         List<ItemStack> drops = new ArrayList<>();
         if (cut.lootTable() == null) {
             drops.add(ownerHead(corpse));
         } else {
             // One Looting bonus for the whole cut, as Butchery does for the two legs of a lying corpse.
-            int rolls = taken * (1 + extraRolls(looting, level.random));
+            int rolls = taken.size() * (1 + extraRolls(looting, level.random));
             for (int roll = 0; roll < rolls; roll++) {
                 drops.addAll(roll(level, cut.lootTable(), corpse, player));
             }
         }
 
         tool.hurtAndBreak(1, player, broken -> broken.broadcastBreakEvent(InteractionHand.MAIN_HAND));
+        Effects.cut(level, pos, state, taken);
         // The feedback of Butchery's own click.
         level.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, pos, Block.getId(state.getBlock().defaultBlockState()));
         level.playSound(null, pos, SoundEvents.AXE_STRIP, SoundSource.NEUTRAL, 0.3F, 1);

@@ -5,7 +5,7 @@
 Minecraft 1.20.1.
 
 ### Added
-- Cut order rules for the player corpse, used by Winterheart: Extra Gore.
+- Cut order rules and cut effects (sounds, blood spray, drips) for the player corpse, used by Winterheart: Extra Gore.
 
 ### Fixed
 - Sulfuric acid works on horse and wolf carcasses.

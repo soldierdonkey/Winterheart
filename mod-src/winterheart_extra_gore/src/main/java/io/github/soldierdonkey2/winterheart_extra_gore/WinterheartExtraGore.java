@@ -17,6 +17,8 @@ public class WinterheartExtraGore {
         MinecraftForge.EVENT_BUS.register(CorpseStates.class);
         MinecraftForge.EVENT_BUS.register(CutRules.class);
         MinecraftForge.EVENT_BUS.register(Cutting.class);
+        MinecraftForge.EVENT_BUS.register(EffectRules.class);
+        MinecraftForge.EVENT_BUS.register(Effects.class);
         MinecraftForge.EVENT_BUS.register(TempCommands.class);
     }
 }

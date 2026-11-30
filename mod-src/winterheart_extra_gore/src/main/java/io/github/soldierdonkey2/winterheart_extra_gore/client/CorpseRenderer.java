@@ -5,6 +5,7 @@ import com.mojang.math.Axis;
 import io.github.soldierdonkey2.winterheart_extra_gore.ButcheryCorpse;
 import io.github.soldierdonkey2.winterheart_extra_gore.CorpseStates;
 import io.github.soldierdonkey2.winterheart_extra_gore.Part;
+import io.github.soldierdonkey2.winterheart_extra_gore.Stance;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -15,35 +16,10 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import java.util.Set;
 
 /**
- * Draws a player corpse part by part from the owner's skin, leaving out the removed parts and showing what is
- * underneath. The two poses were matched by eye to the corpse in a running game.
+ * Draws a player corpse part by part from the owner's skin, posed as in {@link Stance}, leaving out the removed parts
+ * and showing what is underneath.
  */
 final class CorpseRenderer implements BlockEntityRenderer<BlockEntity> {
-    /**
-     * Where a part is attached and how it is turned. x is to the corpse's left, `up` above the bottom of the block and
-     * `back` behind its middle, in model pixels; the angles are degrees, applied x first.
-     */
-    private record Joint(float x, float up, float back, float xTurn, float yTurn, float zTurn) {}
-
-    private record Pose(Joint hips, Joint head, Joint rightArm, Joint leftArm, Joint rightLeg, Joint leftLeg) {}
-
-    /** Slumped sitting on the floor, legs spread forwards. The arms' x is measured from the side of the torso. */
-    private static final Pose LYING = new Pose(
-            new Joint(0, 1.7F, 1.5F, 8.5F, 0, 0),
-            new Joint(0, 13.6F, -0.3F, 18, 0, 0),
-            new Joint(-4, 13.6F, -0.2F, 3.5F, 0, 0),
-            new Joint(4, 13.6F, -0.2F, 3.5F, 0, 0),
-            new Joint(-2, 2.2F, 1.1F, -89, 22, 0),
-            new Joint(2, 2.2F, 1.1F, -89, -22, 0));
-    /** Hanging by the neck from the hook above. */
-    private static final Pose HANGING = new Pose(
-            new Joint(0, 8, 0.75F, 5, 0, 0),
-            new Joint(0, 20, -0.3F, 40, 0, 0),
-            new Joint(-4, 19.85F, -0.1F, 0, 0, 0),
-            new Joint(4, 19.85F, -0.1F, 0, 0, 0),
-            new Joint(-2, 8, 0.75F, 0, 0, 1.3F),
-            new Joint(2, 8, 0.75F, 0, 0, -1.3F));
-
     @Override
     public void render(BlockEntity corpse, float partialTick, PoseStack pose, MultiBufferSource buffers, int light,
             int overlay) {
@@ -53,7 +29,7 @@ final class CorpseRenderer implements BlockEntityRenderer<BlockEntity> {
         Set<Part> removed = placed ? CorpseStates.removed(corpse)
                 : ButcheryCorpse.removedAtStage(corpse.getBlockState());
         boolean hanging = ButcheryCorpse.isHanging(corpse.getBlockState());
-        Pose stance = hanging ? HANGING : LYING;
+        Stance stance = Stance.of(hanging);
         Direction facing = ButcheryCorpse.facing(corpse.getBlockState());
 
         CorpseSkins.Skin skin = CorpseSkins.of(corpse);
@@ -67,6 +43,7 @@ final class CorpseRenderer implements BlockEntityRenderer<BlockEntity> {
         pose.scale(-1 / 16F, -1 / 16F, 1 / 16F);
 
         boolean torso = !removed.contains(Part.TORSO);
+        boolean looseGut = torso && removed.contains(Part.STOMACH) && !removed.contains(Part.INTESTINES);
         // Stump faces are named in model axes, where y points down: DOWN is a box's upper face and UP its lower one.
         if (torso) {
             enter(pose, stance.hips(), 0);
@@ -86,7 +63,14 @@ final class CorpseRenderer implements BlockEntityRenderer<BlockEntity> {
             if (removed.contains(Part.LEFT_LEG)) {
                 Stumps.draw(mesh, Direction.UP, new float[] {0.2F, 0, -1.8F, 3.8F, 0, 1.8F}, 1.3F, 1.5F);
             }
+            if (looseGut && hanging) {
+                float time = level == null ? 0 : level.getGameTime() % 24000 + partialTick;
+                LooseGut.hanging(mesh, time, Math.floorMod(corpse.getBlockPos().hashCode(), 628) / 100F);
+            }
             pose.popPose();
+        }
+        if (looseGut && !hanging) {
+            LooseGut.sitting(mesh);
         }
 
         if (!removed.contains(Part.HEAD)) {
@@ -112,7 +96,7 @@ final class CorpseRenderer implements BlockEntityRenderer<BlockEntity> {
     }
 
     /** Moves to a joint, `outwards` pixels further to the side it is on. The caller pops the pose. */
-    private static void enter(PoseStack pose, Joint joint, float outwards) {
+    private static void enter(PoseStack pose, Stance.Joint joint, float outwards) {
         pose.pushPose();
         pose.translate(joint.x() + Math.signum(joint.x()) * outwards, -joint.up(), joint.back());
         pose.mulPose(Axis.ZP.rotationDegrees(joint.zTurn()));
@@ -121,7 +105,7 @@ final class CorpseRenderer implements BlockEntityRenderer<BlockEntity> {
     }
 
     /** side is -1 for the corpse's right and 1 for its left. */
-    private static void arm(Mesh mesh, Joint joint, int side, int width, RenderType base, RenderType outer,
+    private static void arm(Mesh mesh, Stance.Joint joint, int side, int width, RenderType base, RenderType outer,
             boolean gone, boolean torso) {
         if (gone) {
             return;
@@ -138,7 +122,7 @@ final class CorpseRenderer implements BlockEntityRenderer<BlockEntity> {
         mesh.pose().popPose();
     }
 
-    private static void leg(Mesh mesh, Joint joint, SkinBox box, SkinBox layer, RenderType base, RenderType outer,
+    private static void leg(Mesh mesh, Stance.Joint joint, SkinBox box, SkinBox layer, RenderType base, RenderType outer,
             boolean gone, boolean torso, boolean hanging) {
         // Sitting, the missing leg leaves a torn end sticking forwards out of the hips.
         if (gone && (hanging || !torso)) {

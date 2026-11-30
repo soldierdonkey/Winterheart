@@ -10,7 +10,7 @@ Purpose:
 
 - **Feature:** `butchery-articulation` (new; create `docs/features/butchery-articulation.md` from [../_template.md](../_template.md))
 - **Added:** 2026-11-28
-- **Progress:** 8/12 (keep in sync with the row in [../TODO.md](../TODO.md))
+- **Progress:** 9/12 (keep in sync with the row in [../TODO.md](../TODO.md))
 
 ## Decisions
 
@@ -97,7 +97,7 @@ Each milestone is tested and committed before the next.
 
 ### Milestone 3: effects
 
-- [ ] Effects: Gore Edition blood spray and vanilla wet sounds on each cut, stump drips for about 60 s, and loose gut (swaying on a hook, still on the ground)
+- [x] Effects: Gore Edition blood spray and vanilla wet sounds on each cut, stump drips for about 60 s, and loose gut (swaying on a hook, still on the ground)
 
 ### Milestone 4: dev item and gore structures
 
@@ -144,3 +144,4 @@ Decisions, open questions, dead ends. Newest at the bottom, dated.
 - 2026-11-30: Resolved all open questions. This was done from the docs alone, without opening Butchery's jar. The decisions above replace the 2026-11-28 notes on invisible stages and the drained corpse.
 - 2026-11-30: Milestone 1 done ([butchery-articulation](../features/butchery-articulation.md)). Replacing the renderer works without a mixin, and the saved state syncs with the block entity's update packet. For milestone 2: until then a corpse without a saved state is drawn from its `blockstate`, so Butchery's cuts stay visible; apply the "treated as whole" decision together with the click takeover, and keep previews (JEI) drawn from `blockstate`.
 - 2026-11-30: Milestone 2 done ([butchery-articulation](../features/butchery-articulation.md)). Butchery cuts from the right-click event at normal priority, so the takeover runs at high priority; old corpses are reset when a player starts breaking them, as the break event is too late. A torso removed by command takes its organs with it (they are inside it). The saved `order` is not used by the cut yet: that comes with the dev item.
+- 2026-11-30: Milestone 3 done ([butchery-articulation](../features/butchery-articulation.md)). Sounds, particles and drip timing are in `datapacks/winterheart_butchery/data/winterheart_extra_gore/gore_effects/player.json`. Drips are tracked in memory only, so posed and structure-loaded corpses never drip. The sounds were chosen by ID and not yet heard by a person.

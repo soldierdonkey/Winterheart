@@ -1,0 +1,13 @@
+{
+  "cut_sounds": [
+    {"sound": "minecraft:block.honey_block.break", "volume": 1.0, "pitch": 0.6},
+    {"sound": "minecraft:entity.slime.squish", "volume": 0.7, "pitch": 0.7},
+    {"sound": "minecraft:item.armor.equip_leather", "volume": 0.9, "pitch": 0.6}
+  ],
+  "cut_spray": [
+    {"particle": "gore_edition:generic_death_blood", "count": 24, "spread": 0.08, "speed": 0.08},
+    {"particle": "gore_edition:generic_meats", "count": 4, "spread": 0.06, "speed": 0.06},
+    {"particle": "gore_edition:generic_transparent_death_blood", "count": 2, "spread": 0.04, "speed": 0.02}
+  ],
+  "drip": {"particle": "gore_edition:generic_blood_drops", "seconds": 60, "interval_ticks": 10, "chance": 0.4}
+}

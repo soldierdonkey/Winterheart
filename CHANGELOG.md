@@ -2,6 +2,8 @@
 
 ### Features:
 
+- butchery-articulation: cutting a player corpse now tears wetly and sprays blood, and the wounds drip for a minute. Once the stomach is ripped out, loose gut swings from a hanging corpse, or lies around one on the ground, until the intestines are cut.
+
 - butchery-articulation: a player corpse now comes apart in a random order. The heart still needs the chest skin off first, the liver and intestines need the stomach out, and the torso and lying legs come last. It drops the same items as before. A corpse that was already part-butchered counts as whole again, and creative mode no longer wears down the cleaver on it.
 
 - butchery-articulation: butchering a player corpse is gory again. Cut-off heads and limbs leave ragged stumps with bone, and the chest and belly open to show ribs, heart, liver, stomach and intestines, each disappearing as it is cut out.

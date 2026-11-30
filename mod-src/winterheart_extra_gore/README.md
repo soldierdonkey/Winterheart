@@ -10,6 +10,8 @@ Forge 1.20.1 mod by soldierdonkey2.
 - The player corpse is drawn from its owner's skin, sitting on the floor or hanging from a hook as in Butchery.
 - A removed head, arm or leg leaves a ragged stump with a jutting bone.
 - The chest opens to snapped ribs and the heart; the belly opens to the liver, stomach and intestines.
+- Once the stomach is out, loose gut swings from a hanging corpse or lies around a sitting one, until the intestines are cut.
+- Each cut tears wetly and sprays blood, and the wounds drip for a minute.
 - Operators can set a corpse's missing parts with a command (temporary, until there is a tool for it):
   `/extragore set <x y z> <part>...` (or `none`), `/extragore get <x y z>`, `/extragore clear <x y z>`.
   Parts: `head`, `left_arm`, `right_arm`, `left_leg`, `right_leg`, `chest_skin`, `heart`, `stomach`, `liver`,
@@ -21,10 +23,14 @@ Forge 1.20.1 mod by soldierdonkey2.
 - Forge **47.x** or newer 1.20.1 builds
 - **Butchery 5.3.1** exactly
 - The cut rules from the **Winterheart: Butchery Fixes** datapack; without them Butchery handles the cuts and the gore doesn't show
+- Optional: **Gore Edition** for the blood particles
 
 ## Configuration
 
-`data/winterheart_extra_gore/articulation/player.json` in that datapack lists each pose's cuts, what must come off before each, and its loot table. Edit, then `/reload`.
+In that datapack, edit and then `/reload`:
+
+- `data/winterheart_extra_gore/articulation/player.json`: each pose's cuts, what must come off before each, and its loot table.
+- `data/winterheart_extra_gore/gore_effects/player.json`: the sounds and particles of a cut, and how long wounds drip.
 
 ## For developers
 
