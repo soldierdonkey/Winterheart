@@ -37,6 +37,7 @@ Only settings are tracked. Files that mods write out themselves (docs, examples,
 
 ## Gotchas
 
+- `Weighted Carcasses` does nothing since Butchery 5.3, which switched carcass weight off "temporarily". Carrying a carcass no longer slows the player. 5.3 also switched off its overlay hints.
 - Butchery's `hunter` enchantment lets bows and crossbows drop carcasses. It does nothing here, because `Only Cleavers Drop Carcasses` is off and every kill already drops them.
 - `butchery:elder_spike_trap` is craftable, like `butchery:spike_trap`. Neither is in `#winterheart:gore`.
 - `butchery:dragon` is not a mob of its own: it is the falling body that turns into the carcass after an ender dragon dies.
