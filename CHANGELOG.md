@@ -2,6 +2,8 @@
 
 ### Features:
 
+- general: updated Butchery 5.2 to 5.3.1 (`butchery-5.3.1-forge-1.20.1.jar`), which adds an elder guardian spike trap. Human meat has new item IDs, so human meat in existing worlds is lost. Skin racks still give 1 leather, and Butchery's welcome message is off.
+
 - tacz-first-person: replaced TaCZ First Person Compat 1.1.4 with `winterheart_tacz` 1.0.0. Guns no longer show a second pair of arms while swimming or being put away, put-away animations play, and a gun in the offhand no longer hides your arms.
 
 - butchery-fixes: sulfuric acid now works on horse and wolf carcasses, zombie horses included, and hammers now break iron golem heads for redstone and iron.

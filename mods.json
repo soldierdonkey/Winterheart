@@ -135,14 +135,12 @@
       "fileId": 4788905
     },
     {
-      "file": "butchery-5.2-forge-1.20.1.jar",
-      "source": "curseforge",
-      "sha1": "183669e284fa3eda7d91cc23e36ba9c6f276b570",
-      "size": 16571825,
-      "url": "https://edge.forgecdn.net/files/8536/219/butchery-5.2-forge-1.20.1.jar",
-      "page": "https://www.curseforge.com/minecraft/mc-mods/butchery/files/8536219",
-      "projectId": 973620,
-      "fileId": 8536219
+      "file": "butchery-5.3.1-forge-1.20.1.jar",
+      "source": "modrinth",
+      "sha1": "6d13f93b8ca637c8c7c1132b95836f4fedea6b4f",
+      "size": 18734666,
+      "url": "https://cdn.modrinth.com/data/6YfOmC9t/versions/eSRqVGis/butchery-5.3.1-forge-1.20.1.jar",
+      "page": "https://modrinth.com/mod/6YfOmC9t/version/eSRqVGis"
     },
     {
       "file": "c2meforge-0.2.0-forge.9.8-all.jar",

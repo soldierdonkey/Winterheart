@@ -51,6 +51,9 @@
     "painting": true,
     "chiseled_bookshelf": true
   },
+  "butchery": {
+    "player_corpse_status": true
+  },
   "jade": {
     "coordinates.rel": false,
     "distance": false,

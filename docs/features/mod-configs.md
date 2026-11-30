@@ -22,9 +22,14 @@ Only settings are tracked. Files that mods write out themselves (docs, examples,
 | Key | File | Default | Effect |
 | --- | --- | --- | --- |
 | `April Fools Content` | `config/citadel-common.toml` | `false` (mod default `true`) | Citadel's April 1 content |
+| `Welcome Message` | `config/Butchery.toml` | `false` (mod default `true`) | Butchery's message on first joining a world |
+| `Skin Rack Yield` | `config/Butchery.toml` | `1.0` (mod default `2.0`) | Leather per skin from a skin rack. 1 is what Butchery 5.2 gave |
+| `Salt Basin Yield` | `config/Butchery.toml` | `1.0` | Salt added by each of the basin's six stages |
+| `Skin Drying Time` | `config/Butchery.toml` | `1800.0` | Ticks a wet skin takes to become leather |
 
 ## Changes
 
+- 2026-11-29: Butchery `butchery-5.2-forge-1.20.1.jar` → `butchery-5.3.1-forge-1.20.1.jar` ([todo](../todo/general-butchery-5-3-1-update.md)); `mods.json` now takes it from Modrinth. In `config/Butchery.toml` the mod removed `Show Hints` and added the four keys above, `Show Hints (Temporarily Disabled)` and `Farmers Delight Knives Drop Carcasses` (both left at `false`); `Welcome Message` and `Skin Rack Yield` are changed from their defaults. Jade added its `butchery:player_corpse_status` entry to `config/jade/`. Headless load test on a copy of `New World`, twice: pass, joined 32 s after the wait began each time; the second run left `config/Butchery.toml` unchanged and had 56 `ERROR` lines. New Butchery messages against the last 5.2 log: 20 missing models for `butchery:drainedplayercorpse` stages (expected), the old `butchery:rawhumanmeat` and `butchery:cookedhumanmeat` IDs dropped from the world, and the one-time config correction. Nothing was tried in game.
 - 2026-11-29 — tracked `config/fancymenu/options.txt` and `config/defaultoptions/options.txt` (Default Options' shipped settings). The `.gitignore` rule `options.txt` matched at any depth; it is now `/options.txt`, which covers only the player's own file. Checked with `git check-ignore`; not tested in game. Pulling this commit overwrites a clone's own copies of the two files.
 - 2026-11-26 — untracked mod-written files (OreSpawn docs, Streams Reflowing guides and examples, Konkrete translations, Better Caves READMEs, Starter Kit descriptions and inactive kits, FancyMenu themes and state, WorldEdit sessions). Deleted configs of mods that aren't installed: Alex's Mobs, Butchery Alex's Mobs, NuclearCraft, Almost Unified, AutoHUD, Biome Spawn Point, Distant Horizons, Forgematica, Ponder, Realistic Torches, Roughly Enough Items, Thin Air. Headless test (`--world "New World"`): pass, joined 29 s after the wait began; none of the deleted configs came back, no tracked config changed, and no config-related ERROR lines turned up in a keyword search. A fresh clone, where the ignored files are absent, was not tested.
 - 2026-11-26 — disabled Citadel's April Fools content. Not tested in game.

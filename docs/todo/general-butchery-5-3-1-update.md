@@ -4,7 +4,7 @@ Update Butchery from `butchery-5.2-forge-1.20.1.jar` to `butchery-5.3.1-forge-1.
 
 - **Feature:** `general` (touches butchery-jei, carcass-butchering, fishing, mod-configs, guides and structures; the jar diff below shows the rest unaffected)
 - **Added:** 2026-11-28
-- **Progress:** 0/12 (keep in sync with the row in [../TODO.md](../TODO.md))
+- **Progress:** 3/12 (keep in sync with the row in [../TODO.md](../TODO.md))
 
 ## Decisions
 
@@ -44,9 +44,9 @@ From the file page and a name-and-data diff of the two jars (2026-11-28, no code
 
 ## Steps
 
-- [ ] Put `butchery-5.3.1-forge-1.20.1.jar` in `mods/` and remove `butchery-5.2-forge-1.20.1.jar`. Run `./fetch.sh --generate` and commit `mods.json` ([fetch](../features/fetch.md))
-- [ ] `config/Butchery.toml`: let the game add the new keys, keep our values, and drop `Show Hints`. Set `Welcome Message` to `false`. Set `Skin Rack Yield` to 1 and leave `Salt Basin Yield` (1) and `Skin Drying Time` (1800) at their defaults. Record them in [mod-configs](../features/mod-configs.md)
-- [ ] Headless load test (rule 7). Check `logs/latest.log` for new Butchery errors (5.2 already logged unparseable loot tables, see [run-pack](../features/run-pack.md)) and the mixin applying. Missing models for `butchery:drainedplayercorpse` stages 1–20 are expected
+- [x] Put `butchery-5.3.1-forge-1.20.1.jar` in `mods/` and remove `butchery-5.2-forge-1.20.1.jar`. Run `./fetch.sh --generate` and commit `mods.json` ([fetch](../features/fetch.md))
+- [x] `config/Butchery.toml`: let the game add the new keys, keep our values, and drop `Show Hints`. Set `Welcome Message` to `false`. Set `Skin Rack Yield` to 1 and leave `Salt Basin Yield` (1) and `Skin Drying Time` (1800) at their defaults. Record them in [mod-configs](../features/mod-configs.md)
+- [x] Headless load test (rule 7). Check `logs/latest.log` for new Butchery errors (5.2 already logged unparseable loot tables, see [run-pack](../features/run-pack.md)) and the mixin applying. Missing models for `butchery:drainedplayercorpse` stages 1–20 are expected
 - [ ] Player corpse: swap the shipwreck's `butchery:drainedplayercorpse` for a drained `butchery:playercorpse` ([structures](../features/structures.md)). In a running game, confirm the new flow and record each stage's tool, part and loot table, on the ground and on a hook. Check that the shipwreck corpse can be butchered and see how it looks
 - [ ] [butchery-jei](../features/butchery-jei.md): re-read the 5.3.1 logic for every behaviour the doc and its data files describe (carcass steps, tools and hanging differences, the other seven categories, the behaviour table under Gotchas) where the class differs from 5.2. Correct `python/butchery_jei/carcasses.json` and `processes.json` from it, including the player entry (no drained item, steps, `preview` states, `raw_human_meat`) and the enderman entry (draining now works). Make `gen_carcass_data.py` read `Skin Rack Yield`, `Salt Basin Yield` and `Skin Drying Time` from the config, showing the leather count on the tanning page. Rerun `python3 python/butchery_jei/gen_carcass_data.py` to pick up the loot changes, then rebuild `winterheart_butchery`. Update the doc's "read from the 5.2 jar" lines
 - [ ] Check JEI previews for the player corpse and the five axolotls. The player corpse has no block render shape, so `CarcassModels` shows it as an item: draw its stages through the block entity renderer dispatcher there (see Decisions), keeping the item as the fallback. The axolotls keep block models, so confirm they still draw
@@ -93,3 +93,4 @@ Decisions, open questions, dead ends. Newest at the bottom, dated.
 - 2026-11-29: Retired drained corpse. Options: edit the shipwreck only, also convert drained corpses in code, only document it, or stay on 5.2. Chose editing the shipwreck: it is the only survival case found, and the pack is unreleased, so creative and old-save corpses don't justify code. Revisit if the swapped corpse looks wrong. Restoring the 20 models was set aside: it fixes looks only and recreates files Butchery deleted.
 - 2026-11-29: Static reading of yields in both jars: a skin rack gave 1 leather in 5.2 and gives `Skin Rack Yield` leather in 5.3.1; each of the basin's six salt stages adds `Salt Basin Yield`, so the default still totals 6 (the config comment says 5); `butchery:blocks/skin_rack_leather` is named by no class.
 - 2026-11-29: JEI player corpse preview. Options: draw through the block entity renderer dispatcher, draw the whole hanging block model despite the invisible render shape, or leave the item. Chose the dispatcher: it is the only one that shows the cut stages. Untried; static reading shows `PlayercorpseRenderer` takes the stage from the block state and the skin from the block entity, and never reads `isDrained`, so the swapped shipwreck corpse should look undrained with a default skin.
+- 2026-11-29: Jar swapped. `fetch --generate` sources 5.3.1 from Modrinth, because the CurseForge app didn't install it: `minecraftinstance.json` still lists 5.2. The game added one key the diff above missed, `Farmers Delight Knives Drop Carcasses` (default `false`, kept).
