@@ -2,40 +2,60 @@
 
 Update Butchery from `butchery-5.2-forge-1.20.1.jar` to `butchery-5.3.1-forge-1.20.1.jar` ([CurseForge file 9112343](https://www.curseforge.com/minecraft/mc-mods/butchery/files/9112343)), and adapt everything in the pack that the update changes.
 
-- **Feature:** `general` (touches butchery-jei, carcass-butchering, fishing, mod-configs and guides; the jar diff below shows the rest unaffected)
+- **Feature:** `general` (touches butchery-jei, carcass-butchering, fishing, mod-configs, guides and structures; the jar diff below shows the rest unaffected)
 - **Added:** 2026-11-28
 - **Progress:** 0/12 (keep in sync with the row in [../TODO.md](../TODO.md))
 
+## Decisions
+
+Settled on 2026-11-29. Change them here if the plan changes.
+
+| Topic | Decision |
+| --- | --- |
+| Re-checking 5.2 behaviour | Targeted static re-read: for everything [butchery-jei](../features/butchery-jei.md) and [carcass-butchering](../features/carcass-butchering.md) describe, re-read the 5.3.1 logic where its class differs from 5.2, then confirm in a running game (steps 4, 8 and 11) |
+| `butchery:firstjoin` advancement | Keep. It has no display, so players never see it |
+| `butchery:cleaver` item tag | `client/Tools.java` unchanged. The tag lists six Butchery cleavers that `forge:cleaver` already has |
+| Retired `butchery:drainedplayercorpse` | In `datapacks/winterheart_structures/data/winterheart/structures/shipwreck.nbt`, replace it with `butchery:playercorpse` (`blockstate=0`, same facing, `ForgeData` `isDrained`). Document the leftover drained block. No model override and no conversion code. The item is not blacklisted in Item Obliterator |
+| Old item IDs in existing saves | No remapping. `butchery:rawhumanmeat` and `butchery:cookedhumanmeat` items in 5.2 saves are lost |
+| `config/Butchery.toml` yields | `Skin Rack Yield` = 1 (as 5.2; the 5.3.1 default is 2). `Salt Basin Yield` = 1 and `Skin Drying Time` = 1800 ticks, the defaults, which match 5.2 |
+| JEI yield values | `python/butchery_jei/gen_carcass_data.py` reads the three keys from `config/Butchery.toml`, as it does `Organs`. They are no longer fixed numbers in `processes.json` |
+| JEI player corpse page | Drop `butchery:drainedplayercorpse`: the page shows `butchery:playercorpse` being hung, bled and cut. R/U on the old item no longer opens it |
+| JEI player corpse preview | `client/CarcassModels.java` creates the stage's block entity on the client and draws it through Minecraft's block entity renderer dispatcher, naming no Butchery class. Default skin, fixed sizing; it shows the item if that fails |
+| In-game checks | Claude drives logic with temporary probes and screenshots, then gives the user a short checklist for what needs real play, such as looks and mouse input |
+| `Welcome Message` | Off (`false`) |
+| `butchery:elder_spike_trap` | Keep as is, like `butchery:spike_trap`: not blacklisted, not in `winterheart:gore` |
+| `hunter` enchantment | Leave it. Document that it has no effect while `Only Cleavers Drop Carcasses` is off |
+
 ## What changed in 5.3.1
 
-From the file page and a name-and-data diff of the two jars (2026-11-28, no code decompiled). The 5.3.1 changelog only lists fixes since 5.3: slim and regular player corpse models, enderman carcasses not draining, and enderman butchering particles.
+From the file page and a name-and-data diff of the two jars (2026-11-28, no code decompiled). The player corpse row also draws on static reading of its logic (2026-11-29, see Notes). The 5.3.1 changelog only lists fixes since 5.3: slim and regular player corpse models, enderman carcasses not draining, and enderman butchering particles.
 
 | Area | Change | Affects us |
 | --- | --- | --- |
 | Metadata | Version `5.3.1`, Minecraft `[1.20.1]`, Forge, JEI optional, still `All Rights Reserved`. Released 2026-10-09, 17.9 MB | `mods.json` |
 | Renamed items | `butchery:rawhumanmeat` → `butchery:raw_human_meat`, `butchery:cookedhumanmeat` → `butchery:cooked_human_meat` (loot tables, `butchery:meat` tag and recipes follow) | `python/butchery_jei/carcasses.json`, generated JEI data, `tools/guide_editor/registry_ids.json` |
-| Player corpse | `butchery:playercorpse` stages now run 0–20 and all share one model. New `PlayercorpseRenderer`, `PlayercorpseCustomBakedModel` and a slim model draw the parts in code. The 20 `drainedplayercorpseblockstates_blockstate_*` models were removed, but `butchery:drainedplayercorpse` and its blockstate (which still points at them) remain. `butchery:blocks/playercorpse` now drops the corpse instead of air. `player_corpse_loot` lost a pool | JEI player page, [articulation todo](butchery-articulation-random-cut-order.md) |
+| Player corpse | Bleeding keeps `butchery:playercorpse` and sets `isDrained`; cutting runs on that block, stages 0–20, drawn by `PlayercorpseRenderer` (with a slim model). `butchery:drainedplayercorpse` is still registered but nothing cuts it, breaking it drops nothing, and its stages 1–20 point at 20 removed models. Hanging a drained corpse item places stage 1; no survival source of that item was found. `butchery:blocks/playercorpse` now drops the corpse instead of air. `player_corpse_loot` lost a pool | Shipwreck structure, JEI player page, [articulation todo](butchery-articulation-random-cut-order.md) |
 | Other loot | `creeper_cut_2_drop`: weight 100 → 25 plus a new entry. New `skin_rack_leather` and `elder_spike_trap` tables | JEI data (regenerate) |
-| Axolotl carcasses | The five axolotl carcasses gained block entities | JEI previews may now show as items |
+| Axolotl carcasses | The five axolotl carcasses gained block entities. No renderer is registered for them | JEI previews should be unchanged (confirm) |
 | Enderman | Draining fixed. Recipe `butchery:endermanheartrecipe` removed. `enderman_heart` gained a tooltip | JEI enderman page |
-| New content | `butchery:elder_spike_trap` (block, item, recipe), `hunter` enchantment, `butchery:dragon` entity, `butchery:firstjoin` advancement, `structures/test_nether_house.nbt` (in no structure set), Jade integration, own mixin config, item tags `butchery:cleaver`, `butchery:heads`, `butchery:ranged_weapons` | Decide per item (step 9) |
+| New content | `butchery:elder_spike_trap` (block, item, recipe), `hunter` enchantment, `butchery:dragon` entity, `butchery:firstjoin` advancement, `structures/test_nether_house.nbt` (in no structure set), Jade integration, own mixin config, item tags `butchery:cleaver`, `butchery:heads`, `butchery:ranged_weapons` | See Decisions (step 9) |
 | Config keys | Added `Multipliers` (section), `Salt Basin Yield`, `Skin Drying Time`, `Skin Rack Yield`, `Welcome Message`. Removed `Show Hints` | `config/Butchery.toml` |
-| Unchanged | Block IDs (apart from the new trap), worldgen files (structure sets, biome modifiers, configured features), the three fish `*carcassdropProcedure` classes, key mapping classes, JEI integration file count. `forge:horse`, `forge:wolf` and `butchery:iron_heads` are still not shipped | Nothing to change in datapacks, structures, `config/orespawn-worldgen.json`, `config/item_obliterator.json5`, keybindings or [butchery-fixes](../features/butchery-fixes.md) |
+| Unchanged | Block IDs (apart from the new trap), worldgen files (structure sets, biome modifiers, configured features), the three fish `*carcassdropProcedure` classes, key mapping classes, JEI integration file count. `forge:horse`, `forge:wolf` and `butchery:iron_heads` are still not shipped | Nothing to change in datapacks or structures for these (the shipwreck changes for the player corpse), `config/orespawn-worldgen.json`, `config/item_obliterator.json5`, keybindings or [butchery-fixes](../features/butchery-fixes.md) |
 
 ## Steps
 
 - [ ] Put `butchery-5.3.1-forge-1.20.1.jar` in `mods/` and remove `butchery-5.2-forge-1.20.1.jar`. Run `./fetch.sh --generate` and commit `mods.json` ([fetch](../features/fetch.md))
-- [ ] `config/Butchery.toml`: let the game add the new keys, keep our values, and drop `Show Hints`. Decide on `Welcome Message` (suggest off) and on the `Multipliers`, salt basin and skin rack values. Record them in [mod-configs](../features/mod-configs.md)
-- [ ] Headless load test (rule 7). Check `logs/latest.log` for new Butchery errors, missing models for `butchery:drainedplayercorpse`, and the mixin applying (5.2 already logged unparseable loot tables, see [run-pack](../features/run-pack.md))
-- [ ] In a running game, work out the new player corpse flow: does it still drain into `butchery:drainedplayercorpse`, or is it cut up as `butchery:playercorpse` through stages 1–20? Record each stage's tool, part and loot table, on the ground and on a hook
-- [ ] [butchery-jei](../features/butchery-jei.md): update the player entry in `python/butchery_jei/carcasses.json` (fresh/drained IDs, steps, `preview` states, `raw_human_meat`), and recheck the enderman entry (draining now works). Rerun `python3 python/butchery_jei/gen_carcass_data.py` to pick up the loot changes, then rebuild `winterheart_butchery`. Update the doc's "read from the 5.2 jar" lines
-- [ ] Check JEI previews for the player corpse and the five axolotls. They are now drawn by block entity renderers, so `CarcassModels` may show them as items. Fix it there if they look wrong
-- [ ] Compare JEI page counts with 5.2 (acid 27, skull 8, plus carcass, tanning, blood, bone meal, cleaning and salt). Add `butchery:cleaver` to the tool tags read by `client/Tools.java` if it adds anything that `forge:cleaver` and `c:cleaver` don't
+- [ ] `config/Butchery.toml`: let the game add the new keys, keep our values, and drop `Show Hints`. Set `Welcome Message` to `false`. Set `Skin Rack Yield` to 1 and leave `Salt Basin Yield` (1) and `Skin Drying Time` (1800) at their defaults. Record them in [mod-configs](../features/mod-configs.md)
+- [ ] Headless load test (rule 7). Check `logs/latest.log` for new Butchery errors (5.2 already logged unparseable loot tables, see [run-pack](../features/run-pack.md)) and the mixin applying. Missing models for `butchery:drainedplayercorpse` stages 1–20 are expected
+- [ ] Player corpse: swap the shipwreck's `butchery:drainedplayercorpse` for a drained `butchery:playercorpse` ([structures](../features/structures.md)). In a running game, confirm the new flow and record each stage's tool, part and loot table, on the ground and on a hook. Check that the shipwreck corpse can be butchered and see how it looks
+- [ ] [butchery-jei](../features/butchery-jei.md): re-read the 5.3.1 logic for every behaviour the doc and its data files describe (carcass steps, tools and hanging differences, the other seven categories, the behaviour table under Gotchas) where the class differs from 5.2. Correct `python/butchery_jei/carcasses.json` and `processes.json` from it, including the player entry (no drained item, steps, `preview` states, `raw_human_meat`) and the enderman entry (draining now works). Make `gen_carcass_data.py` read `Skin Rack Yield`, `Salt Basin Yield` and `Skin Drying Time` from the config, showing the leather count on the tanning page. Rerun `python3 python/butchery_jei/gen_carcass_data.py` to pick up the loot changes, then rebuild `winterheart_butchery`. Update the doc's "read from the 5.2 jar" lines
+- [ ] Check JEI previews for the player corpse and the five axolotls. The player corpse has no block render shape, so `CarcassModels` shows it as an item: draw its stages through the block entity renderer dispatcher there (see Decisions), keeping the item as the fallback. The axolotls keep block models, so confirm they still draw
+- [ ] Compare JEI page counts with 5.2 (acid 27, skull 8, plus carcass, tanning, blood, bone meal, cleaning and salt)
 - [ ] [fishing](../features/fishing.md): the mixin targets still exist, but `ButcheryCarcassMixin` is `@Pseudo` and fails silently. Catch and kill a cod, salmon and pufferfish in game and confirm that no carcass drops
-- [ ] New content: decide on the elder spike trap (keep it, remove it with Item Obliterator, or add it to `winterheart:gore` in `datapacks/winterheart_survival`), the `hunter` enchantment, the `firstjoin` advancement and the dragon entity. Check whether `butchery:dragon` spawns on its own
+- [ ] New content: keep the elder spike trap and the `hunter` enchantment as shipped, and document both. Check whether `butchery:dragon` spawns on its own (the jar ships no biome modifier for it)
 - [ ] [guides](../features/guides.md): run `/winterheart dump_ids`, copy the result over `tools/guide_editor/registry_ids.json`, and validate `datapacks/winterheart_guides/data/winterheart/guides/guides.json` in the guide editor
 - [ ] In-game spot checks: butcher a cow on the ground and on a hook, drain and butcher an enderman, pour acid on a horse and a wolf, hammer an iron golem head, open every Winterheart Butchery JEI page
-- [ ] Update every touched feature doc's Changes, mark [carcass-butchering](../features/carcass-butchering.md) as covering 5.3.1, and add a CHANGELOG.md line with the jar name and version. Hand the player corpse findings to the [articulation todo](butchery-articulation-random-cut-order.md)
+- [ ] Update every touched feature doc's Changes, re-read the changed logic behind [carcass-butchering](../features/carcass-butchering.md), correct the spec and mark it as covering 5.3.1, and add a CHANGELOG.md line with the jar name and version. Hand the player corpse findings to the [articulation todo](butchery-articulation-random-cut-order.md)
 
 ## Files
 
@@ -43,14 +63,16 @@ Paths this todo is expected to touch (repo-relative, in backticks).
 
 - `mods.json`
 - `config/Butchery.toml`
+- `datapacks/winterheart_structures/data/winterheart/structures/shipwreck.nbt`
+- `docs/features/structures.md`
 - `python/butchery_jei/carcasses.json`
+- `python/butchery_jei/gen_carcass_data.py`
 - `python/butchery_jei/processes.json`
 - `mod-src/winterheart_butchery/src/main/resources/assets/winterheart_butchery/jei/carcasses.json`
 - `mod-src/winterheart_butchery/src/main/resources/assets/winterheart_butchery/jei/processes.json`
 - `mod-src/winterheart_butchery/src/main/java/io/github/soldierdonkey2/winterheart_butchery/client/CarcassModels.java`
-- `mod-src/winterheart_butchery/src/main/java/io/github/soldierdonkey2/winterheart_butchery/client/Tools.java`
-- `datapacks/winterheart_survival/data/winterheart/tags/blocks/gore.json`
-- `config/item_obliterator.json5`
+- `mod-src/winterheart_butchery/src/main/java/io/github/soldierdonkey2/winterheart_butchery/client/TanningCategory.java`
+- `mod-src/winterheart_butchery/src/main/java/io/github/soldierdonkey2/winterheart_butchery/client/Processes.java`
 - `tools/guide_editor/registry_ids.json`
 - `datapacks/winterheart_guides/data/winterheart/guides/guides.json`
 - `docs/features/butchery-jei.md`
@@ -66,3 +88,8 @@ Decisions, open questions, dead ends. Newest at the bottom, dated.
 - 2026-11-28: Butchery is All Rights Reserved. The diff above used file names, IDs, data JSON, lang keys and config key strings only. No code was decompiled, and no models or textures were copied.
 - 2026-11-28: `winterheart_butchery`'s `mods.toml` accepts any Butchery version (`versionRange="*"`), so a breaking change won't stop the game loading. It will only show up in JEI pages and logs.
 - 2026-11-28: The 5.3.1 jar was downloaded to a session scratchpad, which doesn't persist. Fetch it again from the file page to repeat the diff.
+- 2026-11-29: Re-checking 5.2 behaviour. Options: in-game checks only, a targeted static re-read, or a full re-read. Chose targeted: logic classes for the cow, salt basin and blood grate differ between the jars, so spot checks would miss changes, and a full re-read mostly repeats unchanged work. Under the spec's clean-room rules, a session that does this re-read must not write the [articulation](butchery-articulation-random-cut-order.md) or [deer compat](butchery-compat-deer-mod.md) implementation.
+- 2026-11-29: Static reading of the player corpse logic in both jars (nothing run in game). In 5.2 bleeding swapped `butchery:playercorpse` for `butchery:drainedplayercorpse`; in 5.3.1 no bleeding or cutting logic touches the drained block. The [articulation todo](butchery-articulation-random-cut-order.md) decision that only the drained corpse is involved no longer holds.
+- 2026-11-29: Retired drained corpse. Options: edit the shipwreck only, also convert drained corpses in code, only document it, or stay on 5.2. Chose editing the shipwreck: it is the only survival case found, and the pack is unreleased, so creative and old-save corpses don't justify code. Revisit if the swapped corpse looks wrong. Restoring the 20 models was set aside: it fixes looks only and recreates files Butchery deleted.
+- 2026-11-29: Static reading of yields in both jars: a skin rack gave 1 leather in 5.2 and gives `Skin Rack Yield` leather in 5.3.1; each of the basin's six salt stages adds `Salt Basin Yield`, so the default still totals 6 (the config comment says 5); `butchery:blocks/skin_rack_leather` is named by no class.
+- 2026-11-29: JEI player corpse preview. Options: draw through the block entity renderer dispatcher, draw the whole hanging block model despite the invisible render shape, or leave the item. Chose the dispatcher: it is the only one that shows the cut stages. Untried; static reading shows `PlayercorpseRenderer` takes the stage from the block state and the skin from the block entity, and never reads `isDrained`, so the swapped shipwreck corpse should look undrained with a default skin.
