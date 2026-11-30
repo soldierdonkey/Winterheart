@@ -1,10 +1,10 @@
 # butchery-fixes-bleeding-mixins
 
-Fix the carcasses that Butchery 5.3.1 can't bleed correctly, with mixins in a Winterheart mod. Until then they are only documented ([butchery-jei](../features/butchery-jei.md)). This file is also the clean-room spec the implementer works from.
+Fix the carcasses that Butchery 5.3.1 can't bleed correctly, and the salt basin that stalls in bad weather, with mixins in a Winterheart mod. Until then they are only documented ([butchery-jei](../features/butchery-jei.md)). This file is also the clean-room spec the implementer works from.
 
 - **Feature:** `butchery-fixes` ([doc](../features/butchery-fixes.md))
 - **Added:** 2026-11-29
-- **Progress:** 0/8 (keep in sync with the row in [../TODO.md](../TODO.md))
+- **Progress:** 0/9 (keep in sync with the row in [../TODO.md](../TODO.md))
 
 ## Decisions
 
@@ -12,7 +12,8 @@ Fix the carcasses that Butchery 5.3.1 can't bleed correctly, with mixins in a Wi
 | --- | --- |
 | Approach | Mixins into Butchery, chosen by the user on 2026-11-29 for these fixes only. It is an exception to the "no mixins into Butchery" rule of the [deer compat](butchery-compat-deer-mod.md) and [articulation](butchery-articulation-random-cut-order.md) todos, which keep it |
 | When | Later. Until then 5.3.1 ships with the bugs documented |
-| In scope | The 13 carcasses that never drain, and the rabbit that fills a whole blood grate |
+| In scope | The 13 carcasses that never drain, the rabbit that fills a whole blood grate, and the salt basin that stalls (added 2026-11-30) |
+| Missed salt check | The basin keeps its stage, water and salt, and tries again 1000 ticks later. Proposed with the scope change; no progress is banked while the weather is bad |
 | Not in scope | The [other known bugs](#other-known-bugs-not-in-scope), unless the user adds them |
 | Mod | New mod `winterheart_butchery_fixes` (server side logic). `winterheart_butchery` stays client-only JEI |
 | Butchery version | `mods.toml` accepts exactly `5.3.1`, and the mixins are required (not `@Pseudo`), so an update fails loudly instead of silently |
@@ -101,7 +102,26 @@ The facing and the hanging pose carry over to the drained block.
 - **Required:** the transfer happens only when `Timer` is 45, 90, 135, 180 or 225. Draining still finishes at tick 900. No other carcass's transfers change.
 - **Suggested:** `@Redirect` (or an equivalent wrapper) on that one call, reading `Timer` from the block entity at the same position.
 
+### Fix 5: salt basin stalls
+
+How `butchery:basin` works in 5.3.1:
+
+- Filling it with a water bucket gives 1000 mB of water, `blockstate=1`, and `basinEvaporating` (boolean) in the block entity's persistent data.
+- While evaporating, the block ticks once per game tick and adds 1 to `Timer` (double) in the same data.
+- Stage `s` (the `blockstate`, 1 to 6) is checked when `Timer` is `s * 1000`. A check passes in daytime, under open sky, with no rain or snow. It adds `Salt Basin Yield` salt, takes water (166 mB, the last time 170 mB) and moves to stage `s + 1`.
+- Passing stage 6 gives `blockstate=7` with no water, and resets `basinEvaporating` to false and `Timer` to 0.
+
+The bug:
+
+- **Symptom:** after one failed check the basin never advances again: the water and the salt made so far stay, and `Timer` counts up for ever.
+- **Cause:** each check happens only on the one tick where `Timer` equals its value, and the next check needs the stage this one would have reached.
+- **Attach to:** `BasinupdatetickProcedure.execute`, descriptor `(Lnet/minecraft/world/level/LevelAccessor;DDDLnet/minecraft/world/level/block/state/BlockState;)V`. `BasinBlock` calls it from `tick`.
+- **Required:** a failed check is tried again 1000 ticks later, as often as needed. A basin that has already stalled starts again. In good weather nothing changes.
+- **Suggested:** inject at the end of the procedure. Read the stage `s` from the level at that position, not from the `BlockState` argument, which is from before the call. If the basin is still evaporating, `s` is 1 to 6 and `Timer` is `s * 1000` or more, set `Timer` to `(s - 1) * 1000` and mark the block entity changed. After a passed check the stage has already moved on, so this doesn't touch it.
+
 ## Acceptance checks
+
+### Bleeding
 
 Run each over an empty `butchery:blood_grate`, with `Instant Bleeding` off.
 
@@ -113,6 +133,16 @@ Run each over an empty `butchery:blood_grate`, with `Instant Bleeding` off.
 6. Two carcasses of the same kind bleeding at once don't speed each other up.
 7. Removing the mod from `mods/` leaves the world loadable.
 
+### Salt basin
+
+`/data merge block <x> <y> <z> {ForgeData:{Timer:995.0d}}` jumps to just before the first check; use `s * 1000 - 5` for stage `s`. The pack's [time system](../features/time-system.md) overrides `/time set`, so check that night has really come before testing it.
+
+8. In clear daytime a filled basin passes six checks and ends at `blockstate=7` with six times `Salt Basin Yield` salt, at the same ticks as without the mod.
+9. In rain, a check changes nothing. After `/weather clear` the stage advances within 1000 ticks, and the basin finishes with the same total.
+10. The same holds for a basin with a block above it, and for a check at night.
+11. A basin that stalled before the mod was installed starts again and finishes.
+12. Saving and reloading after a failed check still ends in a finished basin.
+
 ## Other known bugs (not in scope)
 
 Found in the same update. Add them to this todo only if the user asks. The Reachable column assumes the pack's current config.
@@ -121,7 +151,6 @@ Found in the same update. Add them to this todo only if the user asks. The Reach
 | --- | --- | --- |
 | A grate holding `butchery:infected_blood` gives `butchery:bottle_of_blood` or `butchery:blood_bucket`, not the infected items. The grate's block data has `isInfectedButchery` | Yes (zombies) | Mixin: `BloodgratewithdrawbloodProcedure` (bleeding descriptor) |
 | Hanging cow: the first body cut drops only organs, because it asks for the loot table `minecraft:cow_cut_1_drop` | Yes | No mixin: a datapack table `data/minecraft/loot_tables/cow_cut_1_drop.json` with the contents of `butchery:blocks/cow_cut_1_drop` |
-| Salt basin: rain or snow on the exact tick its timer reaches a multiple of 1000 stalls it for good (confirmed in game with rain). By the code, night or a covered sky does the same | Yes | Mixin: `BasinupdatetickProcedure`, descriptor `(Lnet/minecraft/world/level/LevelAccessor;DDDLnet/minecraft/world/level/block/state/BlockState;)V` |
 | `Instant Bleeding`: seen in code only. Most carcasses give 50 mB instead of 1000 | No (setting is off) | Mixin: `InstantfillbloodgrateProcedure`, `InstantfillinfectedbloodgrateProcedure` (tick descriptor) |
 | A cleaver kill of a piglin drops an evoker corpse: seen in code only | No (`Only Cleavers Drop Carcasses` is off) | Mixin: `PiglincorpsedropProcedure` |
 | Pufferfish death asks for the missing table `butchery:blocks/pufferfish_carcass_loot`: seen in code and data | No ([fishing](../features/fishing.md) blocks fish carcass drops) | Datapack table |
@@ -133,8 +162,9 @@ Found in the same update. Add them to this todo only if the user asks. The Reach
 - [ ] Fix 2: brown horse and piglin brute
 - [ ] Fix 3: blue axolotl
 - [ ] Fix 4: rabbit
+- [ ] Fix 5: salt basin
 - [ ] Headless load test, then run every [acceptance check](#acceptance-checks) in a running game with a temporary probe or by hand
-- [ ] JEI: in `python/butchery_jei/carcasses.json`, remove the `broken` marks from the 13 carcasses and give the rabbit `blood_mb` 250 without `broken_blood`. Run `python3 python/butchery_jei/gen_carcass_data.py` and rebuild `winterheart_butchery`
+- [ ] JEI: in `python/butchery_jei/carcasses.json`, remove the `broken` marks from the 13 carcasses and give the rabbit `blood_mb` 250 without `broken_blood`. Run `python3 python/butchery_jei/gen_carcass_data.py` and rebuild `winterheart_butchery`. Remove the salt page's stall warning: the `salt.stall` line in `client/SaltCategory.java` (page height back to 96) and its key in `lang/en_us.json`
 - [ ] Update `docs/features/butchery-fixes.md`, `docs/features/butchery-jei.md` (gotchas), the feature map, the docs index and CHANGELOG.md
 
 ## Files
@@ -144,6 +174,9 @@ Paths this todo is expected to touch (repo-relative, in backticks).
 - `mod-src/winterheart_butchery_fixes/`
 - `python/butchery_jei/carcasses.json`
 - `mod-src/winterheart_butchery/src/main/resources/assets/winterheart_butchery/jei/carcasses.json`
+- `mod-src/winterheart_butchery/src/main/java/io/github/soldierdonkey2/winterheart_butchery/client/SaltCategory.java`
+- `mod-src/winterheart_butchery/src/main/resources/assets/winterheart_butchery/lang/en_us.json`
+- `mods/winterheart_butchery-1.0.0.jar`
 - `docs/features/butchery-fixes.md`
 - `docs/features/butchery-jei.md`
 - `docs/feature-map.md`
@@ -156,3 +189,4 @@ Decisions, open questions, dead ends. Newest at the bottom, dated.
 
 - 2026-11-29: Written from static reading of `butchery-5.3.1-forge-1.20.1.jar`. Measured in game: all the symptoms in fixes 1-4. Causes and signatures come from the reading and have not been tested with a mixin.
 - 2026-11-29: Before starting, check whether a newer Butchery release has fixed these. If it has, drop this todo and update instead.
+- 2026-11-30: Added fix 5 at the user's request. Measured in game: the stage values, six salt from a full basin, and the stall after rain at the first check. Night and a covered sky are from static reading only. The retry rule and its suggested mixin have not been tested.
