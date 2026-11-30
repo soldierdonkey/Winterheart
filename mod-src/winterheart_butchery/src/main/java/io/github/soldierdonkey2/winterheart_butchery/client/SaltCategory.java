@@ -18,7 +18,7 @@ class SaltCategory extends ProcessCategory<Processes.Salt> {
     private static final long STAGE_MILLIS = 1000;
 
     SaltCategory(IGuiHelper gui, Processes.Salt salt) {
-        super(TYPE, gui.createDrawableItemStack(CarcassCategory.item(salt.basin())), 107);
+        super(TYPE, gui.createDrawableItemStack(CarcassCategory.item(salt.basin())), 96);
     }
 
     @Override
@@ -45,7 +45,6 @@ class SaltCategory extends ProcessCategory<Processes.Salt> {
         label(graphics, text("salt.needs"), WIDTH / 2, 74);
         int minutes = checks * recipe.intervalSeconds() / 60;
         label(graphics, text("salt.time", recipe.count() / checks, recipe.intervalSeconds(), minutes), WIDTH / 2, 85);
-        label(graphics, text("salt.stall"), WIDTH / 2, 96);
     }
 
     @Override

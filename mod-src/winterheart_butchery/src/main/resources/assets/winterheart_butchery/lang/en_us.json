@@ -66,7 +66,6 @@
   "jei.winterheart_butchery.salt.made": "%s/%s salt",
   "jei.winterheart_butchery.salt.needs": "Daytime, open sky, no rain or snow",
   "jei.winterheart_butchery.salt.time": "%s salt every %ss, %s min in all",
-  "jei.winterheart_butchery.salt.stall": "Miss a check and it stops for good",
   "jei.winterheart_butchery.tip.salt_water": "Right-click an empty basin with it. You get the bucket back.",
   "jei.winterheart_butchery.tip.salt_take": "Once the water is gone, right-click the basin for one at a time",
   "jei.winterheart_butchery.blood.mb": "%s mB",

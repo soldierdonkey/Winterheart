@@ -1,6 +1,6 @@
 # butchery-jei
 
-Eight JEI categories for Butchery's hard-coded processes: tanning, skull crushing, acid, salt, blood collection, special bone meals, cleaning, and `winterheart_butchery:carcass`, showing Butchery's carcass workflows as one scrollable page per carcass: 89 pages: one for each carcass and humanoid corpse that can be butchered (colour variants separately, plus the skinned cat, pufferfish and ravager), and five for iron golems (the corpse, the repaired golem, and its arms, body and legs). The cow's behaviour is described in [carcass-butchering](carcass-butchering.md), which also holds the plan for [custom butchering](carcass-butchering.md#jei-support-planned).
+Eight JEI categories for Butchery's hard-coded processes: tanning, skull crushing, acid, salt, blood collection, special bone meals, cleaning, and `winterheart_butchery:carcass`, showing Butchery's carcass workflows as one scrollable page per carcass: 102 pages: one for each carcass and humanoid corpse that can be butchered (colour variants separately, plus the skinned cat, pufferfish and ravager), and five for iron golems (the corpse, the repaired golem, and its arms, body and legs). The cow's behaviour is described in [carcass-butchering](carcass-butchering.md), which also holds the plan for [custom butchering](carcass-butchering.md#jei-support-planned).
 
 ## Files
 
@@ -19,9 +19,9 @@ Eight JEI categories for Butchery's hard-coded processes: tanning, skull crushin
 
 Butchery hard-codes which steps a carcass has, so `python/butchery_jei/carcasses.json` records them (read from the 5.2 jar, then re-read from 5.3.1 wherever its logic differs). Loot tables are not sent to the client, so `gen_carcass_data.py` reads each step's tables from the jar (or a datapack override) and writes the drops into the mod's `assets/winterheart_butchery/jei/carcasses.json`, using `Organs`, `Instant Bleeding`, `Farmers Delight`, `Skin Rack Yield`, `Salt Basin Yield` and `Skin Drying Time` from `config/Butchery.toml`. `processes.json` goes through the same script. The plugin reads both when JEI starts. Tools come from the item tags `forge:`/`c:cleaver`, `forge:`/`c:skinning_knives` and `butchery:boss_tool`; knives that are also cleavers are left out of the skinning slot. The mob and carcass are drawn from the game's own entity and block models, so no Butchery assets are copied. A stage with no block model, such as the player corpse, is drawn by the renderer Butchery registered for it, through Minecraft's block entity renderer dispatcher; its size is measured from what the renderer draws, and the item is shown if that fails. Block previews face the viewer and sway 30 degrees either way (`CarcassModels.angle`). The player corpse page draws a default-skin player. The player's head is not rolled from a loot table, so the table lists it under `gives`.
 
-### Carcasses left out
+### Carcasses Butchery can't bleed
 
-Butchery 5.3.1 can't bleed 13 carcasses, so they are marked `broken` and get no page: the ten cat colours other than all-black, `butchery:blue_axolotl_carcass`, `butchery:regular_brown_horse_carcass` and `butchery:piglin_brute_corpse`. [butchery-fixes-bleeding-mixins](../todo/butchery-fixes-bleeding-mixins.md) describes the fix and restores them.
+[butchery-fixes](butchery-fixes.md) makes every carcass bleed in 5.3.1, so all of them have a page. A carcass marked `broken` in `python/butchery_jei/carcasses.json` gets no page, and `broken_blood` keeps one off the blood pages; none is marked now. The salt page assumes the same mod's retry of a failed check.
 
 Spider and cave spider pages preview the carcass laid down, because Butchery's hanging spider models cross the legs through each other.
 
@@ -47,12 +47,12 @@ Which heads and carcasses a page lists comes from Butchery's block tags when JEI
 
 | Category | Pages | Inputs | Outputs | Behaviour shown |
 | --- | --- | --- | --- | --- |
-| `winterheart_butchery:salt` | 1 | water bucket | 6 `butchery:salt` (6 stages × `Salt Basin Yield`) | A check every 50 s needs daytime, open sky and no rain or snow; one failed check stalls the basin for good. Salt is taken once the water is gone. The bucket comes back (tooltip) |
+| `winterheart_butchery:salt` | 1 | water bucket | 6 `butchery:salt` (6 stages × `Salt Basin Yield`) | A check every 50 s needs daytime, open sky and no rain or snow; a failed one is retried ([butchery-fixes](butchery-fixes.md)). Salt is taken once the water is gone. The bucket comes back (tooltip) |
 | `winterheart_butchery:blood` | 2: bottle and bucket | 1 carcass, 3 glass bottles or 1 bucket | 3 `butchery:bottle_of_blood` or 1 `butchery:blood_bucket` | A 1000 mB carcass bled over `butchery:blood_grate`; a bottle takes 333 mB |
 | `winterheart_butchery:bonemeal` | 3 | bone meal, the block it changes | ice only | `butchery:icey_bone_meal`: water to ice. `butchery:sculkbonemeal`: grass block to sculk, 20%. `butchery:wither_bone_meal`: top of a rose bush to wither rose, 20%, else destroyed |
 | `winterheart_butchery:cleaning` | 2: rag, sponge | the dry tool | none | A water source or water cauldron gives 5 or 10 cleans; each removes one `butchery:blood_puddle` |
 
-The carcass counts as a blood input, so JEI++ prices blood honestly; a tree that needs both blood and meat counts a carcass for each. Carcasses that bleed less than 1000 mB (500: all-black cat, chicken, axolotls, phantom, turtle, wolf; 250: bat, frogs) are listed on hover with their amount, not as inputs. Husks bleed sand, and the rabbit is left off because it fills the whole 16000 mB grate (`broken_blood`). Zombie kinds, drowned and zoglins fill the grate with `butchery:infected_blood`, but what is taken out is ordinary blood, so they share the blood pages. Which carcasses these are comes from `blood`, `blood_mb` and `broken_blood` in `python/butchery_jei/carcasses.json`; with `Instant Bleeding` most give 50 mB (`blood_mb_instant` names the ones that give 250).
+The carcass counts as a blood input, so JEI++ prices blood honestly; a tree that needs both blood and meat counts a carcass for each. Carcasses that bleed less than 1000 mB (500: cats, chicken, axolotls, phantom, turtle, wolf; 250: bat, frogs, rabbit) are listed on hover with their amount, not as inputs. Husks bleed sand. Zombie kinds, drowned and zoglins fill the grate with `butchery:infected_blood`, but what is taken out is ordinary blood, so they share the blood pages. Which carcasses these are comes from `blood` and `blood_mb` in `python/butchery_jei/carcasses.json`; with `Instant Bleeding` most give 50 mB (`blood_mb_instant` names the ones that give 250).
 
 Sculk and wither rose are shown in a render-only slot with an invisible output: R finds the page, JEI++ doesn't plan around a 20% change. The wet tool on a cleaning page is shown only. `CarcassModels.drawWater` draws the water block, which has no block model, and `drawHoldingWater` colours the water in the basin. Both use vanilla's default blue: outside a biome the pack's water colour comes out olive (`3a3d2e`), and the basin's comes out white. The basin is also tilted further (50 degrees) and lit from above (`lightFromAbove`), because the item lights leave its floor too dim to show the salt. The blood puddle preview is drawn three times brighter. A zoglin carcass's bare bone leg is part of Butchery's texture, not a rendering fault.
 
@@ -108,6 +108,7 @@ cd mod-src/winterheart_butchery && JAVA_HOME=/Library/Java/JavaVirtualMachines/t
 
 - 2026-11-27: Tilted and lit the salt basin so the salt on its floor shows, brightened the blood puddle preview, and moved "4. Wait" on the tanning page up beside steps 1-3. Headless load test (`New World`): pass, joined after 31 s, no errors from the mod. The three pages were checked in screenshots from a temporary probe, since removed.
 - 2026-11-27: Closed the salt basin, blood collection and world transformation todos on the user's word. No separate record of an in-game check of mouse input or JEI++ trees.
+- 2026-11-30: [butchery-fixes](butchery-fixes.md) made the 13 undrainable carcasses and the rabbit bleed correctly, so their pages are back (102 carcass pages, rabbit 250 mB on the blood pages), and the salt page lost its stall warning (height 96). Rebuilt `mods/winterheart_butchery-1.0.0.jar`. Headless load test on a copy of `New World`: pass, joined after 30 s, `JEI: added 102 carcass page(s)`, `added salt, 2 blood page(s)`, no errors from the mod. **Not tested:** how the restored pages and the salt page look.
 
 ## Gotchas
 
@@ -122,15 +123,12 @@ cd mod-src/winterheart_butchery && JAVA_HOME=/Library/Java/JavaVirtualMachines/t
 - Drops that aren't guaranteed count as 1 in a JEI++ tree, so trees through them are optimistic.
 - Hanging is shown for carcasses that bleed. Others that can be hung are shown without it.
 
-Behaviour of Butchery 5.3.1 ([butchery-fixes](butchery-fixes.md) fixes the missing tags behind acid on horses and wolves and uncrushable iron golem heads). Seen by reading the code unless marked as confirmed in game:
+Behaviour of Butchery 5.3.1 that [butchery-fixes](butchery-fixes.md) doesn't change (it covers bleeding, the salt basin, and acid and hammer tags). Seen by reading the code unless marked as confirmed in game:
 
 | Carcass | Behaviour |
 | --- | --- |
 | Tanning order | The guide book says wet then salt, and allows a water bottle. The logic wants salt first, then a wet sponge or rag |
-| 13 carcasses | Never drain: see [Carcasses left out](#carcasses-left-out). Confirmed in game |
-| Rabbit | Bleeding fills the whole blood grate. Confirmed in game |
 | Infected blood | A bottle or bucket from an infected grate is ordinary blood. Confirmed in game |
-| Salt basin | Rain or snow at one check stalls it for good (confirmed in game with rain); by the code, night or a covered sky does the same |
 | Cow, hanging | The first cut asks for the loot table `cow_cut_1_drop` without its namespace, so only the organs drop. Confirmed in game |
 | Bat, hanging | No heart or lungs |
 | Phantom | One fewer cut hanging than laid down, so less fat and membrane |
