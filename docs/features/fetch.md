@@ -84,5 +84,6 @@ A differing file, or one that is no longer listed but matches what the tool reco
 - A checkout that ran the tool before the rename keeps its record in the old state folder under `.cache/`; rename it to `.cache/fetch/` to keep it.
 - Shader packs are not covered. [.gitignore](../../.gitignore) leaves out `shaderpacks/*.zip`, so each player downloads them.
 - Pulling the commit that untracked the resource packs deletes them from an existing checkout; run `./fetch.sh` right after.
+- `--generate` can report `no download source` for a jar whose download URL still works. It finds Modrinth sources only by SHA-1 (`/v2/version_files`), which answers only for what Modrinth's public API shows. If a project was removed or hidden, the lookup is empty although the CDN may still serve the file. A build Modrinth never hosted gives the same result. An entry already in `mods.json` with the same SHA-1 is kept, so a known URL can be added by hand (`source: modrinth` with `url`, `sha1`, `size`), but such a file may disappear, so prefer a version that is still listed.
 - Windows is untested, and the wrapper needs a bash shell.
 - Seppuku's jar counts as our own (`repo`), although the launcher also lists it on CurseForge.
