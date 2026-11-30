@@ -110,8 +110,10 @@ final class CarcassWidget implements ISlottedRecipeWidget, IJeiInputHandler {
         if (carcass.bleeds()) {
             places.add(plain(RecipeIngredientRole.CATALYST, 46, 34,
                     CarcassCategory.items(List.of("butchery:hook", "butchery:rope")), text("tip.support")));
-            places.add(plain(RecipeIngredientRole.CATALYST, 86, 12, CarcassCategory.items(carcass.drained()),
-                    text("tip.drained")));
+            if (carcass.drained() != null) { // the player corpse stays the same block when bled
+                places.add(plain(RecipeIngredientRole.CATALYST, 86, 12, CarcassCategory.items(carcass.drained()),
+                        text("tip.drained")));
+            }
             places.add(plain(RecipeIngredientRole.CATALYST, 86, 34, Tools.cleavers(), text("tip.bleed_tool")));
         }
         if (carcass.repair() != null) {

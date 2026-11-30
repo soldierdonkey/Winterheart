@@ -18,7 +18,7 @@ class SaltCategory extends ProcessCategory<Processes.Salt> {
     private static final long STAGE_MILLIS = 1000;
 
     SaltCategory(IGuiHelper gui, Processes.Salt salt) {
-        super(TYPE, gui.createDrawableItemStack(CarcassCategory.item(salt.basin())), 96);
+        super(TYPE, gui.createDrawableItemStack(CarcassCategory.item(salt.basin())), 107);
     }
 
     @Override
@@ -36,14 +36,16 @@ class SaltCategory extends ProcessCategory<Processes.Salt> {
     @Override
     public void draw(Processes.Salt recipe, IRecipeSlotsView slots, GuiGraphics graphics, double mouseX,
                      double mouseY) {
-        int made = (int) (Util.getMillis() / STAGE_MILLIS % recipe.stages().size());
-        previewWatery(graphics, recipe.basin(), recipe.stages().get(made), WIDTH / 2, 30, 44);
-        label(graphics, text("salt.made", made, recipe.count()), WIDTH / 2, 58);
+        int stage = (int) (Util.getMillis() / STAGE_MILLIS % recipe.stages().size());
+        int checks = recipe.stages().size() - 1;
+        previewWatery(graphics, recipe.basin(), recipe.stages().get(stage), WIDTH / 2, 30, 44);
+        label(graphics, text("salt.made", stage * recipe.count() / checks, recipe.count()), WIDTH / 2, 58);
         arrow(graphics, 44, SLOT_Y + 4);
         arrow(graphics, 120, SLOT_Y + 4);
         label(graphics, text("salt.needs"), WIDTH / 2, 74);
-        int minutes = recipe.count() * recipe.intervalSeconds() / 60;
-        label(graphics, text("salt.time", recipe.intervalSeconds(), minutes), WIDTH / 2, 85);
+        int minutes = checks * recipe.intervalSeconds() / 60;
+        label(graphics, text("salt.time", recipe.count() / checks, recipe.intervalSeconds(), minutes), WIDTH / 2, 85);
+        label(graphics, text("salt.stall"), WIDTH / 2, 96);
     }
 
     @Override

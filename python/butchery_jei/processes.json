@@ -1,5 +1,5 @@
 {
- "tanning": {"rack": "butchery:skin_rack", "salted_state": 26, "wet_state": 27, "done_state": 30, "ticks": 1800,
+ "tanning": {"rack": "butchery:skin_rack", "salted_state": 26, "wet_state": 27, "done_state": 30,
    "salt": "butchery:salt", "salt_tags": ["forge:salt", "c:salt"], "wetters": ["butchery:sponge", "butchery:rag"], "result": "minecraft:leather",
    "skins": [["butchery:bat_skin", 1], ["butchery:black_horse_skin", 2], ["butchery:brown_mooshroom_skin", 3], ["butchery:chestnut_horse_skin", 4], ["butchery:creamy_horse_skin", 5], ["butchery:creeper_skin", 6], ["butchery:dark_brown_horse_skin", 7], ["butchery:dolphin_skin", 8], ["butchery:donkey_skin", 9], ["butchery:fox_skin", 10], ["butchery:gray_horse_skin", 11], ["butchery:hoglin_skin", 12], ["butchery:mule_skin", 13], ["butchery:ocelot_skin", 14], ["butchery:panda_skin", 15], ["butchery:pig_skin", 16], ["butchery:red_mooshroom_skin", 17], ["butchery:sheep_skin", 18], ["butchery:snow_fox_skin", 19], ["butchery:white_horse_skin", 20], ["butchery:polar_bear_skin", 21], ["butchery:brown_llama_skin", 22], ["butchery:creamy_llama_skin", 23], ["butchery:gray_llama_skin", 24], ["butchery:white_llama_skin", 25], ["butchery:cow_skin", 28], ["butchery:zoglin_skin", 29], ["butchery:camel_skin", 31]]},
  "skulls": [
@@ -41,11 +41,10 @@
   {"result": "butchery:skeleton_horse_carcass", "tags": ["c:horse", "forge:horse"]},
   {"result": "butchery:wolf_skeleton", "tags": ["c:wolf", "forge:wolf"]}
  ]},
- "salt": {"basin": "butchery:basin", "water": "minecraft:water_bucket", "result": "butchery:salt", "count": 6,
-   "interval_ticks": 2000, "stages": [1, 2, 3, 4, 5, 6, 7]},
- "blood": {"grate": "butchery:blood_grate", "depth": 16, "small_depth": 5, "mb": 1000, "bottle_mb": 333, "types": [
-  {"id": "blood", "bottle": "butchery:bottle_of_blood", "bucket": "butchery:blood_bucket"},
-  {"id": "infected", "bottle": "butchery:bottle_of_infected_blood", "bucket": "butchery:infected_blood_bucket"}
+ "salt": {"basin": "butchery:basin", "water": "minecraft:water_bucket", "result": "butchery:salt",
+   "interval_ticks": 1000, "stages": [1, 2, 3, 4, 5, 6, 7]},
+ "blood": {"grate": "butchery:blood_grate", "depth": 16, "mb": 1000, "bottle_mb": 333, "types": [
+  {"id": "blood", "bottle": "butchery:bottle_of_blood", "bucket": "butchery:blood_bucket"}
  ]},
  "bonemeals": [
   {"id": "icey", "item": "butchery:icey_bone_meal", "chance": 100,

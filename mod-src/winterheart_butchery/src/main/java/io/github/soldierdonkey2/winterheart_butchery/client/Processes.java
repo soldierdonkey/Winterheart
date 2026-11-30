@@ -29,7 +29,7 @@ record Processes(Tanning tanning, List<SkullGroup> skulls, Acid acid, Salt salt,
     record Tanning(String rack, @SerializedName("salted_state") int saltedState,
                    @SerializedName("wet_state") int wetState, @SerializedName("done_state") int doneState,
                    String salt, @SerializedName("salt_tags") List<String> saltTags, List<String> wetters, String result,
-                   List<List<String>> skins, int seconds) {}
+                   List<List<String>> skins, int seconds, int count) {}
 
     /** Heads (blocks in `tags` but not in `exclude`) that break into the same drops. */
     record SkullGroup(String id, List<String> tags, List<String> exclude, List<Carcass.Drop> drops) {}
@@ -43,8 +43,8 @@ record Processes(Tanning tanning, List<SkullGroup> skulls, Acid acid, Salt salt,
     record Salt(String basin, String water, String result, int count,
                 @SerializedName("interval_seconds") int intervalSeconds, List<Integer> stages) {}
 
-    /** `mb` is what an ordinary carcass bleeds; `smallDepth` how far down a small one finds a grate. */
-    record Blood(String grate, int depth, @SerializedName("small_depth") int smallDepth, int mb,
+    /** `mb` is what most carcasses bleed. */
+    record Blood(String grate, int depth, int mb,
                  @SerializedName("bottle_mb") int bottleMb, List<BloodType> types) {}
 
     record BloodType(String id, String bottle, String bucket) {}
@@ -60,10 +60,14 @@ record Processes(Tanning tanning, List<SkullGroup> skulls, Acid acid, Salt salt,
     record CleaningTool(String item, String tag, int uses) {}
 
     /**
-     * One kind of blood into one container. Small carcasses bleed too little to count on, so they are listed apart.
+     * One kind of blood into one container. Carcasses that bleed less than usual can't be counted on to fill it, so
+     * they are listed apart.
      */
     record BloodRecipe(String id, boolean bucket, ItemStack container, ItemStack result, List<ItemStack> carcasses,
-                       Map<Item, List<String>> previews, List<ItemStack> small) {}
+                       Map<Item, List<String>> previews, List<Lesser> lesser) {}
+
+    /** A carcass that bleeds `mb` instead of the usual amount. */
+    record Lesser(Item item, int mb) {}
 
     /** A skull group with the head items it covers in this game. */
     record SkullRecipe(String id, List<ItemStack> heads, List<Carcass.Drop> drops) {}
@@ -117,7 +121,7 @@ record Processes(Tanning tanning, List<SkullGroup> skulls, Acid acid, Salt salt,
         List<BloodRecipe> recipes = new ArrayList<>();
         for (BloodType type : blood.types()) {
             Map<Item, List<String>> previews = new LinkedHashMap<>();
-            Set<Item> small = new LinkedHashSet<>();
+            Set<Lesser> lesser = new LinkedHashSet<>();
             for (Carcass animal : animals) {
                 String kind = animal.blood() == null ? "blood" : animal.blood();
                 if (!animal.bleeds() || !kind.equals(type.id())) {
@@ -127,7 +131,7 @@ record Processes(Tanning tanning, List<SkullGroup> skulls, Acid acid, Salt salt,
                     if (animal.bloodMb() == null) {
                         previews.put(stack.getItem(), animal.preview().get(0));
                     } else {
-                        small.add(stack.getItem());
+                        lesser.add(new Lesser(stack.getItem(), animal.bloodMb()));
                     }
                 }
             }
@@ -135,12 +139,12 @@ record Processes(Tanning tanning, List<SkullGroup> skulls, Acid acid, Salt salt,
                 continue;
             }
             List<ItemStack> carcasses = previews.keySet().stream().map(ItemStack::new).toList();
-            List<ItemStack> little = small.stream().map(ItemStack::new).toList();
             for (boolean bucket : new boolean[] {false, true}) {
                 int count = bucket ? 1 : blood.mb() / blood.bottleMb();
                 ItemStack container = new ItemStack(bucket ? Items.BUCKET : Items.GLASS_BOTTLE, count);
                 ItemStack result = CarcassCategory.item(bucket ? type.bucket() : type.bottle()).copyWithCount(count);
-                recipes.add(new BloodRecipe(type.id(), bucket, container, result, carcasses, previews, little));
+                recipes.add(new BloodRecipe(type.id(), bucket, container, result, carcasses, previews,
+                        List.copyOf(lesser)));
             }
         }
         return recipes;

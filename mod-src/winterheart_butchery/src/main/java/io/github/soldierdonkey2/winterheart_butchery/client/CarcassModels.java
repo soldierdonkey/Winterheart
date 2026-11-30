@@ -17,6 +17,11 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.RemotePlayer;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -46,7 +51,10 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
-/** Draws the live animal and Butchery's own carcass block models, so none of its assets are copied. */
+/**
+ * Draws the live animal and Butchery's own carcass blocks, from their block models or block entity renderers, so none
+ * of its assets are copied.
+ */
 final class CarcassModels {
     /** Centre and dimensions of a block model, in blocks. */
     private record Bounds(float x, float y, float z, float width, float height, float depth) {
@@ -75,6 +83,8 @@ final class CarcassModels {
 
     private final Carcass carcass;
     private final Map<BlockState, Optional<Bounds>> bounds = new HashMap<>();
+    /** The block entities of stages that have a renderer and no block model. */
+    private final Map<BlockState, BlockEntity> blockEntities = new HashMap<>();
     private LivingEntity entity;
     private boolean entityTried;
 
@@ -132,7 +142,7 @@ final class CarcassModels {
 
     /**
      * Draws a carcass stage (block ID, blockstate) facing the viewer and swaying, centred on (x, y) and fitted into
-     * `size` pixels. Carcasses drawn by a block entity renderer have no block model, so they show as their item instead.
+     * `size` pixels. A stage with no block model is drawn by its block entity renderer, or as its item if that fails.
      */
     void drawBlock(GuiGraphics graphics, List<String> stage, int x, int y, int size) {
         drawColumn(graphics, List.of(state(stage.get(0), stage.get(1))), x, y, size);
@@ -181,6 +191,8 @@ final class CarcassModels {
             for (BlockState state : column) {
                 if (state.is(Blocks.WATER)) {
                     drawWater(graphics, pose);
+                } else if (blockEntities.containsKey(state)) {
+                    render(blockEntities.get(state), pose, graphics.bufferSource());
                 } else if (look.water()) {
                     drawTinted(graphics, pose, state);
                 } else {
@@ -218,7 +230,7 @@ final class CarcassModels {
         for (int height = 0; height < column.size(); height++) {
             BlockState state = column.get(height);
             Optional<Bounds> one = state.is(Blocks.WATER) ? Optional.of(new Bounds(0.5F, 0.5F, 0.5F, 1, 1, 1))
-                    : bounds.computeIfAbsent(state, CarcassModels::measure);
+                    : bounds.computeIfAbsent(state, this::measure);
             if (one.isEmpty()) {
                 return Optional.empty();
             }
@@ -281,9 +293,9 @@ final class CarcassModels {
     }
 
     /** Carcass models stick well out of their block, so fit the view to the model's actual vertices. */
-    private static Optional<Bounds> measure(BlockState state) {
+    private Optional<Bounds> measure(BlockState state) {
         if (state.getRenderShape() != RenderShape.MODEL) {
-            return Optional.empty();
+            return measureRendered(state);
         }
         BakedModel model = Minecraft.getInstance().getBlockRenderer().getBlockModel(state);
         float[] min = {Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE};
@@ -308,5 +320,94 @@ final class CarcassModels {
             return Optional.empty();
         }
         return Optional.of(Bounds.between(min, max));
+    }
+
+    /**
+     * Makes the stage's block entity and measures what its renderer draws, by rendering it once into a buffer that only
+     * records positions. The player corpse is drawn this way. Empty if there is no renderer or it fails.
+     */
+    private Optional<Bounds> measureRendered(BlockState state) {
+        Level level = Minecraft.getInstance().level;
+        if (level == null || !(state.getBlock() instanceof EntityBlock block)) {
+            return Optional.empty();
+        }
+        try {
+            BlockEntity created = block.newBlockEntity(BlockPos.ZERO, state);
+            if (created == null) {
+                return Optional.empty();
+            }
+            created.setLevel(level);
+            Recorder recorder = new Recorder();
+            render(created, new PoseStack(), type -> recorder);
+            Optional<Bounds> drawn = recorder.bounds();
+            drawn.ifPresent(box -> blockEntities.put(state, created));
+            return drawn;
+        } catch (Exception e) {
+            WinterheartButchery.LOGGER.error("[Butchery] could not draw {} for its JEI page", state, e);
+            return Optional.empty();
+        }
+    }
+
+    /** Draws a block entity at the pose's origin with whatever renderer is registered for it, if any. */
+    private static <T extends BlockEntity> void render(T blockEntity, PoseStack pose, MultiBufferSource buffers) {
+        BlockEntityRenderer<T> renderer = Minecraft.getInstance().getBlockEntityRenderDispatcher()
+                .getRenderer(blockEntity);
+        if (renderer != null) {
+            renderer.render(blockEntity, 0, pose, buffers, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+        }
+    }
+
+    /** A vertex buffer that keeps only the box around the vertices put into it. */
+    private static final class Recorder implements VertexConsumer {
+        private final float[] min = {Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE};
+        private final float[] max = {-Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE};
+
+        Optional<Bounds> bounds() {
+            return min[0] > max[0] ? Optional.empty() : Optional.of(Bounds.between(min, max));
+        }
+
+        @Override
+        public VertexConsumer vertex(double x, double y, double z) {
+            float[] at = {(float) x, (float) y, (float) z};
+            for (int axis = 0; axis < 3; axis++) {
+                min[axis] = Math.min(min[axis], at[axis]);
+                max[axis] = Math.max(max[axis], at[axis]);
+            }
+            return this;
+        }
+
+        @Override
+        public VertexConsumer color(int red, int green, int blue, int alpha) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer uv(float u, float v) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer overlayCoords(int u, int v) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer uv2(int u, int v) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer normal(float x, float y, float z) {
+            return this;
+        }
+
+        @Override
+        public void endVertex() {}
+
+        @Override
+        public void defaultColor(int red, int green, int blue, int alpha) {}
+
+        @Override
+        public void unsetDefaultColor() {}
     }
 }

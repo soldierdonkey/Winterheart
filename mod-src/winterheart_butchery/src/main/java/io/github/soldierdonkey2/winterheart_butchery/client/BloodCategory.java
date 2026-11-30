@@ -43,10 +43,8 @@ class BloodCategory extends ProcessCategory<Processes.BloodRecipe> {
                 .addItemStacks(Tools.cleavers()).addRichTooltipCallback((view, tooltip) ->
                         tooltip.add(text("tip.bleed_cleaver")));
         builder.addSlot(RecipeIngredientRole.CATALYST, 148, 4).setStandardSlotBackground()
-                .addItemStack(CarcassCategory.item(blood.grate())).addRichTooltipCallback((view, tooltip) -> {
-                    tooltip.add(text("blood.grate", blood.depth()));
-                    tooltip.add(text("tip.phantom", blood.smallDepth()));
-                });
+                .addItemStack(CarcassCategory.item(blood.grate())).addRichTooltipCallback((view, tooltip) ->
+                        tooltip.add(text("blood.grate", blood.depth())));
     }
 
     /** The carcass the slot is on hangs above the grate. */
@@ -67,19 +65,21 @@ class BloodCategory extends ProcessCategory<Processes.BloodRecipe> {
     }
 
     private Component note(Processes.BloodRecipe recipe) {
-        return recipe.small().isEmpty() ? text("blood.grate", blood.depth()) : text("blood.small");
+        return recipe.lesser().isEmpty() ? text("blood.grate", blood.depth()) : text("blood.lesser");
     }
 
     @Override
     public void getTooltip(ITooltipBuilder tooltip, Processes.BloodRecipe recipe, IRecipeSlotsView slots,
                            double mouseX, double mouseY) {
-        if (recipe.small().isEmpty() || mouseY < NOTE_Y - 2 || mouseY > NOTE_Y + 8) {
+        if (recipe.lesser().isEmpty() || mouseY < NOTE_Y - 2 || mouseY > NOTE_Y + 8) {
             return;
         }
-        tooltip.add(text("blood.small.tip", blood.depth(), blood.smallDepth()));
-        // Every cat colour has the same item name.
-        recipe.small().stream().map(carcass -> carcass.getHoverName().getString()).distinct()
-                .forEach(name -> tooltip.add(Component.literal(name)));
+        tooltip.add(text("blood.lesser.tip"));
+        // Carcasses of several colours share one item name.
+        recipe.lesser().stream()
+                .map(entry -> text("blood.lesser.entry", new ItemStack(entry.item()).getHoverName(), entry.mb())
+                        .getString())
+                .distinct().forEach(line -> tooltip.add(Component.literal(line)));
     }
 
     @Override

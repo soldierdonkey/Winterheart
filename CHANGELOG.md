@@ -4,6 +4,8 @@
 
 - general: updated Butchery 5.2 to 5.3.1 (`butchery-5.3.1-forge-1.20.1.jar`), which adds an elder guardian spike trap. Human meat has new item IDs, so human meat in existing worlds is lost. Skin racks still give 1 leather, and Butchery's welcome message is off.
 
+- butchery-jei: JEI pages updated for Butchery 5.3.1: the new player corpse, new bleed times and blood amounts, and a warning that rain or snow can stall a salt basin for good. Cats other than all-black, blue axolotls, brown horses and piglin brutes can't be bled in this Butchery version, so their pages are gone.
+
 - general: carrying carcasses no longer slows you down; Butchery has switched carcass weight off for now.
 
 - structures: the player corpses at spawn and in the shipwreck are swapped for Butchery 5.3.1's new corpse, so they can still be butchered. They now look freshly killed.

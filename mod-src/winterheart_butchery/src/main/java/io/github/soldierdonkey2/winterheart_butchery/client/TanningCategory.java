@@ -44,7 +44,7 @@ class TanningCategory extends ProcessCategory<Processes.Tanning> {
         tooltip(builder.addSlot(RecipeIngredientRole.CATALYST, SLOT_X[2], SLOT_Y).setStandardSlotBackground()
                 .addItemStacks(CarcassCategory.items(recipe.wetters())), text("tip.wetter"));
         tooltip(builder.addSlot(RecipeIngredientRole.OUTPUT, SLOT_X[3], SLOT_Y).setStandardSlotBackground()
-                .addItemStack(CarcassCategory.item(recipe.result())), text("tip.leather"));
+                .addItemStack(CarcassCategory.item(recipe.result()).copyWithCount(recipe.count())), text("tip.leather"));
         builder.addSlot(RecipeIngredientRole.CATALYST, 4, 4).setStandardSlotBackground()
                 .addItemStack(CarcassCategory.item(recipe.rack()));
     }

@@ -17,7 +17,10 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "mod-src/winterheart_butchery/src/main/resources/assets/winterheart_butchery/jei/carcasses.json"
 # Which steps and loot tables each carcass has. Butchery hard-codes this, so it was read from the jar by hand and has
 # to be rechecked after a Butchery update. "steps" is the carcass laid down; "hanging" is the same carcass on a hook,
-# where "broken" names tables Butchery asks for under an ID that doesn't exist.
+# where "broken" names tables Butchery asks for under an ID that doesn't exist. A step's "gives" lists items Butchery
+# drops without a loot table, and its "name" overrides the label taken from the tables. "bleeds" marks a carcass that
+# bleeds without turning into a drained one. A carcass marked "broken" can't be bled in game and gets no page;
+# "broken_blood" keeps one off the blood pages while its bleeding is timed.
 TABLE = Path(__file__).with_name("carcasses.json")
 # The same for the other processes. Skull groups are in the order Butchery tries them.
 PROCESSES = Path(__file__).with_name("processes.json")
@@ -28,6 +31,13 @@ def config_flag(text, key):
     if not match:
         raise SystemExit(f'"{key}" not found in config/Butchery.toml')
     return match.group(1) == "true"
+
+
+def config_number(text, key):
+    match = re.search(rf'^\s*"?{re.escape(key)}"?\s*=\s*([0-9]+(?:\.[0-9]+)?)\s*$', text, re.M)
+    if not match:
+        raise SystemExit(f'"{key}" not found in config/Butchery.toml')
+    return float(match.group(1))
 
 
 def loot_table(jar, name):
@@ -98,7 +108,7 @@ def amount(total):
     return str(low) if low == high else f"{low}-{high}"
 
 
-def processes(jar, organs, vampire):
+def processes(jar, config, organs, vampire):
     """processes.json with each skull group's loot tables turned into drops."""
     data = json.loads(PROCESSES.read_text())
     groups = []
@@ -111,10 +121,16 @@ def processes(jar, organs, vampire):
                 found += drops(jar, group.get("organ_tables", []), True)
         groups.append({"id": group["id"], "tags": group["tags"], "exclude": group.get("exclude", []), "drops": found})
     tanning, acid = data["tanning"], data["acid"]
-    tanning["seconds"] = tanning.pop("ticks") // 20
+    tanning["seconds"] = int(config_number(config, "Skin Drying Time")) // 20
+    tanning["count"] = int(config_number(config, "Skin Rack Yield"))
     acid["seconds"] = acid.pop("ticks") // 20
     salt = data["salt"]
     salt["interval_seconds"] = salt.pop("interval_ticks") // 20
+    # Each stage adds the yield to the stack in the basin and drops any fraction.
+    made, added = 0, config_number(config, "Salt Basin Yield")
+    for _ in salt["stages"][1:]:
+        made = int(made + added)
+    salt["count"] = min(made, 64)
     return {**data, "skulls": groups}
 
 
@@ -135,8 +151,8 @@ def main():
         found = drops(jar, names, False)
         if organs:
             found += drops(jar, step.get("organ_tables", []), True)
-        if "leaves" in step:
-            found.append({"item": step["leaves"], "min": 1, "max": 1, "chance": False, "organ": False})
+        for item in [*step.get("gives", []), *([step["leaves"]] if "leaves" in step else [])]:
+            found.append({"item": item, "min": 1, "max": 1, "chance": False, "organ": False})
         return found
 
     vampire = config_flag(config, "Vampires Delight Eye")
@@ -144,16 +160,20 @@ def main():
     OUT.parent.mkdir(parents=True, exist_ok=True)
     animals = []
     with zipfile.ZipFile(jars[0]) as jar:
-        OUT.with_name("processes.json").write_text(json.dumps(processes(jar, organs, vampire), indent=1) + "\n")
-        for entry in json.loads(TABLE.read_text()):
-            animal = {key: value for key, value in entry.items() if key not in ("steps", "hanging", "bleed_ticks")}
-            animal["bleeds"] = "drained" in entry
-            # Blood is only listed where it differs from 1000 mB of ordinary blood.
-            instant_mb = animal.pop("blood_mb_instant", None)
-            if instant and instant_mb:
-                animal["blood_mb"] = instant_mb
+        OUT.with_name("processes.json").write_text(json.dumps(processes(jar, config, organs, vampire), indent=1) + "\n")
+        table = json.loads(TABLE.read_text())
+        for entry in (entry for entry in table if not entry.get("broken")):
+            hidden = ("steps", "hanging", "bleed_ticks", "blood_mb_instant", "broken_blood")
+            animal = {key: value for key, value in entry.items() if key not in hidden}
+            animal["bleeds"] = entry.get("bleeds", "drained" in entry)
+            # Blood is only listed where it differs from 1000 mB. Instantly, most carcasses give a single transfer.
+            if instant and animal["bleeds"]:
+                animal["blood_mb"] = entry.get("blood_mb_instant", 50)
+            elif entry.get("broken_blood"):
+                animal["blood"] = "none"
             animal["bleed_seconds"] = 0 if instant else entry.get("bleed_ticks", 0) // 20
-            animal["steps"] = [{"name": step_name(step["tables"] or step.get("organ_tables", [])), "tool": step["tool"],
+            animal["steps"] = [{"name": step.get("name") or step_name(step["tables"] or step.get("organ_tables", [])),
+                                "tool": step["tool"],
                                 "clicks": step.get("clicks", 1), "drops": step_drops(jar, step)}
                                for step in entry["steps"]]
             laid = totals(step["drops"] for step in animal["steps"])
@@ -168,7 +188,8 @@ def main():
             animals.append(animal)
     lines = ",\n".join(json.dumps(animal) for animal in animals)
     OUT.write_text(f'{{"source": "{jars[0].name}", "animals": [\n{lines}\n]}}\n')
-    print(f"wrote {len(animals)} carcasses to {OUT.relative_to(ROOT)} from {jars[0].name}")
+    print(f"wrote {len(animals)} carcasses to {OUT.relative_to(ROOT)} from {jars[0].name}, "
+          f"left out {len(table) - len(animals)} that can't be bled")
 
 
 if __name__ == "__main__":
