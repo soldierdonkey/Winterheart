@@ -14,7 +14,7 @@ Clean-room behaviour spec of how Butchery (`butchery-5.2-forge-1.20.1.jar`) turn
 - **Source:** static reading of the 5.2 jar (data files, in-game guide book, compiled logic) and `config/Butchery.toml`. Nothing here was confirmed in a running game.
 - **Contents:** behaviour, numbers and public IDs only. No code, class names, models, textures, hitbox shapes or text from Butchery, which is All Rights Reserved.
 - **Implementers:** work from this document. Don't open or decompile the jar. Whoever wrote or extends this spec from the jar should not write the implementation. If something is missing, ask for the spec to be extended.
-- **Scope:** the **cow** is the reference animal. Other species differ in drops and sometimes in stages and tools, and this spec does not describe them.
+- **Scope:** the **cow** is the reference animal. Other species differ in drops and sometimes in stages and tools, and this spec does not describe them, apart from the [player corpse](#player-corpse-531).
 
 "Must" below describes the observed behaviour. Behaviour that looks like a bug is listed under [Gotchas](#gotchas) so an implementer can decide whether to copy it.
 
@@ -163,6 +163,34 @@ The block's own loot table drops nothing, so other kinds of destruction (such as
 
 Other species and their special tools (hacksaws, hammers), boss carcasses, butcher's tables, hook and rope placement and support rules, what happens when a support is broken, head and skin processing, the meat items and their recipes, and Farmer's Delight or Vampirism compatibility.
 
+## Player corpse (5.3.1)
+
+How `butchery-5.3.1-forge-1.20.1.jar` butchers `butchery:playercorpse`. Unlike the rest of this spec, it was read from 5.3.1 and checked in a running game. Tools are cleavers (`forge:cleaver` or `c:cleaver`).
+
+- **One block for both conditions.** Bleeding does not swap the block. The drained condition is the `isDrained` flag, kept in the block's saved data and on the item.
+- **Placing:** as an ordinary block it lies (`blockstate` 0). Right-clicking a hook or rope with it hangs it (`blockstate` 1).
+- **Bleeding:** right-click a hanging, undrained corpse with a cleaver. After 900 ticks `isDrained` is set.
+- **Butchering:** only a drained corpse. Each click advances `blockstate`, costs 1 durability and drops one part.
+- **Breaking:** at `blockstate` 0 or 1 it drops the corpse item, keeping `isDrained`. At any later stage it drops 1 `butchery:raw_human_meat` and 1 `butchery:flesh`.
+- **Looks:** the corpse is drawn from the player's skin (the default skin if it has no owner). Draining does not change how it looks.
+- **Retired block:** `butchery:drainedplayercorpse` is still registered but cannot be butchered. Breaking it drops nothing, and its stages 1-20 have no models. Hanging its item gives stage 1.
+
+| Click | Lying: stage, part, loot table | Hanging: stage, part, loot table |
+| --- | --- | --- |
+| 1 | 0 → 11, head | 1 → 2, head |
+| 2 | 11 → 12, arm, `player_arm_drop` | 2 → 3, arm, `player_arm_drop` |
+| 3 | 12 → 13, arm, `player_arm_drop` | 3 → 4, arm, `player_arm_drop` |
+| 4 | 13 → 14, chest skin, `player_chest_skin_drop` | 4 → 5, leg, `player_leg_drop` |
+| 5 | 14 → 15, heart, `player_heart_drop` | 5 → 6, leg, `player_leg_drop` |
+| 6 | 15 → 16, stomach, `player_stomach_drop` | 6 → 7, chest skin, `player_chest_skin_drop` |
+| 7 | 16 → 17, liver, `player_liver_drop` | 7 → 8, heart, `player_heart_drop` |
+| 8 | 17 → 19, intestines, `player_intestine_drop` | 8 → 9, stomach, `player_stomach_drop` |
+| 9 | 19 → 18, body, `player_body_drop` | 9 → 10, liver, `player_liver_drop` |
+| 10 | 18 → gone, legs, `player_leg_drop` twice | 10 → 20, intestines, `player_intestine_drop` |
+| 11 | — | 20 → gone, body, `player_body_drop` |
+
+Loot tables are under `butchery:blocks/…`. The head is not rolled from a table: it drops one `minecraft:player_head` carrying the corpse's owner. Looting can re-roll every part but the head.
+
 ## JEI support (planned)
 
 How custom butchering, such as [butchery-compat](../todo/butchery-compat-deer-mod.md), should appear in the carcass pages of [butchery-jei](butchery-jei.md). This section describes Winterheart's own mod, not Butchery. **Not built yet:** the mod reads only its own data file.
@@ -235,6 +263,7 @@ All in `config/Butchery.toml`. "Pack" is the value Winterheart ships.
 
 ## Changes
 
+- 2026-11-29: Added [Player corpse (5.3.1)](#player-corpse-531). Read from the 5.3.1 jar, then tested in a copy of `New World` with a temporary probe mod, since removed: hung, bled, and butchered all 11 clicks hanging and all 10 lying, picked a drained corpse up and laid it down, and broke a part-butchered one. Stages and drops matched. Looting not tested.
 - 2026-11-26: Wrote the spec from `butchery-5.2-forge-1.20.1.jar`. Documentation only; nothing was tested in game.
 - 2026-11-26: Added the planned [JEI support](#jei-support-planned) for custom butchering, and the hanging first cut gotcha, found by static reading.
 

@@ -39,6 +39,7 @@ The `.mcfunction` versions are for testing by hand (`/function winterheart:struc
 
 ## Changes
 
+- 2026-11-29: Butchery 5.3.1 retired `butchery:drainedplayercorpse` ([carcass-butchering](carcass-butchering.md#player-corpse-531)). Replaced it with `butchery:playercorpse`, keeping its blockstate and `isDrained`, in `shipwreck.nbt` (one, laid), its source `shipwreck.schem`, and `Spawn_v2.3.schem` (two, hanging). Tested in game on 5.3.1 with a temporary probe mod, since removed: `/place template winterheart:shipwreck` on a copy of `New World`, and the starter structure generated in a copy reset to uninitialized. All three corpses loaded as drained `butchery:playercorpse`, drew, and a cleaver took the head off the shipwreck one and one spawn one. They look undrained, with a default skin. Not tested: the shipwreck placed by `FixedStructures`.
 - 2026-11-26: With the [fishing](fishing.md) mod removal, the tackle box in `Spawn_v2.3.schem` (starter structure and WorldEdit copy) became a barrel holding one `minecraft:fishing_rod`, and the `aquaculture:neptunium_block` corner marker in the local `watchtower.schem` became air. The beacon template command no longer drops that block. Test result: see [fishing](fishing.md).
 - 2026-11-22: Ported from `kubejs/server_scripts/worldgen/fixed_structures.js` to the Java mod `winterheart_structures` (step 8 of [general-kubejs-removal](../todo/general-kubejs-removal.md)). The profiles table and the placements file became datapack JSON (`fixed_structures/{profiles,placements}.json`), re-read on `/reload` instead of `/kubejs reload`; `tools/worldpainter` now writes `placements.json`. Same placement logic and world-state key, so existing worlds don't paste again. `/place template`'s success is read from the command result (`Cmd.result` in the core). Tested: headless probe on a copy of a KubeJS-era world: 3 placements and the legacy flag loaded; with all three already flagged placed, a pass placed nothing; with the watchtower's and beacon's flags cleared and their chunks loaded, one pass placed the watchtower at -10 69 390 (39 fixups) and the beacon at -1115 210 -11 (set the flags). Not tested: the shipwreck (sea anchor and keel grounding), non-zero rotations, force-loading at server start, the beacon's column foundation (0 grounding blocks were needed). `cargo test` for `tools/worldpainter` passes.
 
@@ -48,6 +49,8 @@ The `.mcfunction` versions are for testing by hand (`/function winterheart:struc
 
 ## Gotchas
 
+- The untracked WorldEdit copy `config/worldedit/schematics/Spawn_v2.3.schem` still holds `butchery:drainedplayercorpse`. Saving it over the starter structure would bring the broken corpses back.
+- Worlds made before 2026-11-29 keep the old drained corpses they already placed.
 - `iceberg_shipwreck.mcfunction` doesn't match `gen_wreck.py` (10 differing lines around line 2209, already true at commit fa1690b). Either the file was edited by hand or the generator changed after it was run. Regenerating it would change the wreck, so diff it before you overwrite it.
 - Fixups only work with rotation `none`.
 - The committed `watchtower.nbt` is origin's copy, not an export of the local `config/worldedit/schematics/watchtower.nbt`. Running `export_structures.sh` rewrites it with different bytes, so check the result in game before you commit it.
