@@ -6,7 +6,7 @@
 # ---- Launcher-managed / per-player ----
 .curseclient
 /minecraftinstance.json
-options.txt
+/options.txt
 usercache.json
 usernamecache.json
 foolproof.json
