@@ -51,6 +51,12 @@ public final class CorpseStates {
         return state != null && state.isSaved() ? state.removed() : Set.of();
     }
 
+    /** The order fixed for the parts left on a placed corpse, first cut first; empty if the rules decide. */
+    public static List<Part> order(BlockEntity corpse) {
+        CorpseState state = corpse.getCapability(CAPABILITY).orElse(null);
+        return state != null && state.isSaved() ? List.copyOf(state.order()) : List.of();
+    }
+
     /**
      * Saves a state on a placed corpse, moves its block state to match and sends both to clients. A corpse with no part
      * left is removed.

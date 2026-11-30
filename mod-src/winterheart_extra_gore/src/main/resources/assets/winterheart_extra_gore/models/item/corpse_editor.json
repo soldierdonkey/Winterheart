@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "winterheart_extra_gore:item/corpse_editor"
+  }
+}

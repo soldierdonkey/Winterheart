@@ -1,6 +1,6 @@
 # butchery-articulation
 
-The mod `winterheart_extra_gore` takes over butchering Butchery's player corpse (`butchery:playercorpse`): parts come off in a random order that follows a few rules, and the corpse is drawn from what is left, with ragged stumps, an open torso and loose gut. Cuts spray blood and drip. Built in milestones ([todo](../todo/butchery-articulation-random-cut-order.md)); the dev item and gore structures are still to come.
+The mod `winterheart_extra_gore` takes over butchering Butchery's player corpse (`butchery:playercorpse`): parts come off in a random order that follows a few rules, and the corpse is drawn from what is left, with ragged stumps, an open torso and loose gut. Cuts spray blood and drip. A creative-only corpse editor sets a corpse's state, for posing gore structures. The gore art is a first pass ([todo](../todo/butchery-articulation-gore-art-redo.md)).
 
 ## Files
 
@@ -10,10 +10,14 @@ The mod `winterheart_extra_gore` takes over butchering Butchery's player corpse 
   - `Stance.java` (the two poses, shared with the renderer), `Wounds.java` (where each wound is in the world)
   - `EffectRules.java` (loads the effects), `Effects.java` (cut sounds, spray and drips)
   - `CorpseState.java`, `CorpseStates.java` (the saved state)
-  - `TempCommands.java` (`/extragore`, temporary)
+  - `ModItems.java`, `CorpseEditorItem.java` (the dev item), `Network.java` (its message to the server)
+  - `client/CorpseEditorScreen.java`, `client/Presets.java`
   - `client/ClientSetup.java` (renderer swap), `client/CorpseRenderer.java`, `client/Torso.java` (cavity and organs), `client/LooseGut.java`, `client/Stumps.java`, `client/CorpseSkins.java`, `client/Gore.java`, `client/Mesh.java`, `client/SkinBox.java`
 - `mod-src/winterheart_extra_gore/src/main/resources/assets/winterheart_extra_gore/textures/entity/gore.png`: generated gore textures
-- `python/butchery_articulation/gen_gore_textures.py`: writes `gore.png`
+- `mod-src/winterheart_extra_gore/src/main/resources/assets/winterheart_extra_gore/textures/item/corpse_editor.png`: generated editor icon
+- `mod-src/winterheart_extra_gore/src/main/resources/assets/winterheart_extra_gore/{models/item/corpse_editor.json,lang/en_us.json}`: the editor's model and the screen's text
+- `python/butchery_articulation/gen_gore_textures.py`: writes both PNGs
+- `config/winterheart_extra_gore/presets.json`: the editor's presets, untracked (`.gitignore`)
 - `datapacks/winterheart_butchery/data/winterheart_extra_gore/articulation/player.json`: which cuts the player corpse allows ([the pack](butchery-fixes.md) also holds other Butchery data)
 - `datapacks/winterheart_butchery/data/winterheart_extra_gore/gore_effects/player.json`: the sounds and particles of a cut, and the drips
 - `mods/winterheart_extra_gore-1.0.0.jar`: the built jar
@@ -42,7 +46,7 @@ The mod uses Butchery's public IDs, block state properties and saved data keys, 
 
 One click:
 
-1. Picks one of the possible cuts at random, each as likely as the others.
+1. Picks the cut. A corpse with a fixed `order` takes the cut of the first part in it that is left, whatever the rules say. Otherwise, or once the order runs out, one of the possible cuts at random, each as likely as the others.
 2. Rolls the cut's loot table once for each part it takes, with an empty tool (no Fortune). With `Looting Enchantment` on in `config/Butchery.toml`, one bonus is decided for the whole cut: Looting II adds 0 or 1 extra rolls (half each), III adds 0, 1 or 2 (3, 4 and 2 in 9). The head cut instead drops a `minecraft:player_head` with the owner's profile, named "<name> Head".
 3. Wears the tool by 1 (not in creative), plays the corpse's block-break effect, axe strip and honey step sounds, and drops the items with a 10-tick pickup delay.
 4. Saves the new state; with no part left, removes the block.
@@ -68,7 +72,7 @@ The shipped rules: the heart comes after the chest skin; liver and intestines af
 
 On each cut, on top of Butchery's own feedback, the server plays the effects file's sounds at the corpse and sprays its particles from the wound of each part taken (both hips for the lying legs). The wound then drips: every `interval_ticks`, each open wound of the corpse drips with `chance`, until `seconds` after its last cut. Open wounds are where parts came off the torso and where it is open; with the torso gone, the ends of what is left.
 
-Which corpses are dripping is only kept in memory (`Effects`), so drips end when the world closes, and a corpse posed by command or loaded from a structure never drips.
+Which corpses are dripping is only kept in memory (`Effects`), so drips end when the world closes, and a corpse posed with the editor or loaded from a structure doesn't drip (applying a pose also stops a cut corpse's drips).
 
 `gore_effects/player.json` is read by `EffectRules`, again on `/reload`:
 
@@ -80,14 +84,26 @@ Which corpses are dripping is only kept in memory (`Effects`), so drips end when
 
 Shipped: honey block break, slime squish and leather armour sounds; 24 `gore_edition:generic_death_blood`, 4 `generic_meats` and 2 `generic_transparent_death_blood` per spray; `generic_blood_drops` drips for 60 s. Particles must be ones without options. An unknown sound or particle is left out with a warning, so without Gore Edition there is no blood but the sounds stay. A file that fails to load logs an error and cuts add nothing.
 
+### Corpse editor
+
+`winterheart_extra_gore:corpse_editor` is in the creative Tools tab, with no recipe and in no loot table. Used on a corpse in creative, it opens `CorpseEditorScreen` before the block's own use; in any other mode it does nothing but say so.
+
+- **Screen:** one button per part marks it removed, and the button beside it gives it the next place in the fixed order (again takes it out). Ticking the torso removes what is inside it. Any combination can be set; removing every part removes the corpse. It shows the corpse's saved state when opened, changes nothing until Apply, and closes if the corpse goes.
+- **Apply:** the client sends `Network`'s one message. The server accepts it from a creative player within 12 blocks, stops the corpse's drips and saves the state.
+- **Presets:** the removed parts and order under a name, kept on this installation in `config/winterheart_extra_gore/presets.json` and shared by all its worlds. Saving under an existing name replaces it. Eight show per page. A file that can't be read is reported and left untouched.
+
+### Gore structures
+
+A posed corpse needs nothing special: its state and owner are ordinary block NBT. They are kept by vanilla structure templates (also when rotated, which turns the corpse) and by a WorldEdit save converted with `python/structures/nbt_to_structure.py` ([structures](structures.md)). No marker block is needed.
+
 ### Saved state
 
-`CorpseStates` attaches the capability `winterheart_extra_gore:corpse` to the corpse's block entity. It saves in the block NBT under `ForgeCaps` as `removed` and `order` (lists of part names; `order` is not used yet), and reaches clients with the block entity's own update packet, so the mod has no network code.
+`CorpseStates` attaches the capability `winterheart_extra_gore:corpse` to the corpse's block entity. It saves in the block NBT under `ForgeCaps` as `removed` and `order` (lists of part names), and reaches clients with the block entity's own update packet.
 
 - **No saved state:** the corpse is whole, whatever its `blockstate`, and writes an empty tag. A corpse Butchery had part-cut is reset to the uncut `blockstate` when a player right-clicks it or starts breaking it.
 - **`blockstate`:** kept as a counter, one step per cut through the pose's values in Butchery's order, and 0 (lying) or 1 (hanging) with nothing removed. Butchery still reads it to decide what breaking the corpse drops.
 - **Torso:** removing it also removes the chest skin and the organs.
-- **`order`:** not used yet.
+- **`order`:** the fixed cut order, first cut first. Removed parts drop out of it.
 
 Parts: `head`, `left_arm`, `right_arm`, `left_leg`, `right_leg`, `chest_skin`, `heart`, `stomach`, `liver`, `intestines`, `torso`. Left and right are the corpse's own.
 
@@ -96,10 +112,19 @@ Parts: `head`, `left_arm`, `right_arm`, `left_leg`, `right_leg`, `chest_skin`, `
 | Key | File | Default | Effect |
 | --- | --- | --- | --- |
 
-The [cut rules](#cut-rules), the [effects file](#effects) and Butchery's `Looting Enchantment` setting. `/extragore set <pos> <part>...|none`, `get <pos>` and `clear <pos>` need permission level 2; setting every part removes the corpse.
+The [cut rules](#cut-rules), the [effects file](#effects) and Butchery's `Looting Enchantment` setting.
 
 ## Changes
 
+- 2026-11-30: Milestone 4, the last: the corpse editor with its screen and presets, cuts following a fixed order, and the check that structures keep poses. Removed the temporary `/extragore` command. Closed the todo. Tested in a hidden client on copies of `New World`, with a temporary probe mod (since removed) that pressed the use key, clicked and typed on the screen, and saved templates:
+  - The screen at GUI scale 5; ticking, ordering, Apply, Cancel and reopening; the torso taking its insides.
+  - Fixed orders cut as set in both poses, including lying legs and a torso before its organs.
+  - Presets: save, load onto lying and hanging corpses, overwrite, delete, two pages, a restart, an unreadable file.
+  - In the creative Tools tab with no recipe; refused in survival, after switching to survival with the screen open, and from too far; closed when the corpse went; every part removed took the corpse; applying stopped the drips.
+  - Five posed corpses: a structure template placed unrotated and rotated, and from disk after a restart; a WorldEdit save converted to a datapack template and placed. All kept state, order and owner, with no blood; a placed one was cut in its saved order.
+  - 150 corpses per pose again: no order rule broken and drops as before.
+  - Headless load test without the probe: pass, joined 33 s after the wait began, 56 `ERROR` lines, none from the mod, no missing model or texture for it.
+  - **Not tested:** a real mouse and keyboard, other GUI scales, jigsaw or worldgen placement, multiplayer, shaders.
 - 2026-11-30: Milestone 3: cut sounds and blood spray, drips, and loose gut. The poses moved from the renderer to `Stance`. Tested in a hidden client on copies of `New World`, whose server ticked at the normal rate (about 20 ticks a second), with a temporary probe mod (since removed) that clicked, moved a camera, took screenshots and logged sound and particle packets:
   - Gore Edition's generic particles compared by screenshot before choosing.
   - Loose gut in both poses and four facings, present only between the stomach and intestine cuts, swinging between screenshots, and in the JEI mod's preview code.
@@ -127,6 +152,8 @@ The [cut rules](#cut-rules), the [effects file](#effects) and Butchery's `Lootin
 ## Gotchas
 
 - Keep `Cutting.use` ahead of normal priority, and reset old corpses before the break event: Butchery acts on the click event itself, and the game reads the block state before the break event.
+- A fixed order ignores the rules: a torso cut before the chest and belly are empty takes their parts with it, and those drop nothing.
+- The editor's order buttons don't say whether the order breaks the rules.
 - Blood that lands stays on the floor for a few seconds (Gore Edition's particles), then goes.
 - JEI fits each stage to its box, so the hanging gut makes those preview stages smaller.
 - While the rules fail to load, Butchery's cuts don't show, as a corpse with no saved state is drawn whole.

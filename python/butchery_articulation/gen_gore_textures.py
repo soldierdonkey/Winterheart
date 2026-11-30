@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes the gore texture atlas of winterheart_extra_gore: 64x64, in 16x16 tiles.
+"""Writes the textures of winterheart_extra_gore: the 64x64 gore atlas, in 16x16 tiles, and the corpse editor's icon.
 
 The tile positions must match the `Gore` enum in the mod. Run from the instance root:
 
@@ -14,6 +14,7 @@ import zlib
 from pathlib import Path
 
 OUTPUT = Path("mod-src/winterheart_extra_gore/src/main/resources/assets/winterheart_extra_gore/textures/entity/gore.png")
+ICON = OUTPUT.parent.parent / "item" / "corpse_editor.png"
 SIZE = 64
 TILE = 16
 
@@ -140,12 +141,38 @@ def intestine():
 TILES[(0, 2)] = intestine()
 
 
+def editor_icon():
+    """The corpse editor: a scalpel pointing up and to the right, its blade bloodied. Rows of characters."""
+    rows = [
+        "................",
+        ".............oo.",
+        "............owbo",
+        "...........owbbo",
+        "..........owbbo.",
+        ".........owbbo..",
+        "........owbbo...",
+        ".......ommmo....",
+        "......ohhmo.....",
+        ".....ohgho......",
+        "....ohghho......",
+        "...ohghho.......",
+        "..ohghho........",
+        ".ohhhho.........",
+        ".ohhoo..........",
+        "..oo............",
+    ]
+    colours = {".": (0, 0, 0, 0), "o": (34, 30, 36, 255), "w": (236, 240, 244, 255), "b": (150, 24, 24, 255),
+               "m": (140, 146, 156, 255), "h": (196, 170, 70, 255), "g": (120, 96, 36, 255)}
+    return [[colours[c] for c in row] for row in rows]
+
+
 def png(pixels):
+    height, width = len(pixels), len(pixels[0])
     def chunk(kind, data):
         return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
 
     raw = b"".join(b"\x00" + bytes(channel for pixel in row for channel in pixel) for row in pixels)
-    header = struct.pack(">IIBBBBB", SIZE, SIZE, 8, 6, 0, 0, 0)
+    header = struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)
     return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header) + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b"")
 
 
@@ -155,9 +182,10 @@ def main():
         for y in range(TILE):
             for x in range(TILE):
                 pixels[row * TILE + y][column * TILE + x] = (*painter(x, y), 255)
-    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    OUTPUT.write_bytes(png(pixels))
-    print(f"wrote {OUTPUT}")
+    for path, image in ((OUTPUT, pixels), (ICON, editor_icon())):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(png(image))
+        print(f"wrote {path}")
 
 
 if __name__ == "__main__":

@@ -46,6 +46,11 @@ public final class Effects {
         });
     }
 
+    /** Posed corpses don't drip, even one that was just cut. */
+    static void stopDripping(ServerLevel level, BlockPos pos) {
+        DRIPPING.remove(GlobalPos.of(level.dimension(), pos));
+    }
+
     @SubscribeEvent
     public static void tick(TickEvent.LevelTickEvent event) {
         if (event.phase != TickEvent.Phase.END || !(event.level instanceof ServerLevel level) || DRIPPING.isEmpty()) {

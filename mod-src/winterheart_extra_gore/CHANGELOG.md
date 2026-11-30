@@ -10,4 +10,4 @@ Minecraft 1.20.1, Forge 47+, Butchery 5.3.1.
 - The player corpse comes apart in a random order under rules read from a datapack.
 - Ragged stumps on the player corpse where the head, arms and legs come off.
 - An open torso with snapped ribs, heart, liver, stomach and intestines.
-- `/extragore` command to set which parts of a placed corpse are missing.
+- Corpse Editor (creative only) to pose corpses and fix their cut order, with saved presets.

@@ -38,7 +38,7 @@ import java.util.Set;
 
 /**
  * Takes over butchering: a right-click on a drained corpse with a cutting tool removes a random part the rules allow,
- * in place of Butchery's fixed order.
+ * in place of Butchery's fixed order. A corpse given a fixed order of its own follows that, whatever the rules say.
  */
 public final class Cutting {
     private Cutting() {}
@@ -94,25 +94,32 @@ public final class Cutting {
         BlockState state = corpse.getBlockState();
         Set<Part> removed = EnumSet.noneOf(Part.class);
         removed.addAll(CorpseStates.removed(corpse));
-        List<CutRules.Cut> possible = rules.possible(ButcheryCorpse.isHanging(state), removed);
-        if (possible.isEmpty()) {
-            WinterheartExtraGore.LOGGER.warn("[ExtraGore] no cut is possible on the corpse at {} missing {}",
-                    pos.toShortString(), removed);
-            return;
+        boolean hanging = ButcheryCorpse.isHanging(state);
+        List<Part> order = CorpseStates.order(corpse);
+        CutRules.Cut cut = order.stream().filter(part -> !removed.contains(part)).findFirst()
+                .map(part -> rules.cutOf(hanging, part)).orElse(null);
+        if (cut == null) {
+            List<CutRules.Cut> possible = rules.possible(hanging, removed);
+            if (possible.isEmpty()) {
+                WinterheartExtraGore.LOGGER.warn("[ExtraGore] no cut is possible on the corpse at {} missing {}",
+                        pos.toShortString(), removed);
+                return;
+            }
+            cut = possible.get(level.random.nextInt(possible.size()));
         }
-        CutRules.Cut cut = possible.get(level.random.nextInt(possible.size()));
         ItemStack tool = player.getMainHandItem();
         int looting = ButcheryCorpse.lootingAllowed() ? tool.getEnchantmentLevel(Enchantments.MOB_LOOTING) : 0;
 
         List<Part> taken = cut.parts().stream().filter(removed::add).toList();
+        ResourceLocation table = cut.lootTable();
         List<ItemStack> drops = new ArrayList<>();
-        if (cut.lootTable() == null) {
+        if (table == null) {
             drops.add(ownerHead(corpse));
         } else {
             // One Looting bonus for the whole cut, as Butchery does for the two legs of a lying corpse.
             int rolls = taken.size() * (1 + extraRolls(looting, level.random));
             for (int roll = 0; roll < rolls; roll++) {
-                drops.addAll(roll(level, cut.lootTable(), corpse, player));
+                drops.addAll(roll(level, table, corpse, player));
             }
         }
 
@@ -128,7 +135,7 @@ public final class Cutting {
             item.setPickUpDelay(10);
             level.addFreshEntity(item);
         }
-        CorpseStates.set(corpse, removed, List.of());
+        CorpseStates.set(corpse, removed, order);
     }
 
     private static List<ItemStack> roll(ServerLevel level, ResourceLocation id, BlockEntity corpse, Player player) {

@@ -106,6 +106,9 @@ config/fancymenu/legacy_checklist.txt
 config/fancymenu/user_variables.db
 config/worldedit/sessions/
 
+# ---- Corpse editor presets: saved per installation ----
+config/winterheart_extra_gore/presets.json*
+
 # ---- Schematics not loaded into a datapack ----
 # Only the structure templates in datapacks/winterheart_structures are used by the game.
 schematics/

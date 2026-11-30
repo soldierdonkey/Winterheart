@@ -12,10 +12,8 @@ Forge 1.20.1 mod by soldierdonkey2.
 - The chest opens to snapped ribs and the heart; the belly opens to the liver, stomach and intestines.
 - Once the stomach is out, loose gut swings from a hanging corpse or lies around a sitting one, until the intestines are cut.
 - Each cut tears wetly and sprays blood, and the wounds drip for a minute.
-- Operators can set a corpse's missing parts with a command (temporary, until there is a tool for it):
-  `/extragore set <x y z> <part>...` (or `none`), `/extragore get <x y z>`, `/extragore clear <x y z>`.
-  Parts: `head`, `left_arm`, `right_arm`, `left_leg`, `right_leg`, `chest_skin`, `heart`, `stomach`, `liver`,
-  `intestines`, `torso`.
+- The **Corpse Editor** (creative only, Tools tab) poses corpses: use it on one to pick which parts are gone and the order the rest are cut in. Save poses as presets, kept in `config/winterheart_extra_gore/presets.json`.
+- Posed corpses keep their state in structure templates and WorldEdit saves.
 
 ## Requirements
 

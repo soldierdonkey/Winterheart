@@ -19,12 +19,12 @@ public enum Part {
     TORSO;
 
     /** Parts inside the torso, which are gone whenever it is. */
-    private static final Set<Part> INSIDE_TORSO = Set.of(CHEST_SKIN, HEART, STOMACH, LIVER, INTESTINES);
+    public static final Set<Part> TORSO_PARTS = Set.of(CHEST_SKIN, HEART, STOMACH, LIVER, INTESTINES);
 
     /** Adds to a set of removed parts whatever must be gone with them. */
     static void complete(Set<Part> removed) {
         if (removed.contains(TORSO)) {
-            removed.addAll(INSIDE_TORSO);
+            removed.addAll(TORSO_PARTS);
         }
     }
 

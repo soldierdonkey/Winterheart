@@ -43,6 +43,12 @@ public final class CutRules {
             return toolTags.stream().anyMatch(stack::is);
         }
 
+        /** The cut that takes a part. */
+        Cut cutOf(boolean isHanging, Part part) {
+            return (isHanging ? hanging : lying).stream().filter(cut -> cut.parts().contains(part)).findFirst()
+                    .orElseThrow(); // the rules were checked to cover every part
+        }
+
         /** The cuts possible on a corpse that is missing `removed`. */
         List<Cut> possible(boolean isHanging, Set<Part> removed) {
             return (isHanging ? hanging : lying).stream().filter(cut -> cut.isPossible(removed)).toList();
