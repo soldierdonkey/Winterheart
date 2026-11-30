@@ -25,6 +25,7 @@ Settled on 2026-11-29. Change them here if the plan changes.
 | `Welcome Message` | Off (`false`) |
 | `butchery:elder_spike_trap` | Keep as is, like `butchery:spike_trap`: not blacklisted, not in `winterheart:gore` |
 | `hunter` enchantment | Leave it. Document that it has no effect while `Only Cleavers Drop Carcasses` is off |
+| Butchery 5.3.1 bugs found during step 5 | Keep 5.3.1 and document them; no fix in the pack for now. The player should not encounter the carcasses that can't be bled, and the new player corpse is important |
 
 ## What changed in 5.3.1
 
@@ -101,4 +102,5 @@ Decisions, open questions, dead ends. Newest at the bottom, dated.
 - 2026-11-29: Other results for steps 5 and 12, measured in the same runs. Blood per carcass (mB): 500 for `all_black_cat`, chicken, the other four axolotls, phantom, turtle and wolf; 250 for bat and the frogs; 16000 for rabbit (a bug: it fills the whole grate); none for husk; 1000 for the rest. Drowned, zoglin and the zombie kinds fill `butchery:infected_blood`, but a bottle or bucket taken from that grate is ordinary blood. Enderman drains and butchers.
 - 2026-11-29: Static reading for the remaining steps, not yet confirmed in game. Cutting procedures are unchanged apart from the player's. Timed bleeds last 900 ticks, except bat 250 and axolotls 450. The salt basin checks at every 1000 ticks, and a check that finds night, rain or no sky seems to stop it for good. `Instant Bleeding` now gives 50 mB for most carcasses. `butchery:dragon` is summoned only when an ender dragon dies, and falls to become its carcass.
 - 2026-11-29: Step 8's kill half passed: three each of cod, salmon and pufferfish killed by a player dropped no carcass, while a cow did. Catching was not tested. From step 11, passed: cow hanging and lying, enderman, acid on horse and wolf, hammering both golem heads. `/winterheart dump_ids` ran for step 10, but its output was not kept in the repo.
+- 2026-11-29: Undrainable carcasses. Options: go back to 5.2, keep 5.3.1 and drain them with a Winterheart mod, or keep 5.3.1 and document it. Chose documenting. Checked by reading the pack's files, not in game: the spawner's pools have no cat, horse, axolotl or piglin brute, villages, swamp huts and bastions (`nether_complexes`) are switched off, and the overworld map has only cold biomes. The exception is the rabbit grate bug: `minecraft:rabbit` is in `livestock_pool`.
 
