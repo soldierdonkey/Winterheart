@@ -1,0 +1,51 @@
+{
+  "config_version": "2.0.34",
+  "config_datetime": "2026-09-01_16-21-16",
+  "general": {
+    "disable_all_structures": false,
+    "prevent_structure_overlap": true,
+    "enable_global_spacing_and_separation_modifier": false,
+    "global_spacing_and_separation_modifier": 1.0
+  },
+  "structure_namespaces": [],
+  "structures": [
+    {
+      "structure": "antlers:cabin",
+      "disable": true
+    },
+    {
+      "structure": "minecraft:ruined_portal",
+      "disable": true
+    },
+    {
+      "structure": "minecraft:ancient_city",
+      "disable": true
+    },
+    {
+      "structure": "minecraft:ruined_portal_mountain",
+      "disable": true
+    },
+    {
+      "structure": "minecraft:ruined_portal_ocean",
+      "disable": true
+    },
+    {
+      "structure": "minecraft:igloo",
+      "disable": true
+    },
+    {
+      "structure": "minecraft:village_snowy",
+      "disable": true
+    },
+    {
+      "structure": "minecraft:village_taiga",
+      "disable": true
+    },
+    {
+      "structure": "minecraft:monument",
+      "disable": true
+    }
+  ],
+  "structure_sets": [],
+  "structure_template_pools": []
+}

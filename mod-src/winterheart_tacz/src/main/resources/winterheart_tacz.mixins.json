@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "io.github.soldierdonkey2.winterheart_tacz.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "winterheart_tacz.refmap.json",
+  "client": [
+    "LogicHandlerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

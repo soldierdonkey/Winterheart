@@ -1,0 +1,4 @@
+# Windows checkouts (core.autocrlf=true) must not change line endings: shell scripts break with CRLF.
+# PowerShell scripts want CRLF.
+*.sh text eol=lf
+*.ps1 text eol=crlf

@@ -1,0 +1,34 @@
+{
+  "RepairItem": "winterheart:iron_bolt",
+  "MaxDurability": 300,
+  "Jam": true,
+  "JamChance": 0.2,
+  "JamThreshold": 0.9,
+  "RepairCost": 27,
+  "XpCost": 0.286,
+  "Stats": [
+    {
+      "Type": "AmmoSpeed",
+      "ReductionThreshold": 0.8,
+      "MaxReduction": 0.6
+    },
+    {
+      "Type": [
+        "Damage",
+        "Recoil",
+        "ArmorIgnore",
+        "ADS"
+      ],
+      "ReductionThreshold": 0.9,
+      "MaxReduction": 0.65
+    },
+    {
+      "Type": [
+        "RPM",
+        "Inaccuracy"
+      ],
+      "ReductionThreshold": 0.8,
+      "MaxReduction": 0.4
+    }
+  ]
+}

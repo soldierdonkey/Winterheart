@@ -1,0 +1,64 @@
+## Winterheart (unreleased)
+
+### Features:
+
+- tacz-first-person: replaced TaCZ First Person Compat 1.1.4 with `winterheart_tacz` 1.0.0. Guns no longer show a second pair of arms while swimming or being put away, put-away animations play, and a gun in the offhand no longer hides your arms.
+
+- butchery-fixes: sulfuric acid now works on horse and wolf carcasses, zombie horses included, and hammers now break iron golem heads for redstone and iron.
+
+- butchery-jei: JEI now also shows skin tanning, crushing heads with a hammer, and making skeletons with sulfuric acid.
+
+- butchery-jei: JEI now also shows making salt in a basin, collecting blood from a blood grate, the icey, sculk and wither bone meals, and wiping up blood with a rag or sponge.
+
+- butchery-jei: JEI now shows how to butcher every carcass, humanoid corpse and iron golem: kill, hang, bleed and cut, with the tool and drops for every step. Press R or U on a carcass.
+
+- butchery-tool-models: Butchery's skinning knives, cleavers, hacksaws and hammers now have 3D models in every tier, with handles and blades that get fancier with the tier.
+
+- fishing: rods now catch the real fish in the water (`winterheart_fishing` 1.0.0, a port of Simple Fishing Overhaul). Hold right-click to cast farther. Killed fish drop no raw fish.
+
+- fishing: catching a cod, salmon or pufferfish now gives its Butchery carcass, and killing a fish no longer drops one.
+
+- fishing: fishing no longer gives junk or treasure.
+
+- fishing: removed Aquaculture 2.5.7, Aquaculture Delight 1.1.1 and Stardew Fishing 3.7 with all their items, fish and the fishing minigame.
+
+- fishing: added Fish No Stuck 1.0.3, which stops fish from freezing in place.
+
+- fishing: the tackle box at the spawn cabin is now a barrel with a fishing rod.
+
+- tacz-guns: the ammo and attachment workbenches can now be made at the gun smith table, and no longer at a crafting table.
+
+- tacz-guns: ammo boxes, the target, target minecart and statue use new recipes. The Blood Strike painting can no longer be crafted.
+
+- cinematic: removed the unused Cinematic 1.1.1 mod and its `/cinematic` and `/cinemoveto` commands.
+
+- tacz-guns: guns now repair with iron bolts, more for guns that take more iron to build, and start jamming below 90% durability. Guns wear out much faster.
+
+- tacz-guns: gun translations are updated to the ones shipped with TACZ. The period gun set is unchanged, now applied by the `winterheart_tacz` datapack.
+
+- spark: added the spark 1.10.53 profiler for diagnosing freezes and memory use.
+
+- mod-configs: disabled Citadel's April Fools content.
+
+- resource-packs: removed `Clear Glass Pack 1.20.zip`. Glass looks vanilla again.
+
+- resource-packs: removed `TheForestCustomTextures.zip`, `Universal Bushy Leaves.zip` and `Hidden-Armor-1.2.0.zip`. Worn armor is visible again, and The Forest's menu textures are gone.
+
+- resource-packs: added Polytone 3.5.26, so Dark Atmosphere's sky, lighting and water changes now apply.
+
+- packfinder: new mod that always loads every pack in `resourcepacks/` and `datapacks/`, replacing Paxi.
+
+- resource-packs: `Enchanting Reimagined` is now enabled. Removed `Quark Programmer Art.zip`, `Omega-Colorful-Lighting-Compat.zip` and the `TheForest-Colorful-Lighting-Compat` packs.
+
+- resource-packs: removed `AHM.zip` and `§6Dynamic§9Surroundings §2R19.zip`, two large packs that added unused sounds.
+
+- singleplayer-only: launching the pack as a dedicated server now crashes on load with a message that Winterheart is singleplayer only.
+
+- winterheart-core: new core mod `winterheart` registers the metal parts, saltpeter and nitrate bottles, guide book, lost page and the limb poising effect (formerly KubeJS). The old `kubejs:` items in existing worlds convert automatically. Brewing is unchanged: only crude nitrate solution + charred planks.
+
+- kubejs-removal: every KubeJS script (time system, spawning, guides, HUD, survival mechanics, structures, recipes) moved into seven Winterheart mods (`winterheart`, `winterheart_survival`, `winterheart_guides`, `winterheart_time`, `winterheart_hud`, `winterheart_spawning`, `winterheart_structures`) and Paxi datapacks. Behaviour is the same, and existing worlds carry over (items, unlocked guides, day counter, placed structures are converted or imported). Tuning that was in scripts is now JSON, re-read on `/reload`. KubeJS, Rhino, MoreJS, ProbeJS and SanityJS are removed from `mods/`.
+
+### Fixes:
+
+- proximity-effects: the foliage rule never fired (tag typo) and set sanity from the temperature; it now gives a small chance of +2 sanity near plants.
+- time-system: sleeping with several players online now passes one day, not one per player.

@@ -1,0 +1,8 @@
+[submodule "mod-src/packfinder"]
+	path = mod-src/packfinder
+	url = https://github.com/soldierdonkey/packfinder.git
+	branch = main
+[submodule "mod-src/seppuku"]
+	path = mod-src/seppuku
+	url = https://github.com/soldierdonkey/seppuku.git
+	branch = main

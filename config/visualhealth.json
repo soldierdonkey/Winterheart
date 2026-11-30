@@ -1,0 +1,12 @@
+{
+  "woundDensityPercentage": 80,
+  "damageTierCount": 8,
+  "damagePassiveMobs": true,
+  "damageVillagers": false,
+  "damagePlayers": true,
+  "drawOnOptifineEmissives": false,
+  "playerSampledDamage": false,
+  "playerDamageOnly": false,
+  "damageColor": "RED",
+  "colorOverrides": {}
+}

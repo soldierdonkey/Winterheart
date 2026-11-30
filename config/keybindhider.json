@@ -1,0 +1,11 @@
+{
+  "hiddenCategories": [],
+  "hiddenKeybinds": [
+    "key.old_recording.toggle",
+    "key.old_recording.boost",
+    "key.firstperson.toggle",
+    "key.togglePerspective"
+  ],
+  "disabledKeybinds": true,
+  "consoleLogs": true
+}

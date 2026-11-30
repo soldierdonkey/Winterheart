@@ -1,0 +1,86 @@
+{
+  // -----------------------------------------------------------
+  //              Item Obliterator by ElocinDev
+  // -----------------------------------------------------------
+  //  
+  // How to add items?
+  //   - They are json strings, so you need to separate each
+  //     entry with a comma, except the last
+  //   - If you start an entry with !, it will be treated as a regular expression
+  //     Example: "!minecraft:.*_sword" to disable all swords
+  //  
+  // -----------------------------------------------------------
+  // Do not touch this
+  "configVersion": 2,
+  // -----------------------------------------------------------
+  // Items here will be unusable completely
+  //    Example: minecraft:diamond
+  "blacklisted_items": [
+    "!.*:netherite_.*",
+    "!butchery:.*_helmet",
+    "!butchery:.*_chestplate",
+    "!butchery:.*_leggings",
+    "!butchery:.*_boots",
+    "!nuclearcraft:tough_.*",
+    "!alexsmobs:.*_chestplate",
+    "!displaydelight:acd_.*",
+    'minecraft:iron_horse_armor', 
+    'minecraft:turtle_helmet', 
+    'alexsmobs:sombrero', 
+    'alexsmobs:spiked_turtle_shell', 
+    'alexsmobs:emu_leggings', 
+    'alexsmobs:unsettling_kimono', 
+    'legendarysurvivaloverhaul:desert_boots', 
+    'minecraft:turtle_helmet',
+    'minecraft:leather_horse_armor', 
+    'alexsmobs:roadrunner_boots', 
+    'alexsmobs:frontier_cap', 
+    'alexsmobs:fedora', 
+    'legendarysurvivaloverhaul:desert_leggings', 
+    'alexsmobs:novelty_hat', 
+    'legendarysurvivaloverhaul:desert_chestplate',
+    'minecraft:diamond_horse_armor',
+    'minecraft:golden_horse_armor', 
+    'alexsmobs:centipede_leggings', 
+    'alexsmobs:moose_headgear', 
+    'alexsmobs:tarantula_hawk_elytra', 
+    'alexsmobs:froststalker_helmet', 
+    'alexsmobs:flying_fish_boots', 
+    'legendarysurvivaloverhaul:desert_helmet',
+    '.*:.*_smithing_template'
+  ],
+  // -----------------------------------------------------------
+  // Removes an item if it contains certain nbt tag. If the whole entry (or expression) is present, the item gets removed.
+  // Use with caution! This is a very expensive operation and can cause lag if you have a lot of items blacklisted.
+  // 	
+  // 	 Example to disable a regeneration potion: Potion:"minecraft:regeneration"
+  // 	
+  // 	 You can also use regular expressions by starting the value with !
+  "blacklisted_nbt": [],
+  // -----------------------------------------------------------
+  // Items here will not be able to be right-clicked (Interact)
+  //    Example: minecraft:apple
+  "only_disable_interactions": [
+    "examplemod:example_item"
+  ],
+  // -----------------------------------------------------------
+  // Items here will not be able to be used to attack
+  //    Example: minecraft:diamond_sword
+  "only_disable_attacks": [
+    "examplemod:example_item"
+  ],
+  // -----------------------------------------------------------
+  // Items here will get their recipes disabled
+  // Keep in mind this already is applied to blacklisted items
+  "only_disable_recipes": [
+    "examplemod:example_item"
+  ],
+  // -----------------------------------------------------------
+  // If true, the mod will use a hashset to handle the blacklisted items
+  // This is a more optimized approach only if you have a lot of items blacklisted (20 or more is recommended)
+  // If you just have a small amount of items blacklisted, keep this false
+  //  
+  // [!] Enabling this will disable all regular expressions
+  // [!] Does not apply to NBT, only item blacklist / interaction / attack
+  "use_hashmap_optimizations": false
+}
