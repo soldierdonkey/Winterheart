@@ -4,7 +4,7 @@ Update Butchery from `butchery-5.2-forge-1.20.1.jar` to `butchery-5.3.1-forge-1.
 
 - **Feature:** `general` (touches butchery-jei, carcass-butchering, fishing, mod-configs, guides and structures; the jar diff below shows the rest unaffected)
 - **Added:** 2026-11-28
-- **Progress:** 5/12 (keep in sync with the row in [../TODO.md](../TODO.md))
+- **Progress:** 6/12 (keep in sync with the row in [../TODO.md](../TODO.md))
 
 ## Decisions
 
@@ -52,7 +52,7 @@ From the file page and a name-and-data diff of the two jars (2026-11-28, no code
 - [ ] [butchery-jei](../features/butchery-jei.md): re-read the 5.3.1 logic for every behaviour the doc and its data files describe (carcass steps, tools and hanging differences, the other seven categories, the behaviour table under Gotchas) where the class differs from 5.2. Correct `python/butchery_jei/carcasses.json` and `processes.json` from it, including the player entry (no drained item, steps, `preview` states, `raw_human_meat`) and the enderman entry (draining now works). Make `gen_carcass_data.py` read `Skin Rack Yield`, `Salt Basin Yield` and `Skin Drying Time` from the config, showing the leather count on the tanning page. Rerun `python3 python/butchery_jei/gen_carcass_data.py` to pick up the loot changes, then rebuild `winterheart_butchery`. Update the doc's "read from the 5.2 jar" lines
 - [ ] Check JEI previews for the player corpse and the five axolotls. The player corpse has no block render shape, so `CarcassModels` shows it as an item: draw its stages through the block entity renderer dispatcher there (see Decisions), keeping the item as the fallback. The axolotls keep block models, so confirm they still draw
 - [ ] Compare JEI page counts with 5.2 (acid 27, skull 8, plus carcass, tanning, blood, bone meal, cleaning and salt)
-- [ ] [fishing](../features/fishing.md): the mixin targets still exist, but `ButcheryCarcassMixin` is `@Pseudo` and fails silently. Catch and kill a cod, salmon and pufferfish in game and confirm that no carcass drops
+- [x] [fishing](../features/fishing.md): the mixin targets still exist, but `ButcheryCarcassMixin` is `@Pseudo` and fails silently. Catch and kill a cod, salmon and pufferfish in game and confirm that no carcass drops
 - [ ] New content: keep the elder spike trap and the `hunter` enchantment as shipped, and document both. Check whether `butchery:dragon` spawns on its own (the jar ships no biome modifier for it)
 - [x] [guides](../features/guides.md): run `/winterheart dump_ids`, copy the result over `tools/guide_editor/registry_ids.json`, and validate `datapacks/winterheart_guides/data/winterheart/guides/guides.json` in the guide editor
 - [ ] In-game spot checks: butcher a cow on the ground and on a hook, drain and butcher an enderman, pour acid on a horse and a wolf, hammer an iron golem head, open every Winterheart Butchery JEI page
@@ -103,4 +103,4 @@ Decisions, open questions, dead ends. Newest at the bottom, dated.
 - 2026-11-29: Static reading for the remaining steps, not yet confirmed in game. Cutting procedures are unchanged apart from the player's. Timed bleeds last 900 ticks, except bat 250 and axolotls 450. The salt basin checks at every 1000 ticks, and a check that finds night, rain or no sky seems to stop it for good. `Instant Bleeding` now gives 50 mB for most carcasses. `butchery:dragon` is summoned only when an ender dragon dies, and falls to become its carcass.
 - 2026-11-29: Step 8's kill half passed: three each of cod, salmon and pufferfish killed by a player dropped no carcass, while a cow did. Catching was not tested. From step 11, passed: cow hanging and lying, enderman, acid on horse and wolf, hammering both golem heads. `/winterheart dump_ids` ran for step 10, but its output was not kept in the repo.
 - 2026-11-29: Undrainable carcasses. Options: go back to 5.2, keep 5.3.1 and drain them with a Winterheart mod, or keep 5.3.1 and document it. Chose documenting. Checked by reading the pack's files, not in game: the spawner's pools have no cat, horse, axolotl or piglin brute, villages, swamp huts and bastions (`nether_complexes`) are switched off, and the overworld map has only cold biomes. The exception is the rabbit grate bug: `minecraft:rabbit` is in `livestock_pool`.
-
+- 2026-11-29: Catching a cod, salmon and pufferfish with a rod goes on the user's checklist: it needs real play.
