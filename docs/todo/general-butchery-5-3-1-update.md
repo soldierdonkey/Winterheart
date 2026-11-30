@@ -25,7 +25,7 @@ Settled on 2026-11-29. Change them here if the plan changes.
 | `Welcome Message` | Off (`false`) |
 | `butchery:elder_spike_trap` | Keep as is, like `butchery:spike_trap`: not blacklisted, not in `winterheart:gore` |
 | `hunter` enchantment | Leave it. Document that it has no effect while `Only Cleavers Drop Carcasses` is off |
-| Butchery 5.3.1 bugs found during step 5 | Keep 5.3.1 and document them; no fix in the pack for now. The player should not encounter the carcasses that can't be bled, and the new player corpse is important |
+| Butchery 5.3.1 bugs found during step 5 | Keep 5.3.1 and document them; no fix in the pack for now. The player should not encounter the carcasses that can't be bled, and the new player corpse is important. The rabbit grate bug is acceptable. A later fix is specified in [butchery-fixes-bleeding-mixins](butchery-fixes-bleeding-mixins.md) |
 
 ## What changed in 5.3.1
 

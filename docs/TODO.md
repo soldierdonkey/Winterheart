@@ -13,6 +13,7 @@ Progress = done steps / total steps in the todo file (rough).
 | Butchery articulation: random cut order with rules, plus a dev item to pose corpses (first: player corpse) | 2026-11-28 | 0/10 | [todo/butchery-articulation-random-cut-order.md](todo/butchery-articulation-random-cut-order.md) |
 | Update Butchery 5.2 to 5.3.1 (file 9112343): renamed human meat, rebuilt player corpse, new config keys | 2026-11-28 | 4/12 | [todo/general-butchery-5-3-1-update.md](todo/general-butchery-5-3-1-update.md) |
 | Outfits: force Lt. Kaamos's skin and paint tiered uniforms onto it instead of armour models | 2026-11-29 | 0/10 | [todo/outfits-player-skin-uniforms.md](todo/outfits-player-skin-uniforms.md) |
+| Butchery fixes: mixins so 13 undrainable carcasses and the rabbit bleed correctly in 5.3.1 (clean-room spec) | 2026-11-29 | 0/8 | [todo/butchery-fixes-bleeding-mixins.md](todo/butchery-fixes-bleeding-mixins.md) |
 
 <!--
 Row template (copy below the header row):
