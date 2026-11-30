@@ -1,0 +1,28 @@
+{
+  "tool_tags": ["forge:cleaver", "c:cleaver"],
+  "lying": [
+    {"parts": ["head"], "owner_head": true},
+    {"parts": ["right_arm"], "loot_table": "butchery:blocks/player_arm_drop"},
+    {"parts": ["left_arm"], "loot_table": "butchery:blocks/player_arm_drop"},
+    {"parts": ["chest_skin"], "loot_table": "butchery:blocks/player_chest_skin_drop"},
+    {"parts": ["heart"], "after": ["chest_skin"], "loot_table": "butchery:blocks/player_heart_drop"},
+    {"parts": ["stomach"], "loot_table": "butchery:blocks/player_stomach_drop"},
+    {"parts": ["liver"], "after": ["stomach"], "loot_table": "butchery:blocks/player_liver_drop"},
+    {"parts": ["intestines"], "after": ["stomach"], "loot_table": "butchery:blocks/player_intestine_drop"},
+    {"parts": ["torso"], "after": ["head", "right_arm", "left_arm", "chest_skin", "heart", "stomach", "liver", "intestines"], "loot_table": "butchery:blocks/player_body_drop"},
+    {"parts": ["right_leg", "left_leg"], "after": ["torso"], "loot_table": "butchery:blocks/player_leg_drop"}
+  ],
+  "hanging": [
+    {"parts": ["head"], "owner_head": true},
+    {"parts": ["right_arm"], "loot_table": "butchery:blocks/player_arm_drop"},
+    {"parts": ["left_arm"], "loot_table": "butchery:blocks/player_arm_drop"},
+    {"parts": ["right_leg"], "loot_table": "butchery:blocks/player_leg_drop"},
+    {"parts": ["left_leg"], "loot_table": "butchery:blocks/player_leg_drop"},
+    {"parts": ["chest_skin"], "loot_table": "butchery:blocks/player_chest_skin_drop"},
+    {"parts": ["heart"], "after": ["chest_skin"], "loot_table": "butchery:blocks/player_heart_drop"},
+    {"parts": ["stomach"], "loot_table": "butchery:blocks/player_stomach_drop"},
+    {"parts": ["liver"], "after": ["stomach"], "loot_table": "butchery:blocks/player_liver_drop"},
+    {"parts": ["intestines"], "after": ["stomach"], "loot_table": "butchery:blocks/player_intestine_drop"},
+    {"parts": ["torso"], "after": ["head", "right_arm", "left_arm", "right_leg", "left_leg", "chest_skin", "heart", "stomach", "liver", "intestines"], "loot_table": "butchery:blocks/player_body_drop"}
+  ]
+}

@@ -18,7 +18,7 @@ Fixes things Butchery gets wrong, in two parts:
 
 ### Datapack
 
-[packfinder](packfinder.md) loads the pack. Butchery checks the block tags itself, so no code is involved.
+[packfinder](packfinder.md) loads the pack. Butchery checks the block tags itself, so no code is involved. The pack also holds the cut rules of [butchery-articulation](butchery-articulation.md), under `data/winterheart_extra_gore/`.
 
 | Tag | Read by | Result |
 | --- | --- | --- |
@@ -55,6 +55,7 @@ The mod has no settings.
 
 ## Changes
 
+- 2026-11-30: The pack gained the player corpse's cut rules ([butchery-articulation](butchery-articulation.md), tested there); its README, changelog and description mention them. No change to the tags or the mod.
 - 2026-11-30: Added `winterheart_butchery_fixes` 1.0.0. Tested in a game started with `--keep-running` on a copy of `New World`, with a temporary probe mod (since removed) that right-clicked blocks as the player and watched blood grates:
   - Without the mod, every symptom in the table was reproduced except the cats' drained flag, found later (also on the all-black cat, without the mod).
   - With it: ten cats 500 mB and drained at tick 900, brown horse and piglin brute 1000 mB at 900, blue axolotl 500 mB at 450, rabbit 250 mB at 900; all-black cat, black horse, piglin, brown axolotl and cow as before. The fixed carcasses butchered to the end on the hook. Facing carried over, and two of a kind didn't speed each other up.

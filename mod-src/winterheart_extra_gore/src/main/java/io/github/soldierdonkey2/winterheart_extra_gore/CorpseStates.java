@@ -1,5 +1,6 @@
 package io.github.soldierdonkey2.winterheart_extra_gore;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -44,38 +45,56 @@ public final class CorpseStates {
         event.addListener(provider.holder::invalidate);
     }
 
-    /**
-     * The parts missing from a placed corpse: its saved state, or else what Butchery's fixed order has removed at its
-     * block state. The second case only keeps Butchery's own cuts visible until this mod takes over the click.
-     */
+    /** The parts missing from a placed corpse. One with no saved state of ours is whole, whatever its block state. */
     public static Set<Part> removed(BlockEntity corpse) {
         CorpseState state = corpse.getCapability(CAPABILITY).orElse(null);
-        return state != null && state.isSaved() ? state.removed()
-                : ButcheryCorpse.removedAtStage(corpse.getBlockState());
+        return state != null && state.isSaved() ? state.removed() : Set.of();
     }
 
-    /** Saves a state on a placed corpse and sends it to clients. */
+    /**
+     * Saves a state on a placed corpse, moves its block state to match and sends both to clients. A corpse with no part
+     * left is removed.
+     */
     public static void set(BlockEntity corpse, Collection<Part> removed, List<Part> order) {
         corpse.getCapability(CAPABILITY).ifPresent(state -> {
             state.set(removed, order);
-            changed(corpse);
+            Level level = corpse.getLevel();
+            if (level != null && state.removed().size() == Part.values().length) {
+                level.removeBlock(corpse.getBlockPos(), false);
+            } else {
+                changed(corpse, state.removed());
+            }
         });
     }
 
-    /** Removes the saved state of a placed corpse. */
+    /** Removes the saved state of a placed corpse, making it whole. */
     public static void clear(BlockEntity corpse) {
         corpse.getCapability(CAPABILITY).ifPresent(state -> {
             state.clear();
-            changed(corpse);
+            changed(corpse, state.removed());
         });
     }
 
-    private static void changed(BlockEntity corpse) {
+    /** Gives a corpse with no saved state the block state of an uncut one, as it counts as whole. */
+    static void resetUnsaved(BlockEntity corpse) {
+        corpse.getCapability(CAPABILITY).filter(state -> !state.isSaved()).ifPresent(state -> {
+            if (ButcheryCorpse.counting(corpse.getBlockState(), state.removed()) != corpse.getBlockState()) {
+                changed(corpse, state.removed());
+            }
+        });
+    }
+
+    private static void changed(BlockEntity corpse, Set<Part> removed) {
         corpse.setChanged();
         Level level = corpse.getLevel();
         if (level != null) {
-            BlockState state = corpse.getBlockState();
-            level.sendBlockUpdated(corpse.getBlockPos(), state, state, Block.UPDATE_ALL);
+            BlockPos pos = corpse.getBlockPos();
+            BlockState before = corpse.getBlockState();
+            BlockState after = ButcheryCorpse.counting(before, removed);
+            if (after != before) {
+                level.setBlock(pos, after, Block.UPDATE_ALL);
+            }
+            level.sendBlockUpdated(pos, before, after, Block.UPDATE_ALL);
         }
     }
 

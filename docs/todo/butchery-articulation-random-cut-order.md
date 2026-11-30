@@ -10,7 +10,7 @@ Purpose:
 
 - **Feature:** `butchery-articulation` (new; create `docs/features/butchery-articulation.md` from [../_template.md](../_template.md))
 - **Added:** 2026-11-28
-- **Progress:** 5/12 (keep in sync with the row in [../TODO.md](../TODO.md))
+- **Progress:** 8/12 (keep in sync with the row in [../TODO.md](../TODO.md))
 
 ## Decisions
 
@@ -91,9 +91,9 @@ Each milestone is tested and committed before the next.
 
 ### Milestone 2: click takeover and random order
 
-- [ ] Define the data format and write the player rules to `datapacks/winterheart_butchery/data/winterheart_extra_gore/articulation/player.json` (re-read on `/reload`)
-- [ ] Take over the cut: cancel the right-click on a drained `butchery:playercorpse` (`isDrained`) with a cleaver, pick the next part from the rules, roll that part's loot (the head is not a table), apply tool wear and Looting as the spec says, advance the `blockstate` property, and remove the block after the last cut
-- [ ] Headless load test, then butcher on the ground and on a hook in a running game: check the order rules, drop totals against JEI, rendering from all four facings, and save/reload
+- [x] Define the data format and write the player rules to `datapacks/winterheart_butchery/data/winterheart_extra_gore/articulation/player.json` (re-read on `/reload`)
+- [x] Take over the cut: cancel the right-click on a drained `butchery:playercorpse` (`isDrained`) with a cleaver, pick the next part from the rules, roll that part's loot (the head is not a table), apply tool wear and Looting as the spec says, advance the `blockstate` property, and remove the block after the last cut
+- [x] Headless load test, then butcher on the ground and on a hook in a running game: check the order rules, drop totals against JEI, rendering from all four facings, and save/reload
 
 ### Milestone 3: effects
 
@@ -101,7 +101,7 @@ Each milestone is tested and committed before the next.
 
 ### Milestone 4: dev item and gore structures
 
-- [ ] Add the creative-only dev item and its screen: apply a state (parts removed, optional fixed order) to the clicked corpse, with presets saved locally
+- [ ] Add the creative-only dev item and its screen: apply a state (parts removed, optional fixed order) to the clicked corpse, with presets saved locally. Make the cut honour a state's fixed `order`, which it ignores so far
 - [ ] Gore structures: save a posed corpse in a structure template and place it. If extra block NBT doesn't survive, add a marker block that carries the state and applies it on placement
 
 ### Wrap up
@@ -143,3 +143,4 @@ Decisions, open questions, dead ends. Newest at the bottom, dated.
 - 2026-11-30: Dev item: considered a screen, click cycling, a screen with a preset stored on the item, and a command. Chose the screen, plus presets saved locally on the installation: posing is trial and error, so every part should be visible at once and good poses reusable.
 - 2026-11-30: Resolved all open questions. This was done from the docs alone, without opening Butchery's jar. The decisions above replace the 2026-11-28 notes on invisible stages and the drained corpse.
 - 2026-11-30: Milestone 1 done ([butchery-articulation](../features/butchery-articulation.md)). Replacing the renderer works without a mixin, and the saved state syncs with the block entity's update packet. For milestone 2: until then a corpse without a saved state is drawn from its `blockstate`, so Butchery's cuts stay visible; apply the "treated as whole" decision together with the click takeover, and keep previews (JEI) drawn from `blockstate`.
+- 2026-11-30: Milestone 2 done ([butchery-articulation](../features/butchery-articulation.md)). Butchery cuts from the right-click event at normal priority, so the takeover runs at high priority; old corpses are reset when a player starts breaking them, as the break event is too late. A torso removed by command takes its organs with it (they are inside it). The saved `order` is not used by the cut yet: that comes with the dev item.

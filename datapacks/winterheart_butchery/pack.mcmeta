@@ -1,6 +1,6 @@
 {
   "pack": {
-    "description": "Winterheart Butchery fixes: missing block tags",
+    "description": "Winterheart Butchery fixes: block tags and corpse cut rules",
     "pack_format": 15
   }
 }

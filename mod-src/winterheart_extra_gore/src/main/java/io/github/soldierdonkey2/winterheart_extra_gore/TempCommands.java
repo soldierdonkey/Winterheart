@@ -67,6 +67,10 @@ public final class TempCommands {
     }
 
     private static int report(CommandContext<CommandSourceStack> context, BlockEntity corpse) {
+        if (corpse.isRemoved()) {
+            context.getSource().sendSuccess(() -> Component.literal("Nothing left, corpse removed"), false);
+            return 1;
+        }
         boolean saved = corpse.getCapability(CorpseStates.CAPABILITY).map(CorpseState::isSaved).orElse(false);
         String removed = CorpseStates.removed(corpse).stream().map(Part::id).collect(Collectors.joining(" "));
         context.getSource().sendSuccess(() -> Component.literal((saved ? "Saved state" : "No saved state")

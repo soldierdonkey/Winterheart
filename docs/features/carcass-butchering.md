@@ -1,6 +1,6 @@
 # carcass-butchering
 
-Clean-room behaviour spec of how Butchery (`butchery-5.3.1-forge-1.20.1.jar`) turns a dead animal into a carcass and then into items. It is written so that someone who has never looked inside that jar can build the same behaviour, for example for [butchery-compat](../todo/butchery-compat-deer-mod.md). Winterheart does not implement any of it: [butchery-jei](butchery-jei.md) displays it, and [butchery-articulation](butchery-articulation.md) redraws the player corpse.
+Clean-room behaviour spec of how Butchery (`butchery-5.3.1-forge-1.20.1.jar`) turns a dead animal into a carcass and then into items. It is written so that someone who has never looked inside that jar can build the same behaviour, for example for [butchery-compat](../todo/butchery-compat-deer-mod.md). Winterheart does not implement any of it: [butchery-jei](butchery-jei.md) displays it, and [butchery-articulation](butchery-articulation.md) redraws the player corpse and replaces its click.
 
 ## Files
 
@@ -190,6 +190,16 @@ In Winterheart the corpse of a player who dies is not left behind: MineZero rewi
 
 Loot tables are under `butchery:blocks/…`. The head is not rolled from a table: it drops one `minecraft:player_head` carrying the corpse's owner. Looting can re-roll every part but the head.
 
+### Each click (watched in game)
+
+- **Where it happens:** Butchery cuts from the right-click-block event, at normal priority. Cancelling the click later doesn't stop it.
+- **Accepted:** an item in `forge:cleaver` or `c:cleaver` (which includes Farmer's Delight knives) in the main hand, on a drained corpse. Creative wears it down too.
+- **Feedback:** the block-break effect (event 2001) of the corpse block's default state, `minecraft:item.axe.strip` and `minecraft:block.honey_block.step` (both neutral, volume 0.3), and an arm swing. The last cut adds nothing.
+- **Drops:** spawned at the block position with a 10-tick pickup delay. The head has `SkullOwner` with whichever of `Id` and `Name` the corpse records, no tag with neither, and the item name "<name> Head" when there is a name.
+- **Amounts** without Looting: arm 1 raw human meat, 1-2 fat; leg 1 meat (the lying legs click gives 2); chest skin 1-3 flesh; heart 1 heart, 2 kidneys; stomach, liver and intestines 1 each; body 1-4 meat, 1-5 flesh, 1-5 fat, 1-4 bones.
+- **Looting:** matches [Looting](#6-looting) for every part but the head. The lying legs click decides one bonus for both legs. The `Organs` setting changes nothing here.
+- **Breaking:** what drops depends on the block state read when the break starts, before the break event.
+
 ## JEI support (planned)
 
 How custom butchering, such as [butchery-compat](../todo/butchery-compat-deer-mod.md), should appear in the carcass pages of [butchery-jei](butchery-jei.md). This section describes Winterheart's own mod, not Butchery. **Not built yet:** the mod reads only its own data file.
@@ -263,6 +273,7 @@ All in `config/Butchery.toml`. "Pack" is the value Winterheart ships.
 
 ## Changes
 
+- 2026-11-30: Added what [each click](#each-click-watched-in-game) on a player corpse does, for [butchery-articulation](butchery-articulation.md). Watched in a running game by clicking 300 corpses per pose, with Looting I-IV and `Organs` off, and by logging the packets; not from the jar.
 - 2026-11-30: Added the player corpse's block data, poses and arm and leg order, for [butchery-articulation](butchery-articulation.md). From watching a running game and reading its saved data, not from the jar.
 - 2026-11-29: Added the player corpse's death drop. Tested in game on a copy of `New World`: with the two MineZero jars set aside for one run, a zombie kill dropped one named corpse item with `PlayerUUID` and `PlayerName`, and hanging it kept both; with MineZero installed, no corpse was found after the rewind.
 - 2026-11-29: Brought the cow spec up to 5.3.1 by re-reading the logic that differs: who counts as a cleaver kill, no carcass weight, a bleed that is saved with the carcass and starts transferring at tick 45, 50 mB when instant, no bleeding of lying carcasses, 3x3 puddles. Tested in game with a temporary probe mod, since removed: a hung cow drained with 1000 mB in the grate, and butchered hanging and lying with the stages above. Carcass drops, puddles, instant bleeding and breaking were not tried.

@@ -1,11 +1,12 @@
 # Winterheart: Extra Gore
 
-**An add-on for the Winterheart modpack.** Redraws Butchery's player corpse with ragged stumps, an open torso and removable organs.
+**An add-on for the Winterheart modpack.** Butchers Butchery's player corpse in a random order, with ragged stumps, an open torso and removable organs.
 
 Forge 1.20.1 mod by soldierdonkey2.
 
 ## What it does
 
+- Each cut on a drained player corpse takes a random part that the rules allow, and drops what Butchery would for it.
 - The player corpse is drawn from its owner's skin, sitting on the floor or hanging from a hook as in Butchery.
 - A removed head, arm or leg leaves a ragged stump with a jutting bone.
 - The chest opens to snapped ribs and the heart; the belly opens to the liver, stomach and intestines.
@@ -19,6 +20,11 @@ Forge 1.20.1 mod by soldierdonkey2.
 - Minecraft **1.20.1**
 - Forge **47.x** or newer 1.20.1 builds
 - **Butchery 5.3.1** exactly
+- The cut rules from the **Winterheart: Butchery Fixes** datapack; without them Butchery handles the cuts and the gore doesn't show
+
+## Configuration
+
+`data/winterheart_extra_gore/articulation/player.json` in that datapack lists each pose's cuts, what must come off before each, and its loot table. Edit, then `/reload`.
 
 ## For developers
 

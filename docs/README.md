@@ -26,7 +26,7 @@ One row per feature. Name = doc filename = CHANGELOG/commit prefix. Paths and de
 | resource-packs | [features/resource-packs.md](features/resource-packs.md) | `resourcepacks/` |
 | fetch | [features/fetch.md](features/fetch.md) | `fetch.sh`, `mods.json`, `tools/fetch/` |
 | fishing | [features/fishing.md](features/fishing.md) | `mod-src/winterheart_fishing/`, `datapacks/winterheart_fishing/` |
-| butchery-articulation | [features/butchery-articulation.md](features/butchery-articulation.md) | `mod-src/winterheart_extra_gore/`, `python/butchery_articulation/` |
+| butchery-articulation | [features/butchery-articulation.md](features/butchery-articulation.md) | `mod-src/winterheart_extra_gore/`, `python/butchery_articulation/`, `datapacks/winterheart_butchery/data/winterheart_extra_gore/` |
 | butchery-fixes | [features/butchery-fixes.md](features/butchery-fixes.md) | `datapacks/winterheart_butchery/`, `mod-src/winterheart_butchery_fixes/` |
 | butchery-jei | [features/butchery-jei.md](features/butchery-jei.md) | `mod-src/winterheart_butchery/`, `python/butchery_jei/` |
 | butchery-tool-models | [features/butchery-tool-models.md](features/butchery-tool-models.md) | `python/butchery_tools/`, `resourcepacks/winterheart_assets/assets/butchery/` |

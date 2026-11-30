@@ -4,6 +4,9 @@
 
 Minecraft 1.20.1.
 
+### Added
+- Cut order rules for the player corpse, used by Winterheart: Extra Gore.
+
 ### Fixed
 - Sulfuric acid works on horse and wolf carcasses.
 - Hammers break iron golem heads.

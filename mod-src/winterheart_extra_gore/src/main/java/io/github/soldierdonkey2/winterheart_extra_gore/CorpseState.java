@@ -40,6 +40,7 @@ public final class CorpseState implements INBTSerializable<CompoundTag> {
         saved = true;
         removed.clear();
         removed.addAll(parts);
+        Part.complete(removed);
         order.clear();
         order.addAll(fixedOrder);
     }
@@ -67,6 +68,7 @@ public final class CorpseState implements INBTSerializable<CompoundTag> {
         clear();
         saved = tag.contains(REMOVED, Tag.TAG_LIST);
         read(tag.getList(REMOVED, Tag.TAG_STRING), removed);
+        Part.complete(removed);
         read(tag.getList(ORDER, Tag.TAG_STRING), order);
     }
 

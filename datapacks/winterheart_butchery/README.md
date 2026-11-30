@@ -9,13 +9,15 @@ Minecraft 1.20.1 datapack by soldierdonkey2, made for the Winterheart modpack.
 - Sulfuric acid turns horse carcasses, zombie horses included, into a skeleton horse carcass.
 - Sulfuric acid turns wolf carcasses into a wolf skeleton.
 - A hammer breaks iron golem heads, plain or repaired, into redstone and iron.
+- Lists the order the player corpse can be butchered in, for **Winterheart: Extra Gore**.
 
-It only adds block tags that Butchery reads and doesn't fill.
+The first three only add block tags that Butchery reads and doesn't fill. The cut rules do nothing without that mod.
 
 ## Requirements
 
 - Minecraft **1.20.1**
 - **Butchery** (mod), built against 5.2.
+- **Winterheart: Extra Gore** (mod), only for the cut rules; it needs Butchery 5.3.1.
 
 ## Installation
 
