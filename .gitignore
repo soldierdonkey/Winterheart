@@ -59,6 +59,9 @@ mods/*.jar
 # ---- Resource packs: fetched by ./fetch.sh from mods.json ----
 resourcepacks/*.zip
 
+# ---- Shader packs: not covered by fetch, each player downloads them ----
+shaderpacks/*.zip
+
 # ---- Mods not shipped with the pack ----
 mods/cipherwright-0.3.0-1.20.1.jar
 mods/dumpeverything-1.0-SNAPSHOT.jar

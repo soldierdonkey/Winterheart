@@ -82,7 +82,7 @@ A differing file, or one that is no longer listed but matches what the tool reco
 - Nothing runs this automatically (not `run-pack.sh`, not a git hook, not the CurseForge app).
 - The first removal of an old jar needs a previous fetch run on that machine; before that it is only reported as unlisted.
 - A checkout that ran the tool before the rename keeps its record in the old state folder under `.cache/`; rename it to `.cache/fetch/` to keep it.
-- Shader packs are not covered.
+- Shader packs are not covered. [.gitignore](../../.gitignore) leaves out `shaderpacks/*.zip`, so each player downloads them.
 - Pulling the commit that untracked the resource packs deletes them from an existing checkout; run `./fetch.sh` right after.
 - Windows is untested, and the wrapper needs a bash shell.
 - Seppuku's jar counts as our own (`repo`), although the launcher also lists it on CurseForge.
