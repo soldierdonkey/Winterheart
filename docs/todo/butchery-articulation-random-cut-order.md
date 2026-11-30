@@ -10,7 +10,7 @@ Purpose:
 
 - **Feature:** `butchery-articulation` (new; create `docs/features/butchery-articulation.md` from [../_template.md](../_template.md))
 - **Added:** 2026-11-28
-- **Progress:** 1/12 (keep in sync with the row in [../TODO.md](../TODO.md))
+- **Progress:** 5/12 (keep in sync with the row in [../TODO.md](../TODO.md))
 
 ## Decisions
 
@@ -81,13 +81,13 @@ The rules are data: each part lists the parts that must come off before it. Othe
 Each milestone is tested and committed before the next.
 
 - [x] Map the player corpse: stages, parts, tools and loot tables are in [carcass-butchering](../features/carcass-butchering.md#player-corpse-531), tested in game
-- [ ] Create `mod-src/winterheart_extra_gore/` from `mod-src/_template/new-mod.sh`
+- [x] Create `mod-src/winterheart_extra_gore/` from `mod-src/_template/new-mod.sh`
 
 ### Milestone 1: renderer, stumps and open torso
 
-- [ ] Store each corpse's state (remaining order and parts removed) in a Forge capability on its block entity. Sync it to clients
-- [ ] Client: replace the renderer of the corpse's block entity with ours. Draw both poses from the owner's skin, part by part, leaving out removed parts and showing the gore. First check in game that the replacement takes effect
-- [ ] Temporary way to set a corpse's removed parts, then check both poses from all four facings in a running game
+- [x] Store each corpse's state (remaining order and parts removed) in a Forge capability on its block entity. Sync it to clients
+- [x] Client: replace the renderer of the corpse's block entity with ours. Draw both poses from the owner's skin, part by part, leaving out removed parts and showing the gore. First check in game that the replacement takes effect
+- [x] Temporary way to set a corpse's removed parts, then check both poses from all four facings in a running game
 
 ### Milestone 2: click takeover and random order
 
@@ -142,3 +142,4 @@ Decisions, open questions, dead ends. Newest at the bottom, dated.
 - 2026-11-30: Build order: considered one todo built renderer first, two todos (gore, then random order), and one todo built mechanics first. Chose renderer first: everything needs the renderer and it is not yet proven to work.
 - 2026-11-30: Dev item: considered a screen, click cycling, a screen with a preset stored on the item, and a command. Chose the screen, plus presets saved locally on the installation: posing is trial and error, so every part should be visible at once and good poses reusable.
 - 2026-11-30: Resolved all open questions. This was done from the docs alone, without opening Butchery's jar. The decisions above replace the 2026-11-28 notes on invisible stages and the drained corpse.
+- 2026-11-30: Milestone 1 done ([butchery-articulation](../features/butchery-articulation.md)). Replacing the renderer works without a mixin, and the saved state syncs with the block entity's update packet. For milestone 2: until then a corpse without a saved state is drawn from its `blockstate`, so Butchery's cuts stay visible; apply the "treated as whole" decision together with the click takeover, and keep previews (JEI) drawn from `blockstate`.

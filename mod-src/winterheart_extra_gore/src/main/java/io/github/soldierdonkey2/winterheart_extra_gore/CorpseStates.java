@@ -1,0 +1,101 @@
+package io.github.soldierdonkey2.winterheart_extra_gore;
+
+import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.common.capabilities.CapabilityManager;
+import net.minecraftforge.common.capabilities.CapabilityToken;
+import net.minecraftforge.common.capabilities.ICapabilitySerializable;
+import net.minecraftforge.common.capabilities.RegisterCapabilitiesEvent;
+import net.minecraftforge.common.util.LazyOptional;
+import net.minecraftforge.event.AttachCapabilitiesEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * Attaches a {@link CorpseState} to Butchery's corpse block entity. It saves into the block's NBT (so structure
+ * templates keep it) and reaches clients with the block entity's own update packet.
+ */
+public final class CorpseStates {
+    public static final Capability<CorpseState> CAPABILITY = CapabilityManager.get(new CapabilityToken<>() {});
+    private static final ResourceLocation KEY = new ResourceLocation(WinterheartExtraGore.MOD_ID, "corpse");
+
+    private CorpseStates() {}
+
+    static void register(RegisterCapabilitiesEvent event) {
+        event.register(CorpseState.class);
+    }
+
+    @SubscribeEvent
+    public static void attach(AttachCapabilitiesEvent<BlockEntity> event) {
+        if (!ButcheryCorpse.is(event.getObject())) {
+            return;
+        }
+        Provider provider = new Provider();
+        event.addCapability(KEY, provider);
+        event.addListener(provider.holder::invalidate);
+    }
+
+    /**
+     * The parts missing from a placed corpse: its saved state, or else what Butchery's fixed order has removed at its
+     * block state. The second case only keeps Butchery's own cuts visible until this mod takes over the click.
+     */
+    public static Set<Part> removed(BlockEntity corpse) {
+        CorpseState state = corpse.getCapability(CAPABILITY).orElse(null);
+        return state != null && state.isSaved() ? state.removed()
+                : ButcheryCorpse.removedAtStage(corpse.getBlockState());
+    }
+
+    /** Saves a state on a placed corpse and sends it to clients. */
+    public static void set(BlockEntity corpse, Collection<Part> removed, List<Part> order) {
+        corpse.getCapability(CAPABILITY).ifPresent(state -> {
+            state.set(removed, order);
+            changed(corpse);
+        });
+    }
+
+    /** Removes the saved state of a placed corpse. */
+    public static void clear(BlockEntity corpse) {
+        corpse.getCapability(CAPABILITY).ifPresent(state -> {
+            state.clear();
+            changed(corpse);
+        });
+    }
+
+    private static void changed(BlockEntity corpse) {
+        corpse.setChanged();
+        Level level = corpse.getLevel();
+        if (level != null) {
+            BlockState state = corpse.getBlockState();
+            level.sendBlockUpdated(corpse.getBlockPos(), state, state, Block.UPDATE_ALL);
+        }
+    }
+
+    private static final class Provider implements ICapabilitySerializable<CompoundTag> {
+        private final CorpseState state = new CorpseState();
+        private final LazyOptional<CorpseState> holder = LazyOptional.of(() -> state);
+
+        @Override
+        public <T> LazyOptional<T> getCapability(Capability<T> capability, Direction side) {
+            return CAPABILITY.orEmpty(capability, holder);
+        }
+
+        @Override
+        public CompoundTag serializeNBT() {
+            return state.serializeNBT();
+        }
+
+        @Override
+        public void deserializeNBT(CompoundTag tag) {
+            state.deserializeNBT(tag);
+        }
+    }
+}

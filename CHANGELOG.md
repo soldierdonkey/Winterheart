@@ -2,6 +2,8 @@
 
 ### Features:
 
+- butchery-articulation: butchering a player corpse is gory again. Cut-off heads and limbs leave ragged stumps with bone, and the chest and belly open to show ribs, heart, liver, stomach and intestines, each disappearing as it is cut out.
+
 - general: updated Butchery 5.2 to 5.3.1 (`butchery-5.3.1-forge-1.20.1.jar`), which adds an elder guardian spike trap. Human meat has new item IDs, so human meat in existing worlds is lost. Skin racks still give 1 leather, and Butchery's welcome message is off.
 
 - butchery-jei: JEI pages updated for Butchery 5.3.1: the new player corpse, and new bleed times and blood amounts.

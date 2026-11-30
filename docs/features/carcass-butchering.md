@@ -1,6 +1,6 @@
 # carcass-butchering
 
-Clean-room behaviour spec of how Butchery (`butchery-5.3.1-forge-1.20.1.jar`) turns a dead animal into a carcass and then into items. It is written so that someone who has never looked inside that jar can build the same behaviour, for example for [butchery-compat](../todo/butchery-compat-deer-mod.md). Winterheart does not implement any of it; [butchery-jei](butchery-jei.md) only displays it.
+Clean-room behaviour spec of how Butchery (`butchery-5.3.1-forge-1.20.1.jar`) turns a dead animal into a carcass and then into items. It is written so that someone who has never looked inside that jar can build the same behaviour, for example for [butchery-compat](../todo/butchery-compat-deer-mod.md). Winterheart does not implement any of it: [butchery-jei](butchery-jei.md) displays it, and [butchery-articulation](butchery-articulation.md) redraws the player corpse.
 
 ## Files
 
@@ -168,6 +168,8 @@ How `butchery-5.3.1-forge-1.20.1.jar` butchers `butchery:playercorpse`, read fro
 - **Butchering:** only a drained corpse. Each click advances `blockstate`, costs 1 durability and drops one part.
 - **Breaking:** at `blockstate` 0 or 1 it drops the corpse item, keeping `isDrained`. At any later stage it drops 1 `butchery:raw_human_meat` and 1 `butchery:flesh`.
 - **Looks:** the corpse is drawn from the player's skin (the default skin if it has no owner). Draining does not change how it looks.
+- **Block data:** states `blockstate` (0-20) and `facing` (north, south, east, west). The block entity type is also `butchery:playercorpse`; it saves the owner as the strings `PlayerUUID` and `PlayerName`, both empty when there is none, and sends them to clients.
+- **Poses** (watched in game): lying, the corpse sits slumped on the floor facing `facing`, legs spread forwards; hanging, it hangs upright by the neck, head bowed. Arms and legs come off right side first (the corpse's own).
 - **Retired block:** `butchery:drainedplayercorpse` is still registered but cannot be butchered. Breaking it drops nothing, and its stages 1-20 have no models. Hanging its item gives stage 1.
 
 | Click | Lying: stage, part, loot table | Hanging: stage, part, loot table |
@@ -261,6 +263,7 @@ All in `config/Butchery.toml`. "Pack" is the value Winterheart ships.
 
 ## Changes
 
+- 2026-11-30: Added the player corpse's block data, poses and arm and leg order, for [butchery-articulation](butchery-articulation.md). From watching a running game and reading its saved data, not from the jar.
 - 2026-11-29: Added the player corpse's death drop. Tested in game on a copy of `New World`: with the two MineZero jars set aside for one run, a zombie kill dropped one named corpse item with `PlayerUUID` and `PlayerName`, and hanging it kept both; with MineZero installed, no corpse was found after the rewind.
 - 2026-11-29: Brought the cow spec up to 5.3.1 by re-reading the logic that differs: who counts as a cleaver kill, no carcass weight, a bleed that is saved with the carcass and starts transferring at tick 45, 50 mB when instant, no bleeding of lying carcasses, 3x3 puddles. Tested in game with a temporary probe mod, since removed: a hung cow drained with 1000 mB in the grate, and butchered hanging and lying with the stages above. Carcass drops, puddles, instant bleeding and breaking were not tried.
 - 2026-11-29: Added [Player corpse (5.3.1)](#player-corpse-531). Read from the 5.3.1 jar, then tested in a copy of `New World` with a temporary probe mod, since removed: hung, bled, and butchered all 11 clicks hanging and all 10 lying, picked a drained corpse up and laid it down, and broke a part-butchered one. Stages and drops matched. Looting not tested.
