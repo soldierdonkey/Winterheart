@@ -1,4 +1,4 @@
-//! Default command and --check: brings mods/ and resourcepacks/ in line with mods.json.
+//! Default command and --check: brings mods/, resourcepacks/ and shaderpacks/ in line with mods.json.
 
 use crate::manifest::{self, sha1_file, Entry, Folder, Source, FOLDERS, MODS};
 use crate::Options;

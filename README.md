@@ -13,10 +13,10 @@ Development instance of the **Winterheart** modpack: a cold-survival pack where 
 | `python/` | Helper and generator scripts (`structures/`, `survival_hud/`, `tacz/`, `butchery_jei/`, `butchery_tools/`, `recipes/`, `publish/`, `core/`). See [docs/feature-map.md](docs/feature-map.md) for what each belongs to. |
 | `tools/` | Rust apps (`fetch`, `guide_editor`, `run_pack`, `worldpainter`). |
 | `run-pack.sh` | Launch the instance from the shell, headless smoke tests, commands in the running world. See [docs/features/run-pack.md](docs/features/run-pack.md). |
-| `fetch.sh`, `mods.json` | Mod and resource pack manifest, and the script that downloads and verifies `mods/` and `resourcepacks/` from it. See [docs/features/fetch.md](docs/features/fetch.md). |
+| `fetch.sh`, `mods.json` | Mod, resource pack and shader pack manifest, and the script that downloads and verifies `mods/`, `resourcepacks/` and `shaderpacks/` from it. See [docs/features/fetch.md](docs/features/fetch.md). |
 | `update-pointers.sh`, `.gitmodules` | Record new commits of the submodule mods. See [docs/features/submodules.md](docs/features/submodules.md). |
 | `publish.sh` | Build and upload our mods and packs to CurseForge. See [docs/features/mod-publishing.md](docs/features/mod-publishing.md). |
-| `mods/`, `resourcepacks/` | Shipped binaries. In `mods/`, only our own and a few third-party jars are tracked; the rest are fetched. |
+| `mods/`, `resourcepacks/`, `shaderpacks/` | Shipped binaries. In `mods/`, only our own and a few third-party jars are tracked; the rest are fetched. |
 | `docs/` | Contributor/backend docs. See [docs/README.md](docs/README.md). |
 | `CHANGELOG.md` | Release notes, newest first. |
 | `THIRD_PARTY_NOTICES.md` | Licenses of the third-party jars tracked in git. |
@@ -28,7 +28,7 @@ Not tracked (see [.gitignore](.gitignore)): worlds, logs, crash dumps, launcher 
 ## Getting started
 
 1. Clone the repo with its submodules (`git clone --recurse-submodules`) into a CurseForge instance folder (the repo root is the instance root). Then run the [one-time git setup](docs/features/submodules.md#setting-up-a-clone).
-2. Run `./fetch.sh` to download the mods and resource packs (needs [Rust](https://rustup.rs); it walks you through the few manual downloads). Run it again after a pull that changes `mods.json`.
+2. Run `./fetch.sh` to download the mods, resource packs and shader packs (needs [Rust](https://rustup.rs); it walks you through the few manual downloads). Run it again after a pull that changes `mods.json`.
 3. Launch the instance with Forge 47.4.10 on Minecraft 1.20.1.
 4. Edit configs, datapacks or resource packs, then reload (`/reload` for datapacks, F3+T for resource packs) and test. Mod code changes need a rebuild (below) and a restart.
 

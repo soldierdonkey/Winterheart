@@ -77,21 +77,34 @@ pub struct Folder {
 
 pub const MODS: Folder = Folder { dir: "mods", suffix: ".jar" };
 pub const RESOURCEPACKS: Folder = Folder { dir: "resourcepacks", suffix: ".zip" };
-pub const FOLDERS: [Folder; 2] = [MODS, RESOURCEPACKS];
+pub const SHADERPACKS: Folder = Folder { dir: "shaderpacks", suffix: ".zip" };
+pub const FOLDERS: [Folder; 3] = [MODS, RESOURCEPACKS, SHADERPACKS];
 
 #[derive(Serialize, Deserialize, Default)]
 pub struct Manifest {
     pub mods: Vec<Entry>,
     #[serde(default)]
     pub resourcepacks: Vec<Entry>,
+    #[serde(default)]
+    pub shaderpacks: Vec<Entry>,
 }
 
 impl Manifest {
     pub fn entries(&self, folder: Folder) -> &[Entry] {
-        if folder == MODS {
-            &self.mods
-        } else {
-            &self.resourcepacks
+        match folder {
+            MODS => &self.mods,
+            RESOURCEPACKS => &self.resourcepacks,
+            SHADERPACKS => &self.shaderpacks,
+            _ => unreachable!("no manifest list for {}/", folder.dir),
+        }
+    }
+
+    pub fn set_entries(&mut self, folder: Folder, entries: Vec<Entry>) {
+        match folder {
+            MODS => self.mods = entries,
+            RESOURCEPACKS => self.resourcepacks = entries,
+            SHADERPACKS => self.shaderpacks = entries,
+            _ => unreachable!("no manifest list for {}/", folder.dir),
         }
     }
 }

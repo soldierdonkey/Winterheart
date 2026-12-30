@@ -1,4 +1,4 @@
-//! --generate: writes mods.json from mods/, resourcepacks/ and the CurseForge launcher's metadata.
+//! --generate: writes mods.json from mods/, resourcepacks/, shaderpacks/ and the CurseForge launcher's metadata.
 
 use crate::manifest::{self, Entry, Folder, Manifest, Source, FOLDERS, MODS};
 use serde_json::{json, Value};
@@ -100,13 +100,14 @@ struct Scan {
 
 fn scan(root: &Path, folder: Folder, old: &[Entry], addons: &HashMap<String, Value>) -> Result<Scan, String> {
     let mut scan = Scan { previous: old.iter().map(|e| (e.file.clone(), e.clone())).collect(), ..Scan::default() };
-    let names = manifest::files(root, folder)?;
+    // Filtered first, so an unshipped file can't hide that every listed one is gone.
+    let skip = unshipped(root, folder);
+    let names: Vec<String> = manifest::files(root, folder)?.into_iter().filter(|n| !skip.contains(n)).collect();
     if names.is_empty() && (folder == MODS || !old.is_empty()) {
-        return Err(format!("{}/ has no {} files; refusing to empty the manifest", folder.dir, folder.suffix));
+        return Err(format!("{}/ has no {} files to list; refusing to empty the manifest", folder.dir, folder.suffix));
     }
     let own = if folder == MODS { own_mods(root) } else { Vec::new() };
-    let skip = unshipped(root, folder);
-    for name in names.iter().filter(|n| !skip.contains(n)) {
+    for name in &names {
         // "repo" is also how a file is pinned to git by hand, so it survives regeneration.
         if is_own(name, &own) || scan.previous.get(name).is_some_and(|e| e.source == Source::Repo) {
             scan.entries.push(Entry::repo(name));
@@ -205,11 +206,7 @@ pub fn run(root: &Path) -> Result<(), String> {
     for (folder, scan) in scans {
         report(folder, &scan);
         kept.extend(scan.entries.iter().filter(|e| e.source == Source::Repo).map(|e| format!("{}/{}", folder.dir, e.file)));
-        if folder == MODS {
-            next.mods = scan.entries;
-        } else {
-            next.resourcepacks = scan.entries;
-        }
+        next.set_entries(folder, scan.entries);
     }
     let text = serde_json::to_string_pretty(&next).map_err(|e| e.to_string())?;
     fs::write(&path, text + "\n").map_err(|e| format!("can't write {}: {e}", path.display()))?;

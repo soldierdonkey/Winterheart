@@ -39,7 +39,7 @@ Rules for contributors working in this repo. For the project layout see [README.
 - Don't edit untracked or generated files (logs, saves, `minecraftinstance.json`).
 - Mods listed in `.gitmodules` have their own public repos ([submodules](docs/features/submodules.md)). Commit in the mod's folder first, then stage the docs and changelog here and run `./update-pointers.sh`, so pointer, jar and docs land in one commit. That needs the mod commit pushed: `--push` counts as pushing, so ask first.
 - Binary mod or resource pack changes: note the file name and version in the feature doc and CHANGELOG.
-- Third-party jars in `mods/` and zips in `resourcepacks/` are not tracked. After adding, updating or removing a mod or resource pack, run `./fetch.sh --generate` and commit `mods.json`. See [docs/features/fetch.md](docs/features/fetch.md).
+- Third-party jars in `mods/` and zips in `resourcepacks/` and `shaderpacks/` are not tracked. After adding, updating or removing a mod, resource pack or shader pack, run `./fetch.sh --generate` and commit `mods.json`. See [docs/features/fetch.md](docs/features/fetch.md).
 - **Where things go:**
   - Datapack data (recipes as JSON, tags, worldgen, structures, loot tables, mod data files) goes in a pack `datapacks/winterheart_<area>/`; [packfinder](docs/features/packfinder.md) loads everything in that folder. Tuning that a Winterheart mod reads lives there too (JSON re-read on `/reload`).
   - Logic and registrations go in a Winterheart mod, never a script. Item and mob effect textures/models/lang go in the mod's `src/main/resources/assets/`; assets that tools write (guide book models) go in `resourcepacks/winterheart_assets/`.
