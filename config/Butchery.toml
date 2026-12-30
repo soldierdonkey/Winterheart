@@ -49,7 +49,7 @@
 	#Enable Cod Carcasses
 	Cod = true
 	#Enable Cow Carcasses
-	"Cow Carcass" = true
+	"Cow Carcass" = false
 	#Enable Creeper Carcasses
 	Creeper = true
 	#Enable Dolphin Carcasses

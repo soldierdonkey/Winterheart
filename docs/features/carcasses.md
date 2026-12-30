@@ -1,11 +1,11 @@
 # carcasses
 
-Our own mod `carcasses`, meant to replace Butchery: animals leave carcasses that are hung, bled and cut up for their meat. So far it has the cow carcass, drawn at every stage, and a data file with its rules. It can be hung, bled and cut up for loot, but nothing drops one yet. A cow-only prototype comes first ([todo](../todo/general-in-house-butchering.md)).
+Our own mod `carcasses`, meant to replace Butchery: animals leave carcasses that are hung, bled and cut up for their meat. So far there is a playable prototype with the cow only, which decides whether the rest follows ([todo](../todo/general-in-house-butchering.md)). Other animals still leave Butchery's carcasses.
 
 ## Files
 
 - `mod-src/carcasses/`: the mod
-- `mod-src/carcasses/README.md`: how to use it, and the layout file format
+- `mod-src/carcasses/README.md`: how to use it, and the species, effects and layout file formats
 - `mod-src/carcasses/LICENSE`: MIT, also packed into the jar
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/Carcasses.java`: entry point; registers the block, item and block entity
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/CarcassState.java`: the saved data, used by the block entity and the item
@@ -17,6 +17,8 @@ Our own mod `carcasses`, meant to replace Butchery: animals leave carcasses that
 - `mod-src/carcasses/src/main/resources/data/carcasses/carcass_effects/default.json`: those sounds and blood
 - `config/carryon-common.toml`: how Carry On puts a carcass down (owned by [mod-configs](mod-configs.md))
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/Butchering.java`: the click that starts the bleeding or makes a cut, and the bleeding itself
+- `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/AnimalDrops.java`: puts the carcass in an animal's drops
+- `config/Butchery.toml`: `Cow Carcass` is off (owned by [mod-configs](mod-configs.md))
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/Network.java`: sends them to players
 - `mod-src/carcasses/src/main/resources/data/carcasses/carcasses/cow.json`: the cow's rules
 - `mod-src/carcasses/src/main/resources/data/carcasses/loot_tables/cow/`: what each cut of the cow gives, vanilla items only
@@ -88,6 +90,17 @@ The item stacks to the species' `stack_size`; carcasses in different states don'
 
 Placed by hand, a carcass lies, faces the player and keeps the item's state. Pick block copies the state. The tooltip says `Bled out` or `Partly butchered`. A fresh and a drained carcass of each species are in the creative Food & Drinks tab.
 
+### Drops of the animal
+
+`AnimalDrops` listens to `LivingDropsEvent` at `LOWEST` priority, after other mods have added their drops. If the entity matches a species, is no baby and `doMobLoot` is on, it takes the species' `replaces` items out of that animal's own drop list and adds one carcass. Items on the ground are never touched, unlike Butchery, which deletes beef and leather within 20 blocks.
+
+- How it died doesn't matter. Looting adds nothing to a kill; it counts when cutting.
+- Fat from Hardcore Torches and other extra drops stay. Cooked beef goes too, so a cow on fire leaves a normal carcass.
+- `#carcasses:cow` holds only `minecraft:cow`, so a mooshroom still leaves Butchery's carcass.
+- If two species match one entity, the first by ID is used, with a warning.
+
+Butchery's `Cow Carcass` must be off, or a cow gives both carcasses and Butchery deletes the beef and leather around it.
+
 ### Hanging
 
 1. `CarcassItem.onItemUseFirst` runs before the clicked block's own `use`, as Butchery's hook may answer every click itself. It acts only on a block in `#carcasses:hanging_supports`, when not sneaking, with either hand.
@@ -153,14 +166,23 @@ The meat is painted as an unwrapped animal (`skinned_body`), not as repeating ti
 | loot tables | `datapacks/winterheart_carcasses/data/carcasses/loot_tables/cow/` | see files | What each cut gives |
 | tool and support tags | `datapacks/winterheart_carcasses/data/carcasses/tags/` | see files | What cuts it, what it hangs from |
 | sounds and blood | `datapacks/winterheart_carcasses/data/carcasses/carcass_effects/default.json` | see file | Effects of hanging, bleeding and cutting |
+| `Cow Carcass` | `config/Butchery.toml` | false | On: cows drop Butchery's carcass too |
 | colour lists at the top | `mod-src/carcasses/tools/gen_gore_textures.py` | see file | Gore colours; run it after a change |
 | `stack_size` | `mod-src/carcasses/src/main/resources/data/carcasses/carcasses/cow.json` | 16 | Carcasses in a stack, 8 to 16 |
 | `bleeding.seconds` | same | 45 | How long it bleeds |
 | `cuts` | same | see file | Order, tools and loot table of each cut |
+| `replaces` | same | beef, cooked beef, leather | What the carcass replaces |
 | `hitbox` | same | see file | Outline and collision when lying and hanging |
 
 ## Changes
 
+- 2026-12-30: Cows drop our carcass; `Cow Carcass` in `config/Butchery.toml` is off. Tested in a hidden client on `Carcass Test` (a copy of a world, server at 20 ticks a second) with a temporary probe mod, since removed, one cow at a time:
+  - 100 adult cows killed by the player, 30 with Looting III, 30 on fire, 30 with a Farmer's Delight knife, 20 with a cleaver, 20 with `/kill`, 10 by falling: 1 carcass each, no beef, cooked beef, leather or Butchery carcass. Hardcore Torches' fat still dropped.
+  - 20 calves, and 10 cows with `doMobLoot` off: nothing. 20 mooshrooms and 5 pigs: Butchery's carcasses, as before.
+  - 5 beef and 5 leather lying 3 blocks away were still there 40 ticks after a kill.
+  - With the species file broken, cows gave vanilla's beef and leather. With two species for the cow, the first was used and one warning logged.
+  - Headless run without the probe, on the committed jar (`--world "Carcass Test"`), passed: joined in 39 s, 1 species and the effects loaded, 56 ERROR lines, none from `carcasses` and no new messages compared with `logs/2026-12-29-6.log.gz`.
+  - Not tested: modded cows, cows killed by other mobs, a dedicated server.
 - 2026-12-30: Added `datapacks/winterheart_carcasses/`. Tested in a hidden client on `Carcass Test` (a copy of a world, server at 20 ticks a second) with a temporary probe mod, since removed:
   - The loot is in the entry below: it was measured with this datapack.
   - With the datapack moved away for one run, the mod's own data worked: an axe, shears and a chain, 5 cuts of beef, leather and bones, and blood from vanilla particles. With it, a chain doesn't hold a carcass.
@@ -211,6 +233,8 @@ The meat is painted as an unwrapped animal (`skinned_body`), not as repeating ti
 - **The face is ours.** The Fresh Animations texture has no eyes or muzzle where vanilla has them, as its own model draws them. So the layout draws eyelids, dull eyes, a muzzle and a tongue over the head.
 - **`/give` ignores `stack_size`:** vanilla's command hands out stacks of the item's own 16. They stay as they are, but don't grow.
 - **`forceSolidOn` is needed:** with `dynamicShape` the game no longer works out that the block is solid, and water would wash it away.
+- **Butchery's side still expects its own cow carcass:** `#winterheart:gore` ([proximity-effects](proximity-effects.md)) and the Butchering guide's unlock look for `#butchery:carcass`, so our cow doesn't trigger them, and JEI still shows Butchery's cow pages. They move over after a go.
+- **The creative tab is filled when a world is joined:** a species added with `/reload` shows there after rejoining.
 - **The datapack needs Butchery:** a loot table that names a missing item fails as a whole, and no hook or tool would be left. The mod alone doesn't.
 - **No `type` in the loot tables:** with `minecraft:block`, `looting_enchant` logs a problem, as blocks have no killer.
 - **Wound points repeat the pose:** they are in the species file, the pose in the layout. Move one and the other must be moved by hand.

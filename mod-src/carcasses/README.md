@@ -6,12 +6,12 @@ Forge 1.20.1 mod by soldierdonkey2.
 
 ## What it does
 
-This is an early prototype. It adds one block and item, `carcasses:carcass`: a cow carcass, lying or hanging, drawn whole, bled out and at each stage of being cut up. Hang it by clicking the underside or side of a chain with it; it needs two free blocks below. Then:
+This is an early prototype with one animal. An adult cow leaves a carcass in place of its beef and leather. It is one block and item, `carcasses:carcass`, drawn whole, bled out and at each stage of being cut up. Lay it on the ground, or hang it by clicking the underside or side of a chain with it; it needs two free blocks below. Then:
 
 1. Click it with an axe to bleed it. That takes 45 seconds and only works while it hangs. Progress is saved.
 2. Cut it up, hanging or on the ground: the head with an axe, the skin with shears, then three cuts of meat with an axe. Each click gives loot, and Looting works.
 
-At any stage a carcass can be broken and gives itself back as it is. One taken down half-bled starts again. There is no way to get one in survival yet:
+At any stage a carcass can be broken and gives itself back as it is. One taken down half-bled starts again. To get one with commands:
 
 ```
 /give @p carcasses:carcass
@@ -19,6 +19,8 @@ At any stage a carcass can be broken and gives itself back as it is. One taken d
 ```
 
 The carcass wears whichever cow texture is loaded, at any resolution, as long as it keeps vanilla's layout.
+
+**With Butchery installed**, turn off its own cow carcass (`Cow Carcass = false` in `config/Butchery.toml`). Otherwise a cow leaves both, and Butchery deletes beef and leather lying nearby.
 
 ## Configuration
 

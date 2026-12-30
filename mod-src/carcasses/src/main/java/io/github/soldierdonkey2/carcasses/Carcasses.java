@@ -11,6 +11,7 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.AddReloadListenerEvent;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
@@ -57,6 +58,7 @@ public class Carcasses {
         Network.register();
         MinecraftForge.EVENT_BUS.addListener(Carcasses::addReloadListeners);
         MinecraftForge.EVENT_BUS.addListener(Network::sendSpecies);
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, AnimalDrops::drops);
         LOGGER.info("{} loaded", MOD_ID);
     }
 

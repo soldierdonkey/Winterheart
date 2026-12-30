@@ -4,7 +4,7 @@ Replace Butchery (`butchery-5.3.1-forge-1.20.1.jar`) with our own butchering, in
 
 - **Feature:** `general` (new feature: `carcasses`)
 - **Added:** 2026-12-30
-- **Progress:** 2/18 (keep in sync with the row in [../TODO.md](../TODO.md))
+- **Progress:** 3/18 (keep in sync with the row in [../TODO.md](../TODO.md))
 
 ## Decisions
 
@@ -43,7 +43,7 @@ Runs beside Butchery, on a copy of a world. It may use Butchery's hook, tools an
 
 - [x] Create `mod-src/carcasses/` with `new-mod.sh` (not `--standalone` yet), with the MIT license
 - [x] Draw a cow carcass, lying and hanging, from our own part layout and the loaded cow texture, with shared gore for every cut stage: head off, skinned, cut 1, cut 2
-- [ ] Make it playable: an adult cow drops the carcass in place of its beef and leather, and it can be placed, hung, bled and cut up for loot. Cuts and loot come from a data file, not cow-specific code. Turn off `Cow Carcass` in `config/Butchery.toml` for the test
+- [x] Make it playable: an adult cow drops the carcass in place of its beef and leather, and it can be placed, hung, bled and cut up for loot. Cuts and loot come from a data file, not cow-specific code. Turn off `Cow Carcass` in `config/Butchery.toml` for the test
 - [ ] Test it in a running game: the [go/no-go checks](#gono-go-checks), plus the headless load test
 - [ ] **Go/no-go:** the user looks at the prototype in game and decides. On a no, record why, remove the prototype and close this todo
 
@@ -81,6 +81,7 @@ Prototype:
 
 - `mod-src/carcasses/`, `.gitmodules`
 - `datapacks/winterheart_carcasses/`
+- `config/Butchery.toml`, `config/carryon-common.toml`
 - `docs/features/carcasses.md`
 
 After a go, places that name `butchery:` IDs or depend on Butchery:
@@ -135,3 +136,21 @@ Decisions, open questions, dead ends. Newest at the bottom, dated.
   - Rabbits: a coat for each carcass. Without Java, each coat would have to be its own species
   - Any size other than the cow's, such as a chicken or rabbit: the hitbox is fixed in `CarcassBlock.java`. The server can't take the size from the layout, which only the client loads, so it belongs in the data file of the next step
   - All of these add to the design and replace nothing: a texture and a tint for each element, a saved variant, and a size in the data file. The block, the saved data and the layout format stay
+- 2026-12-30: Step 3, decided without asking, so check them. What was built and tested is in [carcasses](../features/carcasses.md):
+  - Inferred: tuning, stack size included, is in the species file and not in a Forge config (mirrors `AGENTS.md`, "Where things go")
+  - Inferred: the species file's cuts and their checks (mirrors `mod-src/winterheart_extra_gore/src/main/java/io/github/soldierdonkey2/winterheart_extra_gore/CutRules.java`), except that a loot table is rolled once for a cut, not for each part
+  - Inferred: the effects file and leaving out what doesn't exist (mirrors `datapacks/winterheart_butchery/data/winterheart_extra_gore/gore_effects/player.json`)
+  - Inferred: bleeding, sounds, tool wear, pickup delay and facing as the hook does (mirrors `docs/features/carcass-butchering.md`)
+  - Inferred: a half-bled carcass that is taken down starts again (mirrors `docs/features/carcass-butchering.md`)
+  - Inferred: Looting works through vanilla's loot function, not Butchery's odds, where Looting I did nothing (mirrors vanilla's `minecraft:entities/cow` loot table)
+  - Inferred: the pack's loot is Butchery's cow with beef for its steaks, and organs aren't multiplied by Looting (mirrors the stages in `docs/features/carcass-butchering.md` and the Drops row under [Decisions](#decisions))
+  - Inferred: the mod's own data uses vanilla items and tools, and the pack limits tools and supports to Butchery's (mirrors the "What goes in `carcasses`" row under [Decisions](#decisions))
+  - Inferred: `Cow Carcass = false` is committed, so until the go/no-go cows in the pack use the prototype (mirrors the step's own text). On a no, revert that commit
+  - Inferred: the second block under a hook is checked only when hanging and stays usable (mirrors the blood grate in the Side systems row under [Decisions](#decisions))
+  - Inferred: creative items go in a vanilla tab (mirrors `mod-src/winterheart_extra_gore/src/main/java/io/github/soldierdonkey2/winterheart_extra_gore/ModItems.java`)
+  - Our own choices, with nothing to mirror: loot appears at the clicked spot, because inside the carcass it was flung up to 4 blocks away; Carry On lays a hanging carcass down (`config/carryon-common.toml`); a mooshroom keeps Butchery's carcass
+- 2026-12-30: Go/no-go check 7, from the gameplay side. Another animal needs a layout, a species file, loot tables, an entity tag and a name, and no Java, except for these:
+  - Drops that depend on the animal, such as a sheep's wool colour or the owner of a player's head: nothing about the individual is saved yet
+  - A hitbox is at most one block, and two air blocks under a hook is a fixed number: too much for a chicken, too little for anything taller than the cow
+  - Wound points are in the species file but follow the pose in the layout, so moving the pose means updating them by hand
+  - Already covered by the format: no hanging or no bleeding (fish), different cuts in each pose, and a random order
