@@ -5,4 +5,4 @@
 Minecraft 1.20.1, Forge 47+.
 
 ### Added
-- The mod itself. No gameplay yet.
+- Cow carcass, lying or hanging: whole, bled out, head off, skinned, and after the first and second cut. It wears the loaded cow texture. No gameplay yet.

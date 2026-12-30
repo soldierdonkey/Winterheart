@@ -4,7 +4,7 @@ Replace Butchery (`butchery-5.3.1-forge-1.20.1.jar`) with our own butchering, in
 
 - **Feature:** `general` (new feature: `carcasses`)
 - **Added:** 2026-12-30
-- **Progress:** 1/18 (keep in sync with the row in [../TODO.md](../TODO.md))
+- **Progress:** 2/18 (keep in sync with the row in [../TODO.md](../TODO.md))
 
 ## Decisions
 
@@ -40,7 +40,7 @@ Settled on 2026-12-30. Change them here if the plan changes.
 Runs beside Butchery, on a copy of a world. It may use Butchery's hook, tools and drop items by ID or tag.
 
 - [x] Create `mod-src/carcasses/` with `new-mod.sh` (not `--standalone` yet), with the MIT license
-- [ ] Draw a cow carcass, lying and hanging, from our own part layout and the loaded cow texture, with shared gore for every cut stage: head off, skinned, cut 1, cut 2
+- [x] Draw a cow carcass, lying and hanging, from our own part layout and the loaded cow texture, with shared gore for every cut stage: head off, skinned, cut 1, cut 2
 - [ ] Make it playable: an adult cow drops the carcass in place of its beef and leather, and it can be placed, hung, bled and cut up for loot. Cuts and loot come from a data file, not cow-specific code. Turn off `Cow Carcass` in `config/Butchery.toml` for the test
 - [ ] Test it in a running game: the [go/no-go checks](#gono-go-checks), plus the headless load test
 - [ ] **Go/no-go:** the user looks at the prototype in game and decides. On a no, record why, remove the prototype and close this todo
@@ -119,3 +119,12 @@ Decisions, open questions, dead ends. Newest at the bottom, dated.
   - Inferred: the empty jar is committed with its source (mirrors `mods/winterheart_extra_gore-1.0.0.jar`, added the same way in `bcd9fd1`)
   - Inferred: no `CHANGELOG.md` line until the cow is playable (mirrors `AGENTS.md`, rule 6)
   - Inferred: `mods.toml` has no optional dependency on Butchery, because IDs and tags are looked up while the game runs (unlike `mod-src/winterheart_extra_gore/src/main/resources/META-INF/mods.toml`, which must load after it)
+- 2026-12-30: Step 2, decided without asking, so check them. What was built and tested is in [carcasses](../features/carcasses.md):
+  - Inferred: one block, item and block entity for every species, with the species in saved data (mirrors the Gore Edition mobs row under [Decisions](#decisions): a datapack can't register blocks)
+  - Inferred: the bled-out condition and the removed parts are saved on the block entity, not block states (mirrors `isDrained` in `docs/features/carcass-butchering.md` and `mod-src/winterheart_extra_gore/src/main/java/io/github/soldierdonkey2/winterheart_extra_gore/CorpseState.java`)
+  - Inferred: part names in snake_case, with left and right the animal's own (mirrors `mod-src/winterheart_extra_gore/src/main/java/io/github/soldierdonkey2/winterheart_extra_gore/Part.java`)
+  - Inferred: the layout is a JSON file in a resource pack, reloaded with F3+T (mirrors `mod-src/winterheart_extra_gore/src/main/java/io/github/soldierdonkey2/winterheart_extra_gore/CutRules.java`, which reloads from a datapack)
+  - Inferred: the skeleton stays until the last cut (mirrors the bones in cut 3 of `docs/features/carcass-butchering.md`)
+  - Inferred: hardness 1, blast resistance 10 and honey block sounds (mirrors `docs/features/carcass-butchering.md`)
+  - Our own choices, with nothing to mirror: the carcass has its own dead face; no organs are drawn; the udder and tail go with the hide; draining shows only as the slit throat and blood; the cow has a tail, which vanilla's lacks, because from behind the body read as a box without one
+- 2026-12-30: Go/no-go check 7, from the art side: another species needs a layout file with its own poses. The skinned painting is scaled to any four-legged body. A body that isn't one needs its own painting in `gen_gore_textures.py`, but no Java.

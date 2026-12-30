@@ -1,12 +1,25 @@
 # carcasses
 
-Our own mod `carcasses`, meant to replace Butchery: animals leave carcasses that are hung, bled and cut up for their meat. It is an empty mod for now. A cow-only prototype comes first ([todo](../todo/general-in-house-butchering.md)).
+Our own mod `carcasses`, meant to replace Butchery: animals leave carcasses that are hung, bled and cut up for their meat. So far it has the cow carcass, drawn at every stage, but no gameplay: nothing drops one and it can't be cut. A cow-only prototype comes first ([todo](../todo/general-in-house-butchering.md)).
 
 ## Files
 
 - `mod-src/carcasses/`: the mod
-- `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/Carcasses.java`: entry point; only logs `carcasses loaded`
+- `mod-src/carcasses/README.md`: how to use it, and the layout file format
 - `mod-src/carcasses/LICENSE`: MIT, also packed into the jar
+- `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/Carcasses.java`: entry point; registers the block, item and block entity
+- `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/CarcassState.java`: the saved data, used by the block entity and the item
+- `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/CarcassBlock.java`, `CarcassBlockEntity.java`, `CarcassItem.java`, `CarcassPose.java`: the block, its data and its item
+- `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/client/CarcassLayouts.java`: loads the layout files
+- `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/client/CarcassLayout.java`: reads one layout and turns it into a mesh
+- `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/client/CarcassMesh.java`: the quads, and which of them a state shows
+- `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/client/CarcassRenderer.java`, `CarcassItemRenderer.java`, `ClientSetup.java`: draw the block and the item
+- `mod-src/carcasses/src/main/resources/assets/carcasses/carcasses/cow.json`: the cow: joints, both poses, every element
+- `mod-src/carcasses/src/main/resources/assets/carcasses/textures/entity/gore.png`, `gore.json`: shared meat, fat, bone and blood, and where each tile is. Generated
+- `mod-src/carcasses/src/main/resources/assets/carcasses/textures/block/carcass.png`: break particles. Generated
+- `mod-src/carcasses/src/main/resources/assets/carcasses/blockstates/carcass.json`, `models/block/carcass.json`, `models/item/carcass.json`, `lang/en_us.json`: particle-only block model, item display, names
+- `mod-src/carcasses/tools/gen_gore_textures.py`: writes the generated textures
+- `mod-src/carcasses/tools/preview_layout.py`: draws a layout without the game
 - `mods/carcasses-1.0.0.jar`: the built jar
 
 ## How it works
@@ -19,10 +32,71 @@ The mod must work without `winterheart`, Butchery and Gore Edition. It has no de
 
 Butchery and Gore Edition are All Rights Reserved. The mod is written from [carcass-butchering](carcass-butchering.md) (behaviour) and [the carcass art audit](../audits/butchery-carcass-art.md) (looks, in words), without opening either jar. Keep it that way.
 
+### Block, item and saved data
+
+One block, item and block entity, all `carcasses:carcass`, serve every species: a datapack can't register blocks, and the pack is to add species of its own.
+
+- Block states: `facing` (the side the belly points to) and `pose` (`lying`, `hanging`).
+- Saved data, on the block entity and in the item's `BlockEntityTag`:
+
+| Key | Type | Meaning | When missing |
+| --- | --- | --- | --- |
+| `Species` | string | Which animal | `carcasses:cow` |
+| `Drained` | boolean | It has bled out | false |
+| `Removed` | list of strings | Parts cut off. Unknown names are kept | none |
+
+These names are final: worlds will hold them. `Bleed` and `Order` are reserved for later steps. What hasn't started isn't written, so untouched carcasses stack however they were made. The item stacks to 16; carcasses in different states don't stack together.
+
+Placed by hand, a carcass lies, faces the player and keeps the item's state. Pick block copies the state. Breaking one drops nothing yet.
+
+### Stages of the cow
+
+Parts: `head`, `skin`, `right_foreleg`, `left_foreleg`, `shoulder`, `middle`, `right_hindleg`, `left_hindleg`, `rump` (left and right are the animal's own). Each is drawn on its own, so any set can be missing.
+
+| Stage | `Removed` | Shows |
+| --- | --- | --- |
+| Fresh | none | The hide, eyes shut, tongue out. No wound |
+| Drained | none, `Drained` set | A slit throat and dried blood, the only difference from fresh |
+| Head off | `head` | Neck in cross-section |
+| Skinned | + `skin` | Red meat under a ragged fat cap. Hooves keep their hide |
+| Cut 1 | + `shoulder`, `right_foreleg`, `left_foreleg` | Front ribs, and the hollow of the trunk |
+| Cut 2 | + `middle` | The whole rib cage, up to the rump |
+
+The hanging cow reaches 15.8 pixels below its block, so it fits in two blocks under a hook.
+
+### Drawing
+
+1. `CarcassLayouts` reads every `assets/<namespace>/carcasses/<path>.json` on a resource reload, with `gore.json`, and logs `[Carcasses] loaded N carcass layouts`. The format is in the [mod's README](../../mod-src/carcasses/README.md#drawing-carcasses).
+2. `CarcassLayout` bakes each pose into quads in block space. `CarcassMesh` keeps the condition of each group of quads.
+3. The renderer turns the mesh to `facing` and draws the quads whose condition holds: first those with the mob's texture, then those with `gore.png`.
+
+The mob's texture is bound by name each frame, so any loaded cow texture shows, at any resolution. A species without a layout isn't drawn, and one warning is logged. One without a `hanging` pose is drawn lying.
+
+The meat is painted as an unwrapped animal (`skinned_body`), not as repeating tiles, so fat and muscle follow the body across its sections. `fat_cap` repeats only the thick fat, drawn just above the body to give its edge depth.
+
 ## Config / tunables
 
-None yet.
+| Key | File | Default | Effect |
+| --- | --- | --- | --- |
+| `poses` | `mod-src/carcasses/src/main/resources/assets/carcasses/carcasses/cow.json` | see file | How the cow lies and hangs |
+| `elements` | same | see file | What is drawn at each stage |
+| colour lists at the top | `mod-src/carcasses/tools/gen_gore_textures.py` | see file | Gore colours; run it after a change |
+| `stacksTo` | `Carcasses.java` | 16 | Carcasses in a stack. To become a setting |
 
 ## Changes
 
+- 2026-12-30: Added the cow carcass: block, item, saved data, layout files, the cow in both poses and its gore. Looked at in a hidden client on `Carcass Test` (a copy of a world, server at 20 ticks a second) with a temporary probe mod, since removed, that moved a camera and took screenshots, in five rounds of changes. The shots used night vision, because without it the test platform is very dark even at noon (cause not traced; it dims the stone as much as the cow).
+  - Looked right: all six stages in both poses from the front, head end and behind; all four facings; hanging from `butchery:hook`; beside a living cow, the player corpse and Gore Edition's blood; by torchlight; as a dropped item, in item frames and in the inventory; at 40 blocks; with its block just off screen; each part removed alone.
+  - The cow texture as shipped (Fresh Animations), vanilla's, and a 128x64 one all fit.
+  - An unknown species drew nothing and logged one warning per reload. A carcass placed by hand kept its state. States survived a restart.
+  - The mesh in the game matches `preview_layout.py`: lying 269 quads, hanging 281. No overlapping faces in one plane at any stage, checked by calculation.
+  - Headless run without the probe (`--world "Carcass Test"`) passed: joined in 35 s, 1 layout loaded, 56 ERROR lines, none from `carcasses` and no new messages compared with `logs/2026-12-29-6.log.gz`.
+  - Not tested: the item held in first person (the hidden client showed no hand, even with stone), a dedicated server, the mod without the rest of the pack, shader packs.
 - 2026-12-30: Added the empty mod from the template, MIT licensed. The build passed. Headless run (`--world "Carcass Test"`, a copy of a world) passed: joined in 29 s, `carcasses loaded` in the log, 56 ERROR lines, none from `carcasses` and no new messages compared with `logs/2026-12-29-6.log.gz`. Not tested without the rest of the pack, or on a dedicated server.
+
+## Gotchas
+
+- **Rearranged textures:** a resource pack that moves parts of the cow's texture around looks wrong on the carcass. Accepted in the todo.
+- **The face is ours.** The Fresh Animations texture has no eyes or muzzle where vanilla has them, as its own model draws them. So the layout draws eyelids, dull eyes, a muzzle and a tongue over the head.
+- **Everything reaches outside the block:** the cow is about 2.4 blocks long lying, tail included, but its hitbox is one block.
+- **Same maths twice:** `CarcassLayout.java` and `preview_layout.py` must change together.
