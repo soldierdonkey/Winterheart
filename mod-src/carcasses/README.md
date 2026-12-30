@@ -6,7 +6,12 @@ Forge 1.20.1 mod by soldierdonkey2.
 
 ## What it does
 
-This is an early prototype. It adds one block and item, `carcasses:carcass`: a cow carcass, lying or hanging, drawn whole, bled out and at each stage of being cut up. Hang it by clicking the underside or side of a chain with it; it needs two free blocks below. Broken, it gives itself back. There is no way to get or cut one in survival yet:
+This is an early prototype. It adds one block and item, `carcasses:carcass`: a cow carcass, lying or hanging, drawn whole, bled out and at each stage of being cut up. Hang it by clicking the underside or side of a chain with it; it needs two free blocks below. Then:
+
+1. Click it with an axe to bleed it. That takes 45 seconds and only works while it hangs. Progress is saved.
+2. Cut it up, hanging or on the ground: the head with an axe, the skin with shears, then three cuts of meat with an axe. Each click gives loot, and Looting works.
+
+At any stage a carcass can be broken and gives itself back as it is. One taken down half-bled starts again. There is no way to get one in survival yet:
 
 ```
 /give @p carcasses:carcass
@@ -48,7 +53,15 @@ A mistake in a file is logged as an error, and only that species is left out.
 
 ### Effects
 
-The sounds of all species are in `data/carcasses/carcass_effects/default.json`. `hang_sounds` is a list of `sound`, `volume` and `pitch`. A sound that doesn't exist is left out with a warning.
+The sounds and blood of all species are in `data/carcasses/carcass_effects/default.json`.
+
+| Key | Meaning |
+| --- | --- |
+| `hang_sounds`, `bleed_sounds`, `cut_sounds` | Lists of `sound`, `volume` and `pitch` (both default to 1) |
+| `cut_spray` | List of bursts from the wound: `particle`, `count`, `spread` in blocks, `speed` |
+| `bleed_drip` | The same keys, sent every `interval_ticks` with a `chance` of 0 to 1 |
+
+A `particle` is written as in the `/particle` command, options included. A sound or particle that doesn't exist, such as one of a mod that isn't installed, is left out with a warning.
 
 ### Tags
 
@@ -98,7 +111,7 @@ Turns are degrees about x, then y, then z.
 | `joint`, `box` | The joint it hangs on, and two corners in that joint's space |
 | `path`, `size` | Instead of `box`: a bar through a list of points, `size` thick across x and y. Ribs are made of these |
 | `part` | Drawn only while this part is there |
-| `when` | All must hold: a part name (there), `!part` (gone), `drained`, `!drained`, `lying`, `hanging` |
+| `when` | All must hold: a part name (there), `!part` (gone), `drained` (also while bleeding), `!drained`, `lying`, `hanging` |
 | `hide`, `slice` | Paints it from an unwrap of the mob's texture, using this piece of it (two corners, default all) |
 | `ends` | Other places in the mob's texture for the `top` and `bottom` faces, each `[u1, v1, u2, v2]`. Needed when a box is cut into pieces: without it, every piece of a leg ends in the hoof's sole. Not used once it turns to meat |
 | `meat` | Paints it from an unwrap in `gore.json` once the skin is gone. With `hide`, the same `slice` is used, scaled to the size of the painted animal. Without `hide`, it is drawn only when skinned |

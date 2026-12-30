@@ -5,6 +5,7 @@
 Minecraft 1.20.1, Forge 47+.
 
 ### Added
-- Cow carcass, lying or hanging: whole, bled out, head off, skinned, and after the first and second cut. It wears the loaded cow texture. No gameplay yet.
+- Cow carcass, lying or hanging: whole, bled out, head off, skinned, and after the first and second cut. It wears the loaded cow texture.
 - Carcasses can be hung from a chain, and give themselves back when broken.
-- Species files: the rules of an animal are data. For now they set the stack size and hitbox.
+- Hanging carcasses bleed out in 45 seconds, and drained ones are cut up for loot in five cuts.
+- Species files: the rules of an animal are data, with its loot, tools, sounds and blood.

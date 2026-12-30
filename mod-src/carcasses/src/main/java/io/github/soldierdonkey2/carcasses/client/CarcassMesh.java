@@ -25,10 +25,10 @@ final class CarcassMesh {
     /** In texels. Keeps a face from picking up its neighbour in the texture along its edge. */
     private static final float EDGE = 0.02F;
 
-    /** What must hold for a quad to be drawn. A null {@code drained} means either. */
+    /** What must hold for a quad to be drawn. A null {@code drained} means either; bleeding counts as drained. */
     record When(Set<String> present, Set<String> gone, Boolean drained) {
         boolean holds(CarcassState state) {
-            if (drained != null && drained != state.drained()) {
+            if (drained != null && drained != (state.drained() || state.bleed() > 0)) {
                 return false;
             }
             for (String part : present) {

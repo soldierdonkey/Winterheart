@@ -28,10 +28,32 @@ public class CarcassBlockEntity extends BlockEntity {
         }
     }
 
+    /** One more tick of bleeding. It is only marked to be saved: players need no count, only that it bleeds. */
+    void countBleed() {
+        state = state.withBleed(state.bleed() + 1);
+        if (level != null) {
+            level.blockEntityChanged(worldPosition);
+        }
+    }
+
     @Override
     public void load(CompoundTag tag) {
         super.load(tag);
         state = CarcassState.read(tag);
+    }
+
+    /**
+     * Only a hanging carcass bleeds, so one laid down half-bled starts again. Carry On moves the data as it is, and
+     * loads it before the block has its new pose, so this looks at the block in the world.
+     */
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (level != null && !level.isClientSide && state.bleed() > 0
+                && level.getBlockState(worldPosition).getOptionalValue(CarcassBlock.POSE).orElse(null)
+                        == CarcassPose.LYING) {
+            setState(state.withBleed(0));
+        }
     }
 
     @Override

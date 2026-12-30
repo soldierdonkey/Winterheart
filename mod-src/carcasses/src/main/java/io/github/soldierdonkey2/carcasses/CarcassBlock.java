@@ -2,7 +2,11 @@ package io.github.soldierdonkey2.carcasses;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -17,15 +21,20 @@ import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import javax.annotation.Nullable;
 import java.util.List;
 
 /** A dead animal, lying or hanging. It faces the way its belly points. The model reaches outside the block. */
@@ -73,6 +82,29 @@ public class CarcassBlock extends BaseEntityBlock {
     @Override
     public boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {
         return true;
+    }
+
+    /** Turns a point given for a carcass facing north, in pixels, into a place in the world, as the renderer does. */
+    static Vec3 toWorld(BlockPos pos, BlockState state, Vec3 point) {
+        double turn = Math.toRadians(180 - state.getValue(FACING).toYRot());
+        return Vec3.atBottomCenterOf(pos).add(point.scale(1 / 16.0).yRot((float) turn));
+    }
+
+    @Override
+    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand,
+            BlockHitResult hit) {
+        return Butchering.use(state, level, pos, player, hand, hit);
+    }
+
+    @Nullable
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state,
+            BlockEntityType<T> type) {
+        if (state.getValue(POSE) != CarcassPose.HANGING || !(level instanceof ServerLevel server)) {
+            return null;
+        }
+        return createTickerHelper(type, Carcasses.CARCASS_ENTITY.get(),
+                (world, pos, block, carcass) -> Butchering.tick(server, pos, block, carcass));
     }
 
     /** However it is broken, it gives itself back as it is, with what has been cut off still missing. */

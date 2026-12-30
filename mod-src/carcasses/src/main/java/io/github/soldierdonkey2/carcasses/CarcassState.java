@@ -8,19 +8,22 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
 /**
- * What is saved on a carcass, in the world and as an item: the species, whether it has bled out, and the parts already
- * gone. A missing key means "not started". Part names nobody knows are kept, so data from a newer version survives.
+ * What is saved on a carcass, in the world and as an item: the species, whether it has bled out, for how many ticks it
+ * has been bleeding, and the parts already gone. A missing key means "not started". Part names nobody knows are kept,
+ * so data from a newer version survives.
  */
-public record CarcassState(ResourceLocation species, boolean drained, Set<String> removed) {
+public record CarcassState(ResourceLocation species, boolean drained, int bleed, Set<String> removed) {
     public static final CarcassState DEFAULT = fresh(new ResourceLocation(Carcasses.MOD_ID, "cow"));
 
     private static final String SPECIES = "Species";
     private static final String DRAINED = "Drained";
+    private static final String BLEED = "Bleed";
     private static final String REMOVED = "Removed";
 
     public CarcassState {
@@ -28,11 +31,19 @@ public record CarcassState(ResourceLocation species, boolean drained, Set<String
     }
 
     public static CarcassState fresh(ResourceLocation species) {
-        return new CarcassState(species, false, Set.of());
+        return new CarcassState(species, false, 0, Set.of());
+    }
+
+    public CarcassState withBleed(int ticks) {
+        return new CarcassState(species, drained, ticks, removed);
     }
 
     public CarcassState withDrained() {
-        return new CarcassState(species, true, removed);
+        return new CarcassState(species, true, 0, removed);
+    }
+
+    public CarcassState withRemoved(Collection<String> parts) {
+        return new CarcassState(species, drained, bleed, new LinkedHashSet<>(parts));
     }
 
     public static CarcassState read(CompoundTag tag) {
@@ -41,7 +52,8 @@ public record CarcassState(ResourceLocation species, boolean drained, Set<String
         for (int i = 0; i < list.size(); i++) {
             removed.add(list.getString(i));
         }
-        return new CarcassState(species(tag), tag.getBoolean(DRAINED), removed);
+        return new CarcassState(species(tag), tag.getBoolean(DRAINED),
+                Math.max(0, tag.getInt(BLEED)), removed);
     }
 
     /** Only the species in saved data. */
@@ -65,6 +77,9 @@ public record CarcassState(ResourceLocation species, boolean drained, Set<String
         if (drained) {
             tag.putBoolean(DRAINED, true);
         }
+        if (bleed > 0) {
+            tag.putInt(BLEED, bleed);
+        }
         if (!removed.isEmpty()) {
             ListTag list = new ListTag();
             removed.stream().sorted().forEach(part -> list.add(StringTag.valueOf(part)));
@@ -72,14 +87,18 @@ public record CarcassState(ResourceLocation species, boolean drained, Set<String
         }
     }
 
-    /** An untouched cow gets no tag, so that it stacks with one from a recipe, a loot table or a plain command. */
+    /**
+     * An untouched cow gets no tag, so that it stacks with one from a recipe, a loot table or a plain command. One
+     * taken down while bleeding is untouched again.
+     */
     public ItemStack toItem() {
         ItemStack stack = new ItemStack(Carcasses.CARCASS_ITEM.get());
-        if (equals(DEFAULT)) {
+        CarcassState saved = withBleed(0);
+        if (saved.equals(DEFAULT)) {
             return stack;
         }
         CompoundTag tag = new CompoundTag();
-        write(tag);
+        saved.write(tag);
         BlockItem.setBlockEntityData(stack, Carcasses.CARCASS_ENTITY.get(), tag);
         return stack;
     }
