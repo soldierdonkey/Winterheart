@@ -5,7 +5,7 @@ Hand-built structures placed once per world at fixed spots with a fixed rotation
 ## Files
 
 - `mod-src/winterheart_structures/` (Java): `FixedStructures.java` places each template once per world, grounds it and applies fixups; `StructureConfig.java` reads the two JSON files below; `WinterheartStructures.java`.
-- `datapacks/winterheart_structures/data/winterheart/fixed_structures/placements.json`: template, X/Z and rotation of each placement, written by the [world-painter](../feature-map.md#world) (Struct tab, Save all). Re-read on `/reload`.
+- `datapacks/winterheart_structures/data/winterheart/fixed_structures/placements.json`: template, X/Z and rotation of each placement, written by the [world-painter](world-painter.md) (Struct tab, Save all). Re-read on `/reload`.
 - `datapacks/winterheart_structures/data/winterheart/fixed_structures/profiles.json`: how each template sits in the world (anchor, ground layers, foundation, clearing, centre point) and the legacy placed flags.
 - `mods/winterheart_structures-1.0.0.jar`: the built jar.
 - `datapacks/winterheart_structures/data/winterheart/structures/{watchtower,shipwreck,beacon}.nbt`: structure templates.

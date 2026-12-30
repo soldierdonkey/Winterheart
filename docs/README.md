@@ -18,7 +18,7 @@ One row per feature. Name = doc filename = CHANGELOG/commit prefix. Paths and de
 | seppuku | [features/seppuku.md](features/seppuku.md) | `mod-src/seppuku/`, `mod-src/winterheart_survival/.../sanity/SeppukuTrigger.java` |
 | winterheart-core | [features/winterheart-core.md](features/winterheart-core.md) | `mod-src/winterheart/` |
 | singleplayer-only | [features/singleplayer-only.md](features/singleplayer-only.md) | `mod-src/winterheart/.../Winterheart.java` |
-| winterheart-survival | _todo_ (see sanity, beacon-base, limb-poisoning, proximity-effects) | `mod-src/winterheart_survival/` |
+| winterheart-survival | [features/winterheart-survival.md](features/winterheart-survival.md) | `mod-src/winterheart_survival/` |
 | winterheart-mod-template | [features/winterheart-mod-template.md](features/winterheart-mod-template.md) | `mod-src/_template/`, `tools/new_mod/` |
 | mod-publishing | [features/mod-publishing.md](features/mod-publishing.md) | `publish.sh`, `python/publish/`, `*/pack.properties` |
 | submodules | [features/submodules.md](features/submodules.md) | `.gitmodules`, `update-pointers.sh` |
@@ -46,11 +46,9 @@ One row per feature. Name = doc filename = CHANGELOG/commit prefix. Paths and de
 | tacz-first-person | [features/tacz-first-person.md](features/tacz-first-person.md) | `mod-src/winterheart_tacz/` |
 | worldgen | [features/worldgen.md](features/worldgen.md) | `datapacks/winterheart_worldgen/`, `datapacks/winterheart_novoatlas/` |
 | structures | [features/structures.md](features/structures.md) | `mod-src/winterheart_structures/`, `datapacks/winterheart_structures/` |
-| world-painter | _todo_ | `tools/worldpainter/` |
+| world-painter | [features/world-painter.md](features/world-painter.md) | `tools/worldpainter/` |
 | survival-data | [features/survival-data.md](features/survival-data.md) | `datapacks/winterheart_survival/` |
 | mod-configs | [features/mod-configs.md](features/mod-configs.md) | `config/` |
 | run-pack | [features/run-pack.md](features/run-pack.md) | `run-pack.sh`, `tools/run_pack/`, `mod-src/winterheart/.../remote/` |
 | spark | [features/spark.md](features/spark.md) | `mods/spark-1.10.53-forge.jar`, `config/spark/` |
 | agent-commands | [features/agent-commands.md](features/agent-commands.md) | `.claude/skills/` |
-
-Rows marked _todo_ have no feature doc yet. Write the doc the next time you touch that feature, and replace _todo_ with a link.
