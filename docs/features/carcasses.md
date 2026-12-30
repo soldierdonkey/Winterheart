@@ -190,9 +190,11 @@ The meat is painted as an unwrapped animal (`skinned_body`), not as repeating ti
     | 50 `butchery:drained_cow_carcass`, uncut | 4.6, 3.9, 4.4 | 0.4, 0, 0.2 |
     | The same at `blockstate` 8 | 4.5, 4.2, 4.5 | 0.2, 0.3, 0.2 |
 
+    The slowest 1% of frames (p99), more than empty by round: carcasses 7.9, 6.3 and 2.2 ms, cows 7.0, 2.7 and 4.8 ms.
+
     An earlier run doesn't count: dead cows' drops from one scene were left in the next.
   - **Without the pack:** a separate game folder with only this mod and the probe, so no Butchery, Gore Edition or core mod. 5 cows left 5 carcasses and 2 calves nothing. A chain, an axe and shears did the whole job, with vanilla blood and only beef, leather and bones. A half-bled one went on after a restart. The only error line was the one for the rejected species file of the entry below; there a pig kept its pork.
-  - **A second species:** in that folder, a pig made from a layout, a species file, five loot tables, an entity tag and a name, without Java. 5 pigs left 5 pig carcasses, 2 piglets nothing. Hung, bled for 45 s and cut up in both poses; the same after a restart; the cow beside it unchanged. All stages were looked at in both poses. It isn't in the repo. What it took is in the todo's Notes.
+  - **A second species:** in that folder, a pig made from a layout, a species file, five loot tables, an entity tag and a name, without Java. 5 pigs left 5 pig carcasses, 2 piglets nothing. Cut up in both poses: the hanging one bled for 45 s first, the lying one was placed drained; the same after a restart; the cow beside it unchanged. All stages were looked at in both poses. It isn't in the repo. What it took is in the todo's Notes.
   - **Held in first person:** without the pack it shows, a little larger than a block. In the pack nothing showed in the hand, and neither did stone, so that isn't this mod.
   - Headless run without the probe (`--world "Carcass Test"`), passed: joined in 37 s, 1 species and the effects loaded, 56 ERROR lines, none from `carcasses` and no new ones.
   - Not tested: a dedicated server (the pack is [single player only](singleplayer-only.md)), a second player and the species packet, shaders, modded cows, a real mouse, how it sounds.
@@ -266,6 +268,6 @@ The meat is painted as an unwrapped animal (`skinned_body`), not as repeating ti
 - **The lower half of a hanging carcass can't be clicked:** the head and forelegs hang in the block below, outside the hitbox.
 - **Everything reaches outside the block:** the cow is about 2.4 blocks long lying, tail included, but its hitbox is one block.
 - **Pieces of a box need `ends`:** a face the piece doesn't share with the whole box is still taken from the whole box, so a piece of a leg shows the hoof's sole.
-- **Many carcasses in view cost frame time:** about 3.3 ms for 50 at cut 2, a little less than 50 living cows, while Butchery's block models cost almost nothing. Every vertex is sent again each frame; a vertex buffer for each state would be the fix.
+- **Many carcasses in view cost frame time:** about 3.3 ms for 50 at cut 2, about as much as 50 living cows, while Butchery's block models cost almost nothing. Every vertex is sent again each frame; a vertex buffer for each state would be the fix.
 - **A copied layout is mostly new numbers:** for a pig, nearly every box and all 11 wound points changed. The gore tiles and the skinned painting fitted as they are.
 - **Same maths twice:** `CarcassLayout.java` and `preview_layout.py` must change together.

@@ -100,7 +100,7 @@ The place is lit by invisible lights, because the pack is very dark outdoors eve
 /effect give @s minecraft:resistance 1200 4 true
 ```
 
-The second keeps cold or a fall from killing you, which would set off MineZero's rewind. Go into the pen through the gate and kill two cows with the sword.
+The second keeps a fall or a mob from killing you, which would set off MineZero's rewind. It doesn't stop cold, but the place stays at about 19 degrees in test mode. Go into the pen through the gate and kill two cows with the sword.
 
 - Each leaves one carcass, no beef or leather. Some fat from another mod is normal.
 - Pick them up. With F5, does a carcass look right in the hand? In first person you may see nothing: in the test the pack didn't show a held stone block either.
@@ -130,8 +130,8 @@ For another cow, `/summon minecraft:cow 928 65 55 {PersistenceRequired:1b}` puts
 What the tests showed, details in [carcasses](../features/carcasses.md#changes):
 
 - Checks 3 to 6 passed: drops, bleeding, same loot in both poses, restart.
-- Check 7 passed for a pig: data files, a layout and a pose, no Java. Some animals still need Java, listed under [Notes](#notes).
-- 50 cut carcasses in view cost 3.3 ms a frame, 50 living cows 3.9 ms, Butchery's carcasses almost nothing.
+- Check 7 passed for a pig: data files, a layout and a pose, no Java. Sheep (wool), rabbits (coats) and player corpses (skins), all in the first release, still need Java; more under [Notes](#notes).
+- 50 cut carcasses in view cost about 3.3 ms a frame, about as much as 50 living cows (3.9 ms); Butchery's carcasses almost nothing.
 - The mod works alone, without Butchery, Gore Edition and the core mod.
 - Not tested: a dedicated server, a second player, shaders, modded cows, how it sounds.
 
@@ -144,7 +144,10 @@ Then one commit, which hasn't been tried:
 1. Remove `mod-src/carcasses/`, `mods/carcasses-1.0.0.jar`, `datapacks/winterheart_carcasses/`, `docs/features/carcasses.md`, the `!mods/carcasses-*.jar` line in `.gitignore`, `carcasses:carcass[pose]` in `config/carryon-common.toml` and the `carcasses` line in `CHANGELOG.md`. Set `Cow Carcass` as above.
 2. Remove its rows and mentions from `README.md`, `docs/README.md`, `docs/feature-map.md`, `docs/data-map.md`, `docs/features/mod-configs.md` and `docs/features/carcass-butchering.md`.
 3. Run `./fetch.sh --generate` and the headless load test.
-4. Write the reason here and close this todo. Git history keeps the prototype.
+4. Take [the gore art redo](butchery-articulation-gore-art-redo.md) and [the deer compat](butchery-compat-deer-mod.md) off hold, in their files and in [../TODO.md](../TODO.md). Fix the links to this todo in those two and in [the probe mod todo](general-dev-probe-mod.md).
+5. Close this todo as [README.md](README.md#finishing-a-todo) says, with the reason in the commit message. Git history keeps the prototype.
+
+The generator exception in `AGENTS.md` stays: it covers every mod with its own repo.
 
 ## Files
 
