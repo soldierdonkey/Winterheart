@@ -54,4 +54,3 @@ Everything else is set in the app and saved in the project file.
 
 - The project file isn't in git, and a clone starts without it. Back it up yourself.
 - Uninstall leaves the pack without its overworld, so new worlds generate without the painted map until the next install.
-- A `tools/worldpainter/backups/` folder is left over from older versions. Nothing reads it, so it can be deleted.
