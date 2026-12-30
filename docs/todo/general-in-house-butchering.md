@@ -25,6 +25,7 @@ Settled on 2026-12-30. Change them here if the plan changes.
 | Drops | Vanilla meat in varying amounts, plus our own items only where vanilla has none: fat, skins, blood, hooves, heads, human and bear meat, and one organ set shared by all species. The pack can swap in Farmer's Delight cuts through loot data. Distinct cuts per species come later |
 | Prototype bleeding | A hanging cow bleeds for 45 s with drips, and progress is saved. No blood fluid, grate or puddles until after a go |
 | Repo | The prototype is a plain folder, `mod-src/carcasses/`. After a go it moves to its own public repo and becomes a submodule |
+| Art generators | In `mod-src/carcasses/tools/`, not `python/carcasses/`, so they move with the mod to its own repo, like `mod-src/seppuku/tools/` |
 | License | MIT |
 | Pack overrides | A new datapack, `datapacks/winterheart_carcasses/`. `datapacks/winterheart_butchery/` is deleted with Butchery |
 | Other Butchery work | Held until the go/no-go: [the gore art redo](butchery-articulation-gore-art-redo.md), [the deer compat](butchery-compat-deer-mod.md) and new Butchery patches |

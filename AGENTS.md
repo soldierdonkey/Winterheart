@@ -47,7 +47,7 @@ Rules for contributors working in this repo. For the project layout see [README.
   - Logic and registrations go in a Winterheart mod, never a script. Item and mob effect textures/models/lang go in the mod's `src/main/resources/assets/`; assets that tools write (guide book models) go in `resourcepacks/winterheart_assets/`.
   - An in-house pack has a `README.md`, `CHANGELOG.md` and `pack.properties` in its root so `./publish.sh` can upload it ([mod-publishing](docs/features/mod-publishing.md)).
   - Our own mods go in `mod-src/<mod_id>/`. Start new ones from `mod-src/_template/new-mod.sh` (`--standalone` for a [submodule](docs/features/submodules.md)).
-  - Python/shell generators and helper scripts go in `python/<area>/`. Rust apps go in `tools/<name>/`.
+  - Python/shell generators and helper scripts go in `python/<area>/`. Exception: a mod that has, or is decided to get, its own repo keeps its generators in its own `tools/` folder. Rust apps go in `tools/<name>/`.
 - Run scripts and tools from the instance root unless their docs say otherwise.
 
 ## Todos
