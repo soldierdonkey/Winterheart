@@ -32,7 +32,7 @@ One row per feature. Name = doc filename = CHANGELOG/commit prefix. Paths and de
 | butchery-jei | [features/butchery-jei.md](features/butchery-jei.md) | `mod-src/winterheart_butchery/`, `python/butchery_jei/` |
 | butchery-tool-models | [features/butchery-tool-models.md](features/butchery-tool-models.md) | `python/butchery_tools/`, `resourcepacks/winterheart_assets/assets/butchery/` |
 | carcass-butchering | [features/carcass-butchering.md](features/carcass-butchering.md) | `docs/features/carcass-butchering.md` (clean-room spec of Butchery) |
-| carcasses | [features/carcasses.md](features/carcasses.md) | `mod-src/carcasses/` |
+| carcasses | [features/carcasses.md](features/carcasses.md) | `mod-src/carcasses/`, `datapacks/winterheart_carcasses/` |
 | time-system | [features/time-system.md](features/time-system.md) | `mod-src/winterheart_time/`, `datapacks/winterheart_time/` |
 | mob-spawning | [features/mob-spawning.md](features/mob-spawning.md) | `mod-src/winterheart_spawning/`, `datapacks/winterheart_spawning/` |
 | sanity | [features/sanity.md](features/sanity.md) | `mod-src/winterheart_survival/.../sanity/SanityDespawn.java` |

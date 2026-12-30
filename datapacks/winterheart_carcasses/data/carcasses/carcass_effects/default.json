@@ -1,0 +1,19 @@
+{
+  "hang_sounds": [{"sound": "minecraft:block.chain.place"}],
+  "bleed_sounds": [
+    {"sound": "minecraft:entity.player.attack.sweep"},
+    {"sound": "minecraft:block.honey_block.hit"}
+  ],
+  "cut_sounds": [
+    {"sound": "minecraft:item.axe.strip", "volume": 0.3},
+    {"sound": "minecraft:block.honey_block.step", "volume": 0.3},
+    {"sound": "minecraft:block.honey_block.break", "volume": 1.0, "pitch": 0.6},
+    {"sound": "minecraft:entity.slime.squish", "volume": 0.7, "pitch": 0.7},
+    {"sound": "minecraft:item.armor.equip_leather", "volume": 0.9, "pitch": 0.6}
+  ],
+  "cut_spray": [
+    {"particle": "gore_edition:generic_death_blood", "count": 8, "spread": 0.08, "speed": 0.08},
+    {"particle": "gore_edition:generic_meats", "count": 4, "spread": 0.06, "speed": 0.06}
+  ],
+  "bleed_drip": {"particle": "gore_edition:generic_blood_drops", "count": 1, "spread": 0.06, "interval_ticks": 10, "chance": 0.6}
+}

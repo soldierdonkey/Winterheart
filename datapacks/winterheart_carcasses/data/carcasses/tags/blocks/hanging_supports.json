@@ -1,0 +1,13 @@
+{
+  "replace": true,
+  "values": [
+    {
+      "id": "butchery:hook",
+      "required": false
+    },
+    {
+      "id": "butchery:rope",
+      "required": false
+    }
+  ]
+}

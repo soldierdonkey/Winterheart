@@ -32,12 +32,27 @@ Our own mod `carcasses`, meant to replace Butchery: animals leave carcasses that
 - `mod-src/carcasses/tools/gen_gore_textures.py`: writes the generated textures
 - `mod-src/carcasses/tools/preview_layout.py`: draws a layout without the game
 - `mods/carcasses-1.0.0.jar`: the built jar
+- `datapacks/winterheart_carcasses/`: the pack's loot tables, tool and support tags, and effects
 
 ## How it works
 
 ### Standalone
 
 The mod must work without `winterheart`, Butchery and Gore Edition. It has no dependency on them in `mods.toml` or `build.gradle`; anything of theirs is referred to by ID or tag, and its absence must be harmless. After a go it becomes a [submodule](submodules.md), so its own files don't mention this pack.
+
+### Pack data
+
+The mod's own data uses vanilla items only: axes, shears, chains, beef, leather and bones. `datapacks/winterheart_carcasses/` overrides it so that cows give what Butchery's do, with beef in place of its steaks:
+
+| Cut | Tool | Loot in the pack. "L" adds 0 to 1 a level of Looting |
+| --- | --- | --- |
+| Head | `#forge:cleaver`, `#c:cleaver` | 1 `butchery:cow_head` |
+| Skin | `#forge:skinning_knives`, `#c:skinning_knives` | 1-2 `butchery:cow_skin`, L |
+| Cut 1 | as the head | 1-2 beef, L; 1 `butchery:animal_fat`; 2 `butchery:hoof`; `butchery:heart`; `butchery:lungs` |
+| Cut 2 | as the head | 1-2 beef, L; 1 fat; 2 `butchery:kidney`; `butchery:liver` |
+| Cut 3 | as the head | 1-3 beef, L; 1 fat; 2 hooves; 1-4 bones; `butchery:intestines`; `butchery:stomach` |
+
+Carcasses hang from `butchery:hook` and `butchery:rope` only, and the blood is Gore Edition's. The datapack doesn't override `cow.json`, which would replace all of it.
 
 ### Clean room
 
@@ -135,6 +150,9 @@ The meat is painted as an unwrapped animal (`skinned_body`), not as repeating ti
 | --- | --- | --- | --- |
 | `poses` | `mod-src/carcasses/src/main/resources/assets/carcasses/carcasses/cow.json` | see file | How the cow lies and hangs |
 | `elements` | same | see file | What is drawn at each stage |
+| loot tables | `datapacks/winterheart_carcasses/data/carcasses/loot_tables/cow/` | see files | What each cut gives |
+| tool and support tags | `datapacks/winterheart_carcasses/data/carcasses/tags/` | see files | What cuts it, what it hangs from |
+| sounds and blood | `datapacks/winterheart_carcasses/data/carcasses/carcass_effects/default.json` | see file | Effects of hanging, bleeding and cutting |
 | colour lists at the top | `mod-src/carcasses/tools/gen_gore_textures.py` | see file | Gore colours; run it after a change |
 | `stack_size` | `mod-src/carcasses/src/main/resources/data/carcasses/carcasses/cow.json` | 16 | Carcasses in a stack, 8 to 16 |
 | `bleeding.seconds` | same | 45 | How long it bleeds |
@@ -143,6 +161,12 @@ The meat is painted as an unwrapped animal (`skinned_body`), not as repeating ti
 
 ## Changes
 
+- 2026-12-30: Added `datapacks/winterheart_carcasses/`. Tested in a hidden client on `Carcass Test` (a copy of a world, server at 20 ticks a second) with a temporary probe mod, since removed:
+  - The loot is in the entry below: it was measured with this datapack.
+  - With the datapack moved away for one run, the mod's own data worked: an axe, shears and a chain, 5 cuts of beef, leather and bones, and blood from vanilla particles. With it, a chain doesn't hold a carcass.
+  - On the same hook, `butchery:pig_carcass` still hung, drained, and gave its head, skin and first cut. No Butchery blood puddle appeared under our bleeding cow.
+  - Headless run without the probe, on the committed jar (`--world "Carcass Test"`), passed: joined in 36 s, 1 species and the effects loaded, 56 ERROR lines, none from `carcasses` and no new messages compared with `logs/2026-12-29-6.log.gz`.
+  - Not tested: the datapack or the mod in a game without Butchery and Gore Edition.
 - 2026-12-30: Carcasses bleed and are cut up for loot. Tested in a hidden client on `Carcass Test` (a copy of a world, server at 20 ticks a second) with a temporary probe mod, since removed, that pressed the use key; loot with the pack's tables of the next entry, as they were built together:
   - Bleeding: a cleaver did nothing to a lying carcass and started a hanging one; a second click changed nothing; no wear. Drained after 900 ticks. Four carcasses at `Bleed:642` went on from there after a restart. Out of loaded chunks it paused. Taken down or moved by Carry On half-bled: a fresh one.
   - Order: head, skin, cut 1, cut 2, cut 3, block gone, one cut a click. At each stage, hanging, the wrong tool, an empty hand, a block, the tool in the offhand and sneaking changed nothing. A Farmer's Delight knife made all five cuts. A tool with 1 durability left broke; creative didn't wear it.
@@ -187,6 +211,7 @@ The meat is painted as an unwrapped animal (`skinned_body`), not as repeating ti
 - **The face is ours.** The Fresh Animations texture has no eyes or muzzle where vanilla has them, as its own model draws them. So the layout draws eyelids, dull eyes, a muzzle and a tongue over the head.
 - **`/give` ignores `stack_size`:** vanilla's command hands out stacks of the item's own 16. They stay as they are, but don't grow.
 - **`forceSolidOn` is needed:** with `dynamicShape` the game no longer works out that the block is solid, and water would wash it away.
+- **The datapack needs Butchery:** a loot table that names a missing item fails as a whole, and no hook or tool would be left. The mod alone doesn't.
 - **No `type` in the loot tables:** with `minecraft:block`, `looting_enchant` logs a problem, as blocks have no killer.
 - **Wound points repeat the pose:** they are in the species file, the pose in the layout. Move one and the other must be moved by hand.
 - **Carry On** keeps the pose of a block it lifts, and won't put a hanging carcass down where nothing holds it. The setting in `config/carryon-common.toml` lays it down. It is read at startup only.

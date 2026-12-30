@@ -1,0 +1,31 @@
+# Winterheart: Carcasses
+
+**Makes the Carcasses mod give Butchery's drops and use its tools, with Gore Edition's blood.**
+
+Minecraft 1.20.1 datapack by soldierdonkey2, made for the Winterheart modpack.
+
+## What it does
+
+- Cutting up a cow carcass gives a head, skins, fat, hooves and organs from Butchery, and beef and bones.
+- Only cleavers and skinning knives work, not axes and shears.
+- Carcasses hang from Butchery's hook and rope, not from chains.
+- Bleeding and cutting use Gore Edition's blood, and wetter sounds.
+
+It only overrides loot tables, tags and the effects file of the mod. The cow's rules, such as the order of the cuts, stay the mod's own.
+
+## Requirements
+
+- Minecraft **1.20.1**
+- **Carcasses** (mod)
+- **Butchery** (mod). Without it the loot tables don't load and nothing can be cut.
+- **Gore Edition** (mod), only for the blood. Without it there are sounds but no blood.
+
+## Installation
+
+The Winterheart modpack already includes it. To install it by hand, put the folder or zip in the world's `datapacks/` folder, or in the instance's `datapacks/` folder when the PackFinder mod is installed.
+
+Turn off `Cow Carcass` in `config/Butchery.toml`, or a cow leaves both mods' carcasses.
+
+## Credits and license
+
+Made by **soldierdonkey2** for the Winterheart modpack. License: **All Rights Reserved**. The mods named above belong to their authors and are not included.

@@ -1,0 +1,13 @@
+{
+  "replace": true,
+  "values": [
+    {
+      "id": "#forge:skinning_knives",
+      "required": false
+    },
+    {
+      "id": "#c:skinning_knives",
+      "required": false
+    }
+  ]
+}
