@@ -1,0 +1,13 @@
+{
+  "values": [
+    "minecraft:chain",
+    {
+      "id": "butchery:hook",
+      "required": false
+    },
+    {
+      "id": "butchery:rope",
+      "required": false
+    }
+  ]
+}

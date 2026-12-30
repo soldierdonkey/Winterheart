@@ -26,6 +26,7 @@ public class CarcassBlock extends BaseEntityBlock {
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
     public static final EnumProperty<CarcassPose> POSE = EnumProperty.create("pose", CarcassPose.class);
 
+    /** For a species without a file, or where the block entity can't be read. */
     private static final VoxelShape LYING = box(0, 0, 0, 16, 12, 16);
     private static final VoxelShape HANGING = box(2, 0, 2, 14, 16, 14);
 
@@ -52,7 +53,19 @@ public class CarcassBlock extends BaseEntityBlock {
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return state.getValue(POSE) == CarcassPose.HANGING ? HANGING : LYING;
+        CarcassPose pose = state.getValue(POSE);
+        VoxelShape shape = null;
+        if (level.getBlockEntity(pos) instanceof CarcassBlockEntity carcass) {
+            Species species = SpeciesFiles.get(carcass.state().species());
+            shape = species == null ? null : species.hitboxes().get(pose);
+        }
+        return shape != null ? shape : pose == CarcassPose.HANGING ? HANGING : LYING;
+    }
+
+    /** No carcass blocks light. The default asks for the shape, which light can't read from another thread. */
+    @Override
+    public boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {
+        return true;
     }
 
     @Override

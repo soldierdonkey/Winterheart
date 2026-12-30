@@ -1,0 +1,17 @@
+{
+  "values": [
+    "minecraft:shears",
+    {
+      "id": "#forge:tools/knives",
+      "required": false
+    },
+    {
+      "id": "#forge:skinning_knives",
+      "required": false
+    },
+    {
+      "id": "#c:skinning_knives",
+      "required": false
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # carcasses
 
-Our own mod `carcasses`, meant to replace Butchery: animals leave carcasses that are hung, bled and cut up for their meat. So far it has the cow carcass, drawn at every stage, but no gameplay: nothing drops one and it can't be cut. A cow-only prototype comes first ([todo](../todo/general-in-house-butchering.md)).
+Our own mod `carcasses`, meant to replace Butchery: animals leave carcasses that are hung, bled and cut up for their meat. So far it has the cow carcass, drawn at every stage, and a data file with its rules, but no gameplay: nothing drops one and it can't be cut. A cow-only prototype comes first ([todo](../todo/general-in-house-butchering.md)).
 
 ## Files
 
@@ -10,6 +10,12 @@ Our own mod `carcasses`, meant to replace Butchery: animals leave carcasses that
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/Carcasses.java`: entry point; registers the block, item and block entity
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/CarcassState.java`: the saved data, used by the block entity and the item
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/CarcassBlock.java`, `CarcassBlockEntity.java`, `CarcassItem.java`, `CarcassPose.java`: the block, its data and its item
+- `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/Species.java`: the rules of a species, read and checked from its data file
+- `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/SpeciesFiles.java`: loads those files
+- `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/Network.java`: sends them to players
+- `mod-src/carcasses/src/main/resources/data/carcasses/carcasses/cow.json`: the cow's rules
+- `mod-src/carcasses/src/main/resources/data/carcasses/loot_tables/cow/`: what each cut of the cow gives, vanilla items only
+- `mod-src/carcasses/src/main/resources/data/carcasses/tags/`: which animals leave a cow carcass, and what counts as a cleaver, skinning knife or support
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/client/CarcassLayouts.java`: loads the layout files
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/client/CarcassLayout.java`: reads one layout and turns it into a mesh
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/client/CarcassMesh.java`: the quads, and which of them a state shows
@@ -32,6 +38,16 @@ The mod must work without `winterheart`, Butchery and Gore Edition. It has no de
 
 Butchery and Gore Edition are All Rights Reserved. The mod is written from [carcass-butchering](carcass-butchering.md) (behaviour) and [the carcass art audit](../audits/butchery-carcass-art.md) (looks, in words), without opening either jar. Keep it that way.
 
+### Species data
+
+`data/<namespace>/carcasses/<path>.json` holds the rules of species `<namespace>:<path>`: which entity leaves the carcass, what it replaces, stack size, hitbox, bleeding and cuts. The format is in the [mod's README](../../mod-src/carcasses/README.md#species-files). No rule of the cow is in Java.
+
+1. `SpeciesFiles` reads the files when a world loads and on `/reload`, and logs `[Carcasses] loaded N species`. A file with a mistake is logged and skipped, and only that species is affected.
+2. On `OnDatapackSyncEvent` (joining, `/reload`) `Network` sends the text of the files to each player over the channel `carcasses:main`, and their game parses it the same way. It needs the hitbox, the stack size and the tool tags. In single player both sides share the loaded files, so nothing is sent.
+3. `CarcassBlock.getShape` takes the hitbox from the species, and `CarcassItem.getMaxStackSize` the stack size.
+
+A carcass whose species has no working file keeps its data and can still be placed, broken and picked up. It has the cow's hitbox.
+
 ### Block, item and saved data
 
 One block, item and block entity, all `carcasses:carcass`, serve every species: a datapack can't register blocks, and the pack is to add species of its own.
@@ -47,7 +63,7 @@ One block, item and block entity, all `carcasses:carcass`, serve every species: 
 
 These names are final: worlds will hold them. `Bleed` and `Order` are reserved for later steps. What hasn't started isn't written. The block entity always writes `Species`, because Forge ignores an update packet without data.
 
-The item stacks to 16; carcasses in different states don't stack together. An untouched cow has no tag as an item, so one from pick block stacks with one from a recipe, a loot table or a plain `/give`. `Removed` is written in alphabetical order, so the order of cutting doesn't matter either. Only a tag typed by hand can differ: a `/give` that spells out the default values makes its own stack until the carcass is placed and picked.
+The item stacks to the species' `stack_size`; carcasses in different states don't stack together. An untouched cow has no tag as an item, so one from pick block stacks with one from a recipe, a loot table or a plain `/give`. `Removed` is written in alphabetical order, so the order of cutting doesn't matter either. Two things can differ: a `/give` that spells out the default values, and creative Ctrl + pick block, which copies all the block's data. Those make their own stack until the carcass is placed and picked.
 
 Placed by hand, a carcass lies, faces the player and keeps the item's state. Pick block copies the state. Breaking one drops nothing yet.
 
@@ -83,10 +99,17 @@ The meat is painted as an unwrapped animal (`skinned_body`), not as repeating ti
 | `poses` | `mod-src/carcasses/src/main/resources/assets/carcasses/carcasses/cow.json` | see file | How the cow lies and hangs |
 | `elements` | same | see file | What is drawn at each stage |
 | colour lists at the top | `mod-src/carcasses/tools/gen_gore_textures.py` | see file | Gore colours; run it after a change |
-| `stacksTo` | `Carcasses.java` | 16 | Carcasses in a stack. To become a setting |
+| `stack_size` | `mod-src/carcasses/src/main/resources/data/carcasses/carcasses/cow.json` | 16 | Carcasses in a stack, 8 to 16 |
+| `hitbox` | same | see file | Outline and collision when lying and hanging |
 
 ## Changes
 
+- 2026-12-30: Added the species files, with the cow's rules, loot tables and tags. Only the stack size and hitbox are used yet. Tested in a hidden client on `Carcass Test` (a copy of a world, server at 20 ticks a second) with a temporary probe mod, since removed:
+  - `stack_size` through a temporary datapack and `/reload`: with 8, carcasses given one at a time filled stacks of 8. 4 and 99 logged a warning that 8 and 16 are used.
+  - A part in two cuts, an `after` order that can't be finished and an unknown item each logged one clear line; the first two skipped the species. A carcass without a species could be placed, mined and picked up.
+  - The hitbox was the same on both sides, in both poses. Water next to a carcass didn't wash it away.
+  - Headless run without the probe, on the committed jar (`--world "Carcass Test"`), passed: joined in 26 s, 1 species loaded, 56 ERROR lines, none from `carcasses` and no new messages compared with `logs/2026-12-29-6.log.gz`.
+  - Not tested: the packet, as single player doesn't send it.
 - 2026-12-30: Removed the black bands at the leg joints. Each piece of a leg ended in the hoof's sole, which showed as a black edge at the elbows, knees and hocks wherever the legs had their hide. A new layout key, `ends`, paints those ends with plain hide from the front of the leg. The upper ends got the same, as on vanilla's texture they showed a thin white edge above the hooves.
   - Looked at in the previewer with both textures, then in a hidden client with a temporary probe mod, since removed: fresh, drained and head off, in both poses, from the front, head end and behind, and each leg joint close up from three sides; each part removed alone, in both poses; the skinned and cut stages; the item; the whole cow with vanilla's and a 128x64 texture. No black bands, light slivers or gaps at the leg joints. The steps between the pieces still show as slightly darker or lighter hide, from the light.
   - The mesh is the same size: 269 quads lying, 281 hanging, in the game and in `preview_layout.py`. No overlapping faces in one plane.
@@ -109,6 +132,8 @@ The meat is painted as an unwrapped animal (`skinned_body`), not as repeating ti
 
 - **Rearranged textures:** a resource pack that moves parts of the cow's texture around looks wrong on the carcass. Accepted in the todo.
 - **The face is ours.** The Fresh Animations texture has no eyes or muzzle where vanilla has them, as its own model draws them. So the layout draws eyelids, dull eyes, a muzzle and a tongue over the head.
+- **`/give` ignores `stack_size`:** vanilla's command hands out stacks of the item's own 16. They stay as they are, but don't grow.
+- **`forceSolidOn` is needed:** with `dynamicShape` the game no longer works out that the block is solid, and water would wash it away.
 - **Everything reaches outside the block:** the cow is about 2.4 blocks long lying, tail included, but its hitbox is one block.
 - **Pieces of a box need `ends`:** a face the piece doesn't share with the whole box is still taken from the whole box, so a piece of a leg shows the hoof's sole.
 - **Same maths twice:** `CarcassLayout.java` and `preview_layout.py` must change together.

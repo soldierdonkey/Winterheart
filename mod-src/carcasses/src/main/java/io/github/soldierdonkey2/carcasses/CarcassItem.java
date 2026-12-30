@@ -2,6 +2,7 @@ package io.github.soldierdonkey2.carcasses;
 
 import io.github.soldierdonkey2.carcasses.client.CarcassItemRenderer;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
@@ -22,6 +23,14 @@ public class CarcassItem extends BlockItem {
     public Component getName(ItemStack stack) {
         ResourceLocation species = CarcassState.of(stack).species();
         return Component.translatable("carcass." + species.getNamespace() + "." + species.getPath().replace('/', '.'));
+    }
+
+    /** Asked for very often, so it only reads the species. */
+    @Override
+    public int getMaxStackSize(ItemStack stack) {
+        CompoundTag tag = getBlockEntityData(stack);
+        Species species = SpeciesFiles.get(tag == null ? CarcassState.DEFAULT.species() : CarcassState.species(tag));
+        return species == null ? super.getMaxStackSize(stack) : species.stackSize();
     }
 
     /** Only called on the client. */

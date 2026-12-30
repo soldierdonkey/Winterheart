@@ -17,8 +17,7 @@ import java.util.Set;
  * gone. A missing key means "not started". Part names nobody knows are kept, so data from a newer version survives.
  */
 public record CarcassState(ResourceLocation species, boolean drained, Set<String> removed) {
-    public static final CarcassState DEFAULT =
-            new CarcassState(new ResourceLocation(Carcasses.MOD_ID, "cow"), false, Set.of());
+    public static final CarcassState DEFAULT = fresh(new ResourceLocation(Carcasses.MOD_ID, "cow"));
 
     private static final String SPECIES = "Species";
     private static final String DRAINED = "Drained";
@@ -28,15 +27,24 @@ public record CarcassState(ResourceLocation species, boolean drained, Set<String
         removed = Collections.unmodifiableSet(new LinkedHashSet<>(removed));
     }
 
+    public static CarcassState fresh(ResourceLocation species) {
+        return new CarcassState(species, false, Set.of());
+    }
+
     public static CarcassState read(CompoundTag tag) {
-        ResourceLocation species = tag.contains(SPECIES, Tag.TAG_STRING)
-                ? ResourceLocation.tryParse(tag.getString(SPECIES)) : null;
         Set<String> removed = new LinkedHashSet<>();
         ListTag list = tag.getList(REMOVED, Tag.TAG_STRING);
         for (int i = 0; i < list.size(); i++) {
             removed.add(list.getString(i));
         }
-        return new CarcassState(species == null ? DEFAULT.species() : species, tag.getBoolean(DRAINED), removed);
+        return new CarcassState(species(tag), tag.getBoolean(DRAINED), removed);
+    }
+
+    /** Only the species in saved data. */
+    static ResourceLocation species(CompoundTag tag) {
+        ResourceLocation species = tag.contains(SPECIES, Tag.TAG_STRING)
+                ? ResourceLocation.tryParse(tag.getString(SPECIES)) : null;
+        return species == null ? DEFAULT.species() : species;
     }
 
     public static CarcassState of(ItemStack stack) {

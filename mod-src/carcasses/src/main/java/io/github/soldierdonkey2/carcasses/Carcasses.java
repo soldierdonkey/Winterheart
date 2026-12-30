@@ -7,6 +7,8 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.AddReloadListenerEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
@@ -31,9 +33,14 @@ public class Carcasses {
     private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
             DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, MOD_ID);
 
+    /**
+     * Its shape depends on the species, so it can't be worked out ahead. The game then no longer sees that the block is
+     * solid, and water would wash it away.
+     */
     public static final RegistryObject<CarcassBlock> CARCASS = BLOCKS.register("carcass",
             () -> new CarcassBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED)
-                    .strength(1, 10).sound(SoundType.HONEY_BLOCK).noOcclusion().noLootTable()));
+                    .strength(1, 10).sound(SoundType.HONEY_BLOCK).noOcclusion().noLootTable()
+                    .dynamicShape().forceSolidOn()));
     public static final RegistryObject<CarcassItem> CARCASS_ITEM = ITEMS.register("carcass",
             () -> new CarcassItem(CARCASS.get(), new Item.Properties().stacksTo(16)));
     public static final RegistryObject<BlockEntityType<CarcassBlockEntity>> CARCASS_ENTITY = BLOCK_ENTITIES.register(
@@ -44,6 +51,13 @@ public class Carcasses {
         BLOCKS.register(bus);
         ITEMS.register(bus);
         BLOCK_ENTITIES.register(bus);
+        Network.register();
+        MinecraftForge.EVENT_BUS.addListener(Carcasses::addReloadListeners);
+        MinecraftForge.EVENT_BUS.addListener(Network::sendSpecies);
         LOGGER.info("{} loaded", MOD_ID);
+    }
+
+    private static void addReloadListeners(AddReloadListenerEvent event) {
+        event.addListener(new SpeciesFiles());
     }
 }
