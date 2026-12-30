@@ -4,7 +4,7 @@ Replace Butchery (`butchery-5.3.1-forge-1.20.1.jar`) with our own butchering, in
 
 - **Feature:** `general` (new feature: `carcasses`)
 - **Added:** 2026-12-30
-- **Progress:** 4/18 (keep in sync with the row in [../TODO.md](../TODO.md))
+- **Progress:** 5/18 (keep in sync with the row in [../TODO.md](../TODO.md))
 
 ## Decisions
 
@@ -45,7 +45,7 @@ Runs beside Butchery, on a copy of a world. It may use Butchery's hook, tools an
 - [x] Draw a cow carcass, lying and hanging, from our own part layout and the loaded cow texture, with shared gore for every cut stage: head off, skinned, cut 1, cut 2
 - [x] Make it playable: an adult cow drops the carcass in place of its beef and leather, and it can be placed, hung, bled and cut up for loot. Cuts and loot come from a data file, not cow-specific code. Turn off `Cow Carcass` in `config/Butchery.toml` for the test
 - [x] Test it in a running game: the [go/no-go checks](#gono-go-checks), plus the headless load test
-- [ ] **Go/no-go:** the user looks at the prototype in game and decides. Use the [go/no-go session](#gono-go-session). On a no, follow [its steps](#on-a-no)
+- [x] **Go/no-go:** the user looks at the prototype in game and decides. Use the [go/no-go session](#gono-go-session). On a no, follow [its steps](#on-a-no)
 
 ### After a go
 
@@ -254,3 +254,4 @@ Decisions, open questions, dead ends. Newest at the bottom, dated.
   - Inferred: the checklist is kept in this file (mirrors `docs/todo/README.md`)
   - Inferred: the pig isn't committed, although it works towards "Other livestock" (mirrors the scope of the prototype under [Steps](#steps))
   - Our own choice, with nothing to mirror: up to 2 ms a frame for 50 carcasses, or no more than 50 living cows cost, counts as fine; above 4 ms as a problem. The pack's 70 fps limit leaves 14 ms a frame
+- 2026-12-30: Go/no-go: the user decided **go**, and asked to move `carcasses` to its own repo.
