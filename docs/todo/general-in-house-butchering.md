@@ -127,4 +127,9 @@ Decisions, open questions, dead ends. Newest at the bottom, dated.
   - Inferred: the skeleton stays until the last cut (mirrors the bones in cut 3 of `docs/features/carcass-butchering.md`)
   - Inferred: hardness 1, blast resistance 10 and honey block sounds (mirrors `docs/features/carcass-butchering.md`)
   - Our own choices, with nothing to mirror: the carcass has its own dead face; no organs are drawn; the udder and tail go with the hide; draining shows only as the slit throat and blood; the cow has a tail, which vanilla's lacks, because from behind the body read as a box without one
-- 2026-12-30: Go/no-go check 7, from the art side: another species needs a layout file with its own poses. The skinned painting is scaled to any four-legged body. A body that isn't one needs its own painting in `gen_gore_textures.py`, but no Java.
+- 2026-12-30: Go/no-go check 7, from the art side (corrected after review; the first version said no species would need Java). A species shaped like the cow, with one plain texture, such as a pig, needs only a layout file with its own poses. The skinned painting is scaled to any four-legged body; a body that isn't one also needs its own painting in `gen_gore_textures.py`. These need Java, and all are in the first release:
+  - A sheep with wool: the wool is a second texture (`sheep_fur.png`) that is dyed. A carcass now has one mob texture and no tint
+  - The player corpse: a skin for each carcass, where the texture is now fixed per species
+  - Rabbits: a coat for each carcass. Without Java, each coat would have to be its own species
+  - Any size other than the cow's, such as a chicken or rabbit: the hitbox is fixed in `CarcassBlock.java`. The server can't take the size from the layout, which only the client loads, so it belongs in the data file of the next step
+  - All of these add to the design and replace nothing: a texture and a tint for each element, a saved variant, and a size in the data file. The block, the saved data and the layout format stay
