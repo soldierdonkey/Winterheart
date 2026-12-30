@@ -31,6 +31,10 @@ public record CarcassState(ResourceLocation species, boolean drained, Set<String
         return new CarcassState(species, false, Set.of());
     }
 
+    public CarcassState withDrained() {
+        return new CarcassState(species, true, removed);
+    }
+
     public static CarcassState read(CompoundTag tag) {
         Set<String> removed = new LinkedHashSet<>();
         ListTag list = tag.getList(REMOVED, Tag.TAG_STRING);

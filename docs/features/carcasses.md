@@ -1,6 +1,6 @@
 # carcasses
 
-Our own mod `carcasses`, meant to replace Butchery: animals leave carcasses that are hung, bled and cut up for their meat. So far it has the cow carcass, drawn at every stage, and a data file with its rules, but no gameplay: nothing drops one and it can't be cut. A cow-only prototype comes first ([todo](../todo/general-in-house-butchering.md)).
+Our own mod `carcasses`, meant to replace Butchery: animals leave carcasses that are hung, bled and cut up for their meat. So far it has the cow carcass, drawn at every stage, and a data file with its rules. It can be hung and taken down again, but nothing drops one and it can't be cut. A cow-only prototype comes first ([todo](../todo/general-in-house-butchering.md)).
 
 ## Files
 
@@ -12,6 +12,10 @@ Our own mod `carcasses`, meant to replace Butchery: animals leave carcasses that
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/CarcassBlock.java`, `CarcassBlockEntity.java`, `CarcassItem.java`, `CarcassPose.java`: the block, its data and its item
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/Species.java`: the rules of a species, read and checked from its data file
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/SpeciesFiles.java`: loads those files
+- `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/Hanging.java`: hangs a carcass from a hook, rope or chain
+- `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/CarcassEffects.java`: loads the effects file; plays the sounds and blood
+- `mod-src/carcasses/src/main/resources/data/carcasses/carcass_effects/default.json`: those sounds and blood
+- `config/carryon-common.toml`: how Carry On puts a carcass down (owned by [mod-configs](mod-configs.md))
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/Network.java`: sends them to players
 - `mod-src/carcasses/src/main/resources/data/carcasses/carcasses/cow.json`: the cow's rules
 - `mod-src/carcasses/src/main/resources/data/carcasses/loot_tables/cow/`: what each cut of the cow gives, vanilla items only
@@ -65,7 +69,19 @@ These names are final: worlds will hold them. `Bleed` and `Order` are reserved f
 
 The item stacks to the species' `stack_size`; carcasses in different states don't stack together. An untouched cow has no tag as an item, so one from pick block stacks with one from a recipe, a loot table or a plain `/give`. `Removed` is written in alphabetical order, so the order of cutting doesn't matter either. Two things can differ: a `/give` that spells out the default values, and creative Ctrl + pick block, which copies all the block's data. Those make their own stack until the carcass is placed and picked.
 
-Placed by hand, a carcass lies, faces the player and keeps the item's state. Pick block copies the state. Breaking one drops nothing yet.
+Placed by hand, a carcass lies, faces the player and keeps the item's state. Pick block copies the state. The tooltip says `Bled out` or `Partly butchered`. A fresh and a drained carcass of each species are in the creative Food & Drinks tab.
+
+### Hanging
+
+1. `CarcassItem.onItemUseFirst` runs before the clicked block's own `use`, as Butchery's hook may answer every click itself. It acts only on a block in `#carcasses:hanging_supports`, when not sneaking, with either hand.
+2. The two blocks under the support must be air. If they aren't, the action bar says `Needs two free blocks below to hang`. With an entity in the way nothing happens. In both cases the carcass isn't laid against the hook instead.
+3. The block below becomes `pose=hanging` with the item's state. It faces as the support does, or towards the player if the support has no direction.
+
+The second block stays ordinary air, and room is checked only when hanging, so a blood grate can go there later. When the support is gone, the carcass breaks and drops itself. That is checked only when the block above changes, so one placed by command without a hook stays.
+
+### Breaking
+
+However it is broken (by a player, an explosion, or its hook going), a carcass gives itself back as it is, with what has been cut off still missing. In creative it drops nothing.
 
 ### Stages of the cow
 
@@ -104,6 +120,11 @@ The meat is painted as an unwrapped animal (`skinned_body`), not as repeating ti
 
 ## Changes
 
+- 2026-12-30: Carcasses can be hung, and give themselves back when broken. In `config/carryon-common.toml`, `carcasses:carcass[pose]` was added to `placementStateExceptions`. Tested in a hidden client on `Carcass Test` (a copy of a world, server at 20 ticks a second) with a temporary probe mod, since removed, that pressed the use, sneak and attack keys:
+  - Hung from `butchery:hook` in all four facings (belly away from the wall), from `butchery:rope`, and from a chain with the mod's own tags; from the offhand; with its state kept. Butchery's hook and rope didn't change or take the item. Blocked first or second block: the message, nothing used. A pig in the way: nothing happens. Sneaking lays it down.
+  - Mined at each stage in both poses, picked up and placed: the same state. In creative no drop. The hook mined away at three stages, and TNT: it dropped itself.
+  - Carry On before the setting: it lifted a hanging carcass and refused to put it down. With it, hanging and lying ones went down lying, with their state.
+  - Headless run without the probe, on the committed jar (`--world "Carcass Test"`), passed: joined in 28 s, 1 species and the effects loaded, 56 ERROR lines, none from `carcasses` and no new messages compared with `logs/2026-12-29-6.log.gz`.
 - 2026-12-30: Added the species files, with the cow's rules, loot tables and tags. Only the stack size and hitbox are used yet. Tested in a hidden client on `Carcass Test` (a copy of a world, server at 20 ticks a second) with a temporary probe mod, since removed:
   - `stack_size` through a temporary datapack and `/reload`: with 8, carcasses given one at a time filled stacks of 8. 4 and 99 logged a warning that 8 and 16 are used.
   - A part in two cuts, an `after` order that can't be finished and an unknown item each logged one clear line; the first two skipped the species. A carcass without a species could be placed, mined and picked up.
@@ -134,6 +155,8 @@ The meat is painted as an unwrapped animal (`skinned_body`), not as repeating ti
 - **The face is ours.** The Fresh Animations texture has no eyes or muzzle where vanilla has them, as its own model draws them. So the layout draws eyelids, dull eyes, a muzzle and a tongue over the head.
 - **`/give` ignores `stack_size`:** vanilla's command hands out stacks of the item's own 16. They stay as they are, but don't grow.
 - **`forceSolidOn` is needed:** with `dynamicShape` the game no longer works out that the block is solid, and water would wash it away.
+- **Carry On** keeps the pose of a block it lifts, and won't put a hanging carcass down where nothing holds it. The setting in `config/carryon-common.toml` lays it down. It is read at startup only.
+- **The lower half of a hanging carcass can't be clicked:** the head and forelegs hang in the block below, outside the hitbox.
 - **Everything reaches outside the block:** the cow is about 2.4 blocks long lying, tail included, but its hitbox is one block.
 - **Pieces of a box need `ends`:** a face the piece doesn't share with the whole box is still taken from the whole box, so a piece of a leg shows the hoof's sole.
 - **Same maths twice:** `CarcassLayout.java` and `preview_layout.py` must change together.

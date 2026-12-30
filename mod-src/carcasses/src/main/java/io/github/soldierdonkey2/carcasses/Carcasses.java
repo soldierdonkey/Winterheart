@@ -1,6 +1,7 @@
 package io.github.soldierdonkey2.carcasses;
 
 import com.mojang.logging.LogUtils;
+import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -9,6 +10,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.AddReloadListenerEvent;
+import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
@@ -51,6 +53,7 @@ public class Carcasses {
         BLOCKS.register(bus);
         ITEMS.register(bus);
         BLOCK_ENTITIES.register(bus);
+        bus.addListener(Carcasses::addToTab);
         Network.register();
         MinecraftForge.EVENT_BUS.addListener(Carcasses::addReloadListeners);
         MinecraftForge.EVENT_BUS.addListener(Network::sendSpecies);
@@ -59,5 +62,18 @@ public class Carcasses {
 
     private static void addReloadListeners(AddReloadListenerEvent event) {
         event.addListener(new SpeciesFiles());
+        event.addListener(new CarcassEffects.Loader());
+    }
+
+    private static void addToTab(BuildCreativeModeTabContentsEvent event) {
+        if (event.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) {
+            for (Species species : SpeciesFiles.all()) {
+                CarcassState fresh = CarcassState.fresh(species.id());
+                event.accept(fresh.toItem());
+                if (species.bleeding().isPresent()) {
+                    event.accept(fresh.withDrained().toItem());
+                }
+            }
+        }
     }
 }

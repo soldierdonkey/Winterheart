@@ -1,0 +1,15 @@
+{
+  "hang_sounds": [{"sound": "minecraft:block.chain.place"}],
+  "bleed_sounds": [
+    {"sound": "minecraft:entity.player.attack.sweep"},
+    {"sound": "minecraft:block.honey_block.hit"}
+  ],
+  "cut_sounds": [
+    {"sound": "minecraft:item.axe.strip", "volume": 0.3},
+    {"sound": "minecraft:block.honey_block.step", "volume": 0.3}
+  ],
+  "cut_spray": [
+    {"particle": "minecraft:block minecraft:redstone_block", "count": 12, "spread": 0.08, "speed": 0.05}
+  ],
+  "bleed_drip": {"particle": "minecraft:falling_dust minecraft:red_concrete", "count": 1, "spread": 0.03, "interval_ticks": 10, "chance": 0.6}
+}

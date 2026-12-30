@@ -6,7 +6,7 @@ Forge 1.20.1 mod by soldierdonkey2.
 
 ## What it does
 
-This is an early prototype. It adds one block and item, `carcasses:carcass`: a cow carcass, lying or hanging, drawn whole, bled out and at each stage of being cut up. There is no gameplay yet, so it can only be had with commands:
+This is an early prototype. It adds one block and item, `carcasses:carcass`: a cow carcass, lying or hanging, drawn whole, bled out and at each stage of being cut up. Hang it by clicking the underside or side of a chain with it; it needs two free blocks below. Broken, it gives itself back. There is no way to get or cut one in survival yet:
 
 ```
 /give @p carcasses:carcass
@@ -45,6 +45,10 @@ Each click with the right tool makes one cut. If several are possible, a random 
 A wound is `[x, y, z]` in pixels from the bottom centre of the block, for a carcass that faces north, with y up. It has to follow the pose in the layout file by hand.
 
 A mistake in a file is logged as an error, and only that species is left out.
+
+### Effects
+
+The sounds of all species are in `data/carcasses/carcass_effects/default.json`. `hang_sounds` is a list of `sound`, `volume` and `pitch`. A sound that doesn't exist is left out with a warning.
 
 ### Tags
 
