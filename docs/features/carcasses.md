@@ -45,7 +45,9 @@ One block, item and block entity, all `carcasses:carcass`, serve every species: 
 | `Drained` | boolean | It has bled out | false |
 | `Removed` | list of strings | Parts cut off. Unknown names are kept | none |
 
-These names are final: worlds will hold them. `Bleed` and `Order` are reserved for later steps. What hasn't started isn't written, so untouched carcasses stack however they were made. The item stacks to 16; carcasses in different states don't stack together.
+These names are final: worlds will hold them. `Bleed` and `Order` are reserved for later steps. What hasn't started isn't written. The block entity always writes `Species`, because Forge ignores an update packet without data.
+
+The item stacks to 16; carcasses in different states don't stack together. An untouched cow has no tag as an item, so one from pick block stacks with one from a recipe, a loot table or a plain `/give`. `Removed` is written in alphabetical order, so the order of cutting doesn't matter either. Only a tag typed by hand can differ: a `/give` that spells out the default values makes its own stack until the carcass is placed and picked.
 
 Placed by hand, a carcass lies, faces the player and keeps the item's state. Pick block copies the state. Breaking one drops nothing yet.
 
@@ -85,12 +87,17 @@ The meat is painted as an unwrapped animal (`skinned_body`), not as repeating ti
 
 ## Changes
 
+- 2026-12-30: Untouched carcasses now stack however they were obtained, and so do those with the same parts cut off in another order. Pick block gave an untouched one a tag with only its species, so it didn't stack with a plain `/give`. Tested in a hidden client on `Carcass Test` (server at 18 to 20 ticks a second) with a temporary probe mod, since removed, that pressed the pick, drop and use keys:
+  - A plain `/give`, a picked one, and one dropped and picked up again made one stack with no tag. A placed carcass with explicit default values did too, once picked. As items, those made a stack of their own.
+  - `["skin","head"]` and `["head","skin"]` gave the same item when picked, and stacked.
+  - Untouched carcasses placed by hand or by command had `Species` on the client right away, and all states were unchanged there after a restart.
+  - Headless run without the probe, on the committed jar (`--world "Carcass Test"`), passed: joined in 35 s, 1 layout loaded, 56 ERROR lines, none from `carcasses` and no new messages compared with `logs/2026-12-29-6.log.gz`.
 - 2026-12-30: Added the cow carcass: block, item, saved data, layout files, the cow in both poses and its gore. Looked at in a hidden client on `Carcass Test` (a copy of a world, server at 20 ticks a second) with a temporary probe mod, since removed, that moved a camera and took screenshots, in five rounds of changes. The shots used night vision, because without it the test platform is very dark even at noon (cause not traced; it dims the stone as much as the cow).
   - Looked right: all six stages in both poses from the front, head end and behind; all four facings; hanging from `butchery:hook`; beside a living cow, the player corpse and Gore Edition's blood; by torchlight; as a dropped item, in item frames and in the inventory; at 40 blocks; with its block just off screen; each part removed alone.
   - The cow texture as shipped (Fresh Animations), vanilla's, and a 128x64 one all fit.
   - An unknown species drew nothing and logged one warning per reload. A carcass placed by hand kept its state. States survived a restart.
   - The mesh in the game matches `preview_layout.py`: lying 269 quads, hanging 281. No overlapping faces in one plane at any stage, checked by calculation.
-  - Headless run without the probe (`--world "Carcass Test"`) passed: joined in 35 s, 1 layout loaded, 56 ERROR lines, none from `carcasses` and no new messages compared with `logs/2026-12-29-6.log.gz`.
+  - Headless run without the probe (`--world "Carcass Test"`) passed: joined in 35 s, 1 layout loaded, 56 ERROR lines, none from `carcasses` and no new messages compared with `logs/2026-12-29-6.log.gz`. That run used a build from just before the committed jar. A review repeated it on the committed jar: passed, 31 s, 56 ERROR lines.
   - Not tested: the item held in first person (the hidden client showed no hand, even with stone), a dedicated server, the mod without the rest of the pack, shader packs.
 - 2026-12-30: Added the empty mod from the template, MIT licensed. The build passed. Headless run (`--world "Carcass Test"`, a copy of a world) passed: joined in 29 s, `carcasses loaded` in the log, 56 ERROR lines, none from `carcasses` and no new messages compared with `logs/2026-12-29-6.log.gz`. Not tested without the rest of the pack, or on a dedicated server.
 

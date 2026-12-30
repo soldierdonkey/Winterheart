@@ -44,7 +44,10 @@ public record CarcassState(ResourceLocation species, boolean drained, Set<String
         return tag == null ? DEFAULT : read(tag);
     }
 
-    /** Leaves out what has not started, so that untouched carcasses stack however they were made. */
+    /**
+     * Leaves out what has not started, but always writes the species: Forge ignores an update packet without data. The
+     * parts are sorted, as items only stack when their lists are in the same order.
+     */
     public void write(CompoundTag tag) {
         tag.putString(SPECIES, species.toString());
         if (drained) {
@@ -52,13 +55,17 @@ public record CarcassState(ResourceLocation species, boolean drained, Set<String
         }
         if (!removed.isEmpty()) {
             ListTag list = new ListTag();
-            removed.forEach(part -> list.add(StringTag.valueOf(part)));
+            removed.stream().sorted().forEach(part -> list.add(StringTag.valueOf(part)));
             tag.put(REMOVED, list);
         }
     }
 
+    /** An untouched cow gets no tag, so that it stacks with one from a recipe, a loot table or a plain command. */
     public ItemStack toItem() {
         ItemStack stack = new ItemStack(Carcasses.CARCASS_ITEM.get());
+        if (equals(DEFAULT)) {
+            return stack;
+        }
         CompoundTag tag = new CompoundTag();
         write(tag);
         BlockItem.setBlockEntityData(stack, Carcasses.CARCASS_ENTITY.get(), tag);
