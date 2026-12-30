@@ -25,3 +25,4 @@ Paths this todo is expected to touch (repo-relative, in backticks).
 Decisions, open questions, dead ends. Newest at the bottom, dated.
 
 - 2026-11-30: Added. Required before release.
+- 2026-12-29: Added a description of Butchery's cow, pig and sheep carcass art as a style reference: [butchery-carcass-art](../audits/butchery-carcass-art.md). The look is still undecided. Whoever makes the new art should use that page rather than open Butchery's jar ([clean room](../features/butchery-articulation.md#clean-room)).
