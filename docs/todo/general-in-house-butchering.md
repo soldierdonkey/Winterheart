@@ -25,6 +25,8 @@ Settled on 2026-12-30. Change them here if the plan changes.
 | Drops | Vanilla meat in varying amounts, plus our own items only where vanilla has none: fat, skins, blood, hooves, heads, human and bear meat, and one organ set shared by all species. The pack can swap in Farmer's Delight cuts through loot data. Distinct cuts per species come later |
 | Carcass stack size | 8 to 16, configurable. The default of 16 is our pick within the user's range. Carcasses in different states don't stack together |
 | Room to hang | Two air blocks are required under the hook. The hanging model stays within them |
+| Beef from a cow | A fully cut cow gives 3 to 7 beef before Looting, about 5 on average |
+| Breaking a carcass | At any stage it gives itself back as it is, with the parts already cut off still missing |
 | Prototype bleeding | A hanging cow bleeds for 45 s with drips, and progress is saved. No blood fluid, grate or puddles until after a go |
 | Repo | The prototype is a plain folder, `mod-src/carcasses/`. After a go it moves to its own public repo and becomes a submodule |
 | Art generators | In `mod-src/carcasses/tools/`, not `python/carcasses/`, so they move with the mod to its own repo, like `mod-src/seppuku/tools/`. The exception in `AGENTS.md` covers every mod that has, or is decided to get, its own repo, not only this one |
