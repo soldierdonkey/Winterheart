@@ -26,7 +26,23 @@ How multi-step work is tracked. The list of open todos is [../TODO.md](../TODO.m
 - Notes, decisions and dead ends go in the todo file's **Notes** section, not in `TODO.md`.
 - Commits follow [AGENTS.md](../../AGENTS.md) as usual (feature-name prefix, docs in the same commit).
 
+## Which skill to use
+
+Claude Code skills that work on todos. How each one works: [agent-commands](../features/agent-commands.md).
+
+| Situation | Skill | Example |
+| --- | --- | --- |
+| The todo is an outline, or has open questions | `/resolve <path>`: settles them with you, doesn't do the work | A new mechanic whose data format is undecided |
+| One small or well-defined todo | `/quick-complete <todo>`: done in the current session, then reviewed by one separate agent; the cheapest | Add a few recipes, change a config value, fix a tag |
+| One large todo, or one where mistakes are costly | `/detailed-complete <todo>`: each step planned, implemented and reviewed by separate agents | A new mod, or a change to registry IDs that existing worlds use |
+| Several todos, or the whole backlog | `/bulk-todo <todos>` or `/bulk-todo all`: ranked, then done and reviewed one after another, with your questions batched | Clear the open todos before a release |
+| Work on a todo is committed and you want it checked | `/review-todo <todo>`: read-only, reports `pass` or `fix`; the three completing skills run it themselves | A todo you did by hand |
+
+Giving only a todo's path runs `/quick-complete` if the todo is ready, and `/resolve` if it isn't ([AGENTS.md](../../AGENTS.md#todos)).
+
 ## Finishing a todo
+
+The skills review the work with `/review-todo` before these steps, because the review reads the todo file.
 
 1. Record the outcome in the feature doc's **Changes** section (and CHANGELOG.md if player-visible).
 2. Remove the row from `TODO.md` and delete the todo file in the same commit. Git history keeps it.

@@ -86,7 +86,7 @@ Paths are repo-relative. `DP/` = `datapacks/`. KubeJS is gone: logic lives in th
 | --- | --- | --- |
 | mod-configs | `config/`, `defaultconfigs/`, `config/packfinder/`, `config/starterkit/`, `config/fancymenu/` | Mod settings, starter kit, menus, pack load order. |
 | run-pack | `run-pack.sh`, `tools/run_pack/` (Rust), `mod-src/winterheart/.../remote/` (listener) | Launches the client from the shell (offline), runs `--headless` smoke tests (AGENTS.md rule 7), and runs commands in its single-player world (`--send`/`--console`/`--run`). |
-| agent-commands | `.claude/commands/`, `.claude/settings.json`, `AGENTS.md`, `CLAUDE.md` | Contributor rules and Claude Code slash commands (`/resolve`). |
+| agent-commands | `.claude/skills/`, `.claude/settings.json`, `AGENTS.md`, `CLAUDE.md` | Contributor rules, and Claude Code skills (`/resolve`, `/quick-complete`, `/detailed-complete`, `/bulk-todo`, `/review-todo`). |
 
 ## Research notes
 

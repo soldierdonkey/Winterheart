@@ -1,11 +1,12 @@
 ---
-description: Resolve the open questions in a plan or draft, one at a time, then commit the plan
+name: resolve
+description: Resolve the open questions in a plan or draft, one at a time with the user, update the docs that reference them, then commit. Doesn't carry out the plan. Use when the user types /resolve or asks to settle a plan's open questions, or when a todo given to complete still has questions that block it.
 argument-hint: <path to plan file>
 ---
 
 # /resolve
 
-Help the user settle every open question in a plan file quickly. Go from the most consequential question to the least, write each answer into the plan, then commit the plan. **Do not carry out the plan.** Stop after the commit.
+Help the user settle every open question in a plan file quickly. Go from the most consequential question to the least, write each answer into the plan, bring the docs that reference those questions up to date, then commit the plan and those docs together. **Do not carry out the plan.** Stop after the commit.
 
 Plan file: `$ARGUMENTS`
 
@@ -21,6 +22,7 @@ If `$ARGUMENTS` is empty or the file does not exist, ask the user which plan to 
 - **Detailed question**: a question whose answer changes a lot or constrains later choices. Examples: control flow or architecture, data formats or storage, a major UI restructure, scope, anything other questions depend on.
 - **Quick question**: a small, local choice a programmer would not deliberate over. Examples: names, syntax, config keys and defaults, file locations, wording, ordering.
 - **Auto-resolved question**: a question whose answer follows from an answer the user already gave, so the user doesn't need to be asked.
+- **Referencing doc**: an existing Markdown file in the repo other than the plan (under `docs/`, plus `README.md` and `AGENTS.md`) that links to the plan, names a resolved question (by topic, or by an ID if the plan numbers its questions), or says something a decision changed, such as "X is open" or a statement that a decision now contradicts. Code and files that don't exist yet are never referencing docs.
 
 ## Steps
 
@@ -82,23 +84,36 @@ Update the plan file after every round (one detailed answer, or one quick batch,
 
 Go back to step 3 with the new top of the stack. Continue until the stack is empty (deferred questions don't count).
 
-### 8. Commit
+### 8. Update referencing docs
 
 Once every open question is resolved or deferred:
 
 1. Re-read the plan once to check that it is consistent: no leftover markers for resolved questions, and the steps match the decisions.
-2. Commit **only the plan file**: `git add <plan file>`, never `git add -A`.
+2. Find the referencing docs. Grep for the plan's path and filename, each resolved question's key terms (and ID, if it has one), and the old wording of anything a decision changed. Skip matches in the plan itself, in any `CHANGELOG.md` and in submodules (`mod-src/<mod_id>/` paths listed in `.gitmodules`), which have their own repos.
+3. Edit each referencing doc so it agrees with the plan:
+   - Replace "open", "TBD" or "undecided" mentions of a resolved question with the outcome, in a few words, plus a link to where it's recorded (the Decisions row or the plan section). Keep each fact in one place (AGENTS.md rule 4), so link to the decision rather than copying it.
+   - Fix statements that a decision now contradicts.
+   - If a question was deferred, leave its mentions as they are.
+   - Follow each doc's existing style. Don't reformat parts you didn't change.
+4. Edit only the text that describes the decisions. Don't create files, write feature docs for features that aren't built, or change code. That counts as carrying out the plan.
+5. If a doc needs more than a wording fix (a section built on the old assumption needs restructuring, or it's unclear what the decision means for it), don't edit it. Name it and the problem in your reply instead.
+6. Tell the user in one line per file what you changed, e.g. `docs/features/guides.md: "the config format is undecided" → settled, linked to the Config format row.`
+
+### 9. Commit
+
+1. Stage **the plan file and the referencing docs you edited in step 8**, by path: `git add <plan file> <doc> …`, never `git add -A`. Resolving and bringing its references up to date is one logical change, so it goes in one commit.
+2. Commit:
    - Prefix the message with the feature name, following AGENTS.md. Take it from the plan's `Feature:` line, or from its filename (`docs/todo/<feature-name>-<slug>.md`). If neither gives it, use `general`.
    - First line: `<feature-name>: resolve open questions in <plan slug>`.
-   - Body: one bullet per decision, in the form `topic: decision`. List deferred questions too, if any. Add the line `Plan only; nothing executed.`
-3. If the plan is new and the repo workflow expects other files with it (e.g. a row in `docs/TODO.md`), say so in your reply. Don't add those files yourself.
-4. Give the user a short summary: how many questions were resolved (asked / auto-resolved), which were deferred, and the commit hash.
+   - Body: one bullet per decision, in the form `topic: decision`. List deferred questions too, if any. If you edited referencing docs, add a line `Updated references in: <paths>`. Add the line `Plan and docs only; nothing executed.`
+3. If the plan is new and the repo workflow expects other files with it that don't exist yet (e.g. a row in `docs/TODO.md`), say so in your reply. Don't add those files yourself.
+4. Give the user a short summary: how many questions were resolved (asked / auto-resolved), which were deferred, which docs were updated or left for the user (step 8), and the commit hash.
 
-**Do not start carrying out the plan.** Wait until the user asks.
+**Do not start carrying out the plan.** Wait until the user asks. If another skill ran this one to get a todo ready, the user already has: go back to that skill.
 
 ## Rules
 
 - Never decide a detailed question for the user. Only auto-resolve when the answer follows directly from their earlier answers.
 - Always mark exactly one option as recommended, in both modes.
 - If the user changes an earlier decision partway through, update its row in the Decisions table, then reopen any questions that were auto-resolved from it and re-rank them.
-- If the user says to stop, write everything decided so far to the plan, leave the rest open, and ask whether to commit.
+- If the user says to stop, write everything decided so far to the plan, leave the rest open, and ask whether to commit. If they say yes, run step 8 for the decisions made so far, then commit.
