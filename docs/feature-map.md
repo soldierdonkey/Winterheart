@@ -32,6 +32,7 @@ Paths are repo-relative. `DP/` = `datapacks/`. KubeJS is gone: logic lives in th
 | resource-packs | Third-party packs in `resourcepacks/`. Not a mod, no jar. | none | `config/packfinder/resourcepack_order.json` |
 | spark | Third-party profiler for lag and memory. | `mods/spark-1.10.53-forge.jar` | `config/spark/config.json` |
 | fetch | `fetch.sh`, `mods.json`, `tools/fetch/` (Rust), `THIRD_PARTY_NOTICES.md`. Fills `mods/`, `resourcepacks/` and `shaderpacks/` from the manifest. Not a mod, no jar. | none | `mods.json` |
+| instance-file | `generate-instance.sh`, `tools/generate_instance/` (Rust). Writes `minecraftinstance.json` for a clone that wasn't created in the CurseForge app. Not a mod, no jar. | none | none |
 
 ---
 

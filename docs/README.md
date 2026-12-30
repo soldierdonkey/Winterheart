@@ -25,6 +25,7 @@ One row per feature. Name = doc filename = CHANGELOG/commit prefix. Paths and de
 | packfinder | [features/packfinder.md](features/packfinder.md) | `mod-src/packfinder/`, `config/packfinder/` |
 | resource-packs | [features/resource-packs.md](features/resource-packs.md) | `resourcepacks/` |
 | fetch | [features/fetch.md](features/fetch.md) | `fetch.sh`, `mods.json`, `tools/fetch/` |
+| instance-file | [features/instance-file.md](features/instance-file.md) | `generate-instance.sh`, `tools/generate_instance/` |
 | fishing | [features/fishing.md](features/fishing.md) | `mod-src/winterheart_fishing/`, `datapacks/winterheart_fishing/` |
 | butchery-articulation | [features/butchery-articulation.md](features/butchery-articulation.md) | `mod-src/winterheart_extra_gore/`, `python/butchery_articulation/`, `datapacks/winterheart_butchery/data/winterheart_extra_gore/` |
 | butchery-fixes | [features/butchery-fixes.md](features/butchery-fixes.md) | `datapacks/winterheart_butchery/`, `mod-src/winterheart_butchery_fixes/` |

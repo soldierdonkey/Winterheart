@@ -1,0 +1,16 @@
+[package]
+name = "generate_instance"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "generate-instance"
+path = "src/main.rs"
+
+[dependencies]
+jiff = "1"
+md-5 = "0.11"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+sha1 = "0.11"
+uuid = { version = "1", features = ["v4"] }
