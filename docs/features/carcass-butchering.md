@@ -1,6 +1,6 @@
 # carcass-butchering
 
-Clean-room behaviour spec of how Butchery (`butchery-5.3.1-forge-1.20.1.jar`) turns a dead animal into a carcass and then into items. It is written so that someone who has never looked inside that jar can build the same behaviour, for example for [butchery-compat](../todo/butchery-compat-deer-mod.md). Winterheart does not implement any of it: [butchery-jei](butchery-jei.md) displays it, and [butchery-articulation](butchery-articulation.md) redraws the player corpse and replaces its click.
+Clean-room behaviour spec of how Butchery (`butchery-5.3.1-forge-1.20.1.jar`) turns a dead animal into a carcass and then into items. It is written so that someone who has never looked inside that jar can build the same behaviour, as [carcasses](carcasses.md) does. Winterheart does not implement any of it: [butchery-jei](butchery-jei.md) displays it, and [butchery-articulation](butchery-articulation.md) redraws the player corpse and replaces its click.
 
 ## Files
 
@@ -202,7 +202,7 @@ Loot tables are under `butchery:blocks/…`. The head is not rolled from a table
 
 ## JEI support (planned)
 
-How custom butchering, such as [butchery-compat](../todo/butchery-compat-deer-mod.md), should appear in the carcass pages of [butchery-jei](butchery-jei.md). This section describes Winterheart's own mod, not Butchery. **Not built yet:** the mod reads only its own data file.
+**No longer planned:** Butchery is being replaced, and [our own JEI pages](../todo/carcasses-jei-pages.md) go in `carcasses`. Kept as input for those. It says how custom butchering should appear in the carcass pages of [butchery-jei](butchery-jei.md). This section describes Winterheart's own mod, not Butchery. **Not built yet:** the mod reads only its own data file.
 
 ### Goal
 

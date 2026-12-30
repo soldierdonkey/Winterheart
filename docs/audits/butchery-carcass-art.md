@@ -1,6 +1,6 @@
 # Butchery's cow, pig and sheep carcasses: how they look
 
-What the models and textures of Butchery's three basic farm animal carcasses look like, stage by stage. Written for the [gore art redo](../todo/butchery-articulation-gore-art-redo.md), and as a reference for any later carcass art that should sit beside Butchery's. How carcasses behave is in [carcass-butchering](../features/carcass-butchering.md).
+What the models and textures of Butchery's three basic farm animal carcasses look like, stage by stage. A reference for our own carcass art, first for the [style guide](../todo/carcasses-model-style-guide.md). How carcasses behave is in [carcass-butchering](../features/carcass-butchering.md).
 
 - **Date:** 2026-12-29
 - **Source:** the blockstates, models and textures in `mods/butchery-5.3.1-forge-1.20.1.jar`, drawn with a throwaway offline renderer from several angles. **Not looked at in game**, so light, shaders and particles are not covered. No resource pack in `resourcepacks/` was found to override these files.
@@ -89,7 +89,7 @@ A third cut removes the block, so a bare skeleton is never a stage.
 - The **skinned sheep** has the stray pink bar.
 - Taking the **head** off shows no wound, though cuts 1 and 2 show a dark face.
 
-## Points for the gore art redo
+## Points for our own carcass art
 
 Observations to help decide; nothing here is decided. "Ours" is `gore.png` in `mod-src/winterheart_extra_gore/`, compared as a flat texture, not on the corpse.
 

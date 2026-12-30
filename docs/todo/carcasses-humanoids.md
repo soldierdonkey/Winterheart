@@ -10,7 +10,7 @@ Part of [replacing Butchery](general-in-house-butchering.md), which holds the [d
 
 ## Steps
 
-- [ ] Draw the shared layout, hanging and lying, with wide and slim arms, the opened torso, organs and stumps
+- [ ] Draw the shared layout with new gore art (today's is a first pass), hanging and lying, with wide and slim arms, the opened torso, organs and stumps
 - [ ] Player: save the owner, draw their skin, and keep it when picked up. Replace `butchery:playercorpse`
 - [ ] Move the cut rules and effects from `datapacks/winterheart_butchery/`, in the carcass format
 - [ ] Move the corpse editor over, working on any species if that costs little
@@ -35,10 +35,10 @@ Paths this todo is expected to touch (repo-relative, in backticks).
 ## Open questions
 
 - **Player corpse pose:** today it sits against a wall when not hanging. Options: (a) keep sitting as a third pose; (b) lying like the animals. Recommended: (a), as it keeps today's look and the posed corpses in structures.
-- **The gore art redo** ([todo](butchery-articulation-gore-art-redo.md)) would redo a mod this replaces. Recommended: close it, and let the style guide and this todo cover it.
 
 ## Notes
 
 Decisions, open questions, dead ends. Newest at the bottom, dated.
 
 - 2026-12-30: Split from the overview. Needs the per-individual texture code of [carcasses-livestock](carcasses-livestock.md).
+- 2026-12-30: Takes over from the closed todo `butchery-articulation-gore-art-redo`: the player corpse's gore art has to be redone before release. The style guide decides the look. For Butchery's look use only [butchery-carcass-art](../audits/butchery-carcass-art.md), never its jar.

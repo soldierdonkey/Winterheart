@@ -4,7 +4,7 @@ Replace Butchery (`butchery-5.3.1-forge-1.20.1.jar`) with our own butchering, in
 
 - **Feature:** `general` (new feature: `carcasses`)
 - **Added:** 2026-12-30
-- **Progress:** 7/22 (keep in sync with the row in [../TODO.md](../TODO.md))
+- **Progress:** 7/23 (keep in sync with the row in [../TODO.md](../TODO.md))
 
 ## Decisions
 
@@ -32,7 +32,7 @@ Settled on 2026-12-30. Change them here if the plan changes.
 | Art generators | In `mod-src/carcasses/tools/`, not `python/carcasses/`, so they move with the mod to its own repo, like `mod-src/seppuku/tools/`. The exception in `AGENTS.md` covers every mod that has, or is decided to get, its own repo, not only this one |
 | License | MIT |
 | Pack overrides | A new datapack, `datapacks/winterheart_carcasses/`. `datapacks/winterheart_butchery/` is deleted with Butchery |
-| Other Butchery work | No new Butchery patches. [The gore art redo](butchery-articulation-gore-art-redo.md) and [the deer compat](butchery-compat-deer-mod.md) stay on hold until the user decides whether to close or rewrite them |
+| Other Butchery work | No new Butchery patches. The gore art redo is closed: [carcasses-humanoids](carcasses-humanoids.md) redraws the player corpse. The deer compat became [carcasses-deer](carcasses-deer.md) |
 | Removing Butchery | After livestock, fish, humanoids and side systems are done, before the spawned hostiles, which have vanilla drops until their stage |
 
 ## Steps
@@ -68,6 +68,7 @@ In this order. Tick one when its todo is closed.
 - [ ] [carcasses-replace-butchery](carcasses-replace-butchery.md): move all `butchery:` IDs over and remove Butchery.
 - [ ] [carcasses-hostiles](carcasses-hostiles.md): spawned hostiles, then two Gore Edition mobs. After the first release.
 - [ ] [carcasses-meat-cuts](carcasses-meat-cuts.md): distinct meat cuts per species. After the first release.
+- [ ] [carcasses-deer](carcasses-deer.md): add Deer Mod and make its deer a species. Any time after livestock.
 - [ ] [carcasses-live-mob-models](carcasses-live-mob-models.md): restyle the living mobs to match their carcasses.
 - [ ] [carcasses-simple-graphics](carcasses-simple-graphics.md): setting for simple, boxy graphics. Optional.
 - [ ] Close this todo: move the decisions that still matter into [carcasses](../features/carcasses.md)
@@ -153,7 +154,7 @@ Then one commit, which hasn't been tried:
 1. Remove `mod-src/carcasses/`, `mods/carcasses-1.0.0.jar`, `datapacks/winterheart_carcasses/`, `docs/features/carcasses.md`, the `!mods/carcasses-*.jar` line in `.gitignore`, `carcasses:carcass[pose]` in `config/carryon-common.toml` and the `carcasses` line in `CHANGELOG.md`. Set `Cow Carcass` as above.
 2. Remove its rows and mentions from `README.md`, `docs/README.md`, `docs/feature-map.md`, `docs/data-map.md`, `docs/features/mod-configs.md` and `docs/features/carcass-butchering.md`.
 3. Run `./fetch.sh --generate` and the headless load test.
-4. Take [the gore art redo](butchery-articulation-gore-art-redo.md) and [the deer compat](butchery-compat-deer-mod.md) off hold, in their files and in [../TODO.md](../TODO.md). Fix the links to this todo in those two and in [the probe mod todo](general-dev-probe-mod.md).
+4. Take `butchery-articulation-gore-art-redo` and `butchery-compat-deer-mod` (since closed and rewritten) off hold. Fix the links to this todo in [the probe mod todo](general-dev-probe-mod.md).
 5. Close this todo as [README.md](README.md#finishing-a-todo) says, with the reason in the commit message. Git history keeps the prototype.
 
 The generator exception in `AGENTS.md` stays: it covers every mod with its own repo.

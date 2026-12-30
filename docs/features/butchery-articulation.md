@@ -1,6 +1,6 @@
 # butchery-articulation
 
-The mod `winterheart_extra_gore` takes over butchering Butchery's player corpse (`butchery:playercorpse`): parts come off in a random order that follows a few rules, and the corpse is drawn from what is left, with ragged stumps, an open torso and loose gut. Cuts spray blood and drip. A creative-only corpse editor sets a corpse's state, for posing gore structures. The gore art is a first pass ([todo](../todo/butchery-articulation-gore-art-redo.md)).
+The mod `winterheart_extra_gore` takes over butchering Butchery's player corpse (`butchery:playercorpse`): parts come off in a random order that follows a few rules, and the corpse is drawn from what is left, with ragged stumps, an open torso and loose gut. Cuts spray blood and drip. A creative-only corpse editor sets a corpse's state, for posing gore structures. The gore art is a first pass; the corpse moves to [carcasses](carcasses.md) and is redrawn there ([todo](../todo/carcasses-humanoids.md)).
 
 ## Files
 
