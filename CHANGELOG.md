@@ -2,6 +2,8 @@
 
 ### Features:
 
+- packfinder: updated 1.0.0 to 1.4.0 (`packfinder-1.4.0.jar`). The packs and their order stay the same; the order files can now also exclude packs, hide files inside them, match names with wildcards, and place packs below other mods' packs.
+
 - butchery-articulation: creative mode has a new Corpse Editor for posing player corpses: choose which parts are gone and the order the rest come off, and save poses as presets.
 
 - butchery-articulation: cutting a player corpse now tears wetly and sprays blood, and the wounds drip for a minute. Once the stomach is ripped out, loose gut swings from a hanging corpse, or lies around one on the ground, until the intestines are cut.
