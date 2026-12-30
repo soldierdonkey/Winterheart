@@ -6,12 +6,12 @@ Development instance of the **Winterheart** modpack: a cold-survival pack where 
 
 | Path | What it is |
 | --- | --- |
-| `mod-src/` | Source for our own Forge mods: `winterheart` (core), `winterheart_survival`, `winterheart_guides`, `winterheart_time`, `winterheart_hud`, `winterheart_spawning`, `winterheart_structures`, `winterheart_fishing`, `winterheart_butchery`, `winterheart_tacz`, `packfinder`, `seppuku`. `packfinder` and `seppuku` are [submodules](docs/features/submodules.md) with their own repos. New mods start from `mod-src/_template/new-mod.sh`. Built jars go to `mods/`. |
+| `mod-src/` | Source for our own Forge mods: `winterheart` (core), `winterheart_survival`, `winterheart_guides`, `winterheart_time`, `winterheart_hud`, `winterheart_spawning`, `winterheart_structures`, `winterheart_fishing`, `winterheart_butchery`, `winterheart_tacz`, `packfinder`, `seppuku`. `packfinder` and `seppuku` are [submodules](docs/features/submodules.md) with their own repos. New mods start from `mod-src/_template/new-mod.sh`; ones useful beyond this pack can be submodules with their own repos. Built jars go to `mods/`. |
 | `config/` | Mod configs. |
 | `datapacks/`, `resourcepacks/` | Every pack here is always loaded, by [packfinder](docs/features/packfinder.md) (priority in `config/packfinder/`). All custom data lives in `datapacks/winterheart_*`. |
 | `tacz/` | TACZ gun pack folder. `tacz-pre.toml` is tracked; TACZ exports its default pack here, and `datapacks/winterheart_tacz` trims it to pre-1950s guns. |
 | `python/` | Helper and generator scripts (`structures/`, `survival_hud/`, `tacz/`, `butchery_jei/`, `butchery_tools/`, `recipes/`, `publish/`, `core/`). See [docs/feature-map.md](docs/feature-map.md) for what each belongs to. |
-| `tools/` | Rust apps (`fetch`, `generate_instance`, `guide_editor`, `run_pack`, `worldpainter`). |
+| `tools/` | Rust apps (`fetch`, `generate_instance`, `guide_editor`, `new_mod`, `run_pack`, `worldpainter`). |
 | `run-pack.sh` | Launch the instance from the shell, headless smoke tests, commands in the running world. See [docs/features/run-pack.md](docs/features/run-pack.md). |
 | `fetch.sh`, `mods.json` | Mod, resource pack and shader pack manifest, and the script that downloads and verifies `mods/`, `resourcepacks/` and `shaderpacks/` from it. See [docs/features/fetch.md](docs/features/fetch.md). |
 | `generate-instance.sh` | Write `minecraftinstance.json` for a clone that wasn't created in the CurseForge app. See [docs/features/instance-file.md](docs/features/instance-file.md). |

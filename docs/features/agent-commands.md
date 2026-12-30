@@ -45,7 +45,7 @@ All three carry out todos from `docs/todo/` ([workflow](../todo/README.md)). Wit
 - **One implementer at a time**, because they share the checkout, `mods/` and the one game instance run-pack can start. Read-only agents never build a mod: that replaces its jar in `mods/`.
 - **Tests** follow AGENTS.md rule 7. The session picks a throwaway world first, and asks if there is none. What a headless run can't show ends up in one in-game checklist for the user.
 - **Questions:** what existing docs and patterns answer is inferred (logged as `Inferred:` in the todo). The rest goes to the user in `/resolve`'s format: in batches with sub-agents, or as soon as it blocks the work in `/quick-complete`.
-- **Pushing:** nothing is pushed, except commits of a [submodule mod](submodules.md) the user allowed. Publishing is left to the user.
+- **Pushing:** nothing is pushed, except commits of a [submodule mod](submodules.md) the user allowed. Publishing and creating repos are left to the user.
 
 ### /review-todo
 

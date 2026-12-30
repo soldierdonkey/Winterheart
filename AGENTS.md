@@ -37,14 +37,16 @@ Rules for contributors working in this repo. For the project layout see [README.
 
 - Commit directly to `main` unless asked otherwise. Don't push unless the user asks.
 - Don't edit untracked or generated files (logs, saves, `minecraftinstance.json`).
+- A mod may have its own repo, mounted as a git submodule, only if it meets the [submodule criteria](docs/features/submodules.md#criteria): no dependency on a core mod specific to this modpack, and use cases outside it. Submodule mods skip the `winterheart_` prefix.
 - Mods listed in `.gitmodules` have their own public repos ([submodules](docs/features/submodules.md)). Commit in the mod's folder first, then stage the docs and changelog here and run `./update-pointers.sh`, so pointer, jar and docs land in one commit. That needs the mod commit pushed: `--push` counts as pushing, so ask first.
+- `new-mod.sh --standalone` creates a GitHub repo and pushes to it: ask first. Its confirmation needs an interactive terminal, so have the user run it.
 - Binary mod or resource pack changes: note the file name and version in the feature doc and CHANGELOG.
 - Third-party jars in `mods/` and zips in `resourcepacks/` and `shaderpacks/` are not tracked. After adding, updating or removing a mod, resource pack or shader pack, run `./fetch.sh --generate` and commit `mods.json`. See [docs/features/fetch.md](docs/features/fetch.md).
 - **Where things go:**
   - Datapack data (recipes as JSON, tags, worldgen, structures, loot tables, mod data files) goes in a pack `datapacks/winterheart_<area>/`; [packfinder](docs/features/packfinder.md) loads everything in that folder. Tuning that a Winterheart mod reads lives there too (JSON re-read on `/reload`).
   - Logic and registrations go in a Winterheart mod, never a script. Item and mob effect textures/models/lang go in the mod's `src/main/resources/assets/`; assets that tools write (guide book models) go in `resourcepacks/winterheart_assets/`.
   - An in-house pack has a `README.md`, `CHANGELOG.md` and `pack.properties` in its root so `./publish.sh` can upload it ([mod-publishing](docs/features/mod-publishing.md)).
-  - Our own mods go in `mod-src/<mod_id>/`. Start new ones from `mod-src/_template/new-mod.sh`.
+  - Our own mods go in `mod-src/<mod_id>/`. Start new ones from `mod-src/_template/new-mod.sh` (`--standalone` for a [submodule](docs/features/submodules.md)).
   - Python/shell generators and helper scripts go in `python/<area>/`. Rust apps go in `tools/<name>/`.
 - Run scripts and tools from the instance root unless their docs say otherwise.
 

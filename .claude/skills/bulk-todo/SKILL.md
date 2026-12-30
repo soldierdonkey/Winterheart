@@ -54,7 +54,7 @@ Write `<scratchpad>/bulk-todo/common.md`. Every agent prompt points to it, which
   - The hidden client barely ticks the server, so time, spawning and per-tick effects can't be tested that way. Follow rule 7 for those. How something looks or plays goes to the in-game checklist.
   - Jars of our own mods are tracked: a mod's source, its built jar in `mods/` and the removal of the old jar after a version bump go in one commit. When a jar is added, removed or renamed, or a resource or shader pack changes, run `./fetch.sh --generate` and commit `mods.json` with it.
   - A submodule mod is committed as `docs/features/submodules.md` (Changing a submodule mod) says. `update-pointers.sh` also commits everything already staged, so check the index first.
-  - Agents never run `./publish.sh` or `publishCurseForge`. Those go to the user.
+  - Agents never run `./publish.sh`, `publishCurseForge`, or `new-mod.sh --standalone`. Those go to the user.
   - Where new files go: "Where things go" in `AGENTS.md`.
 - Cross-todo decisions you make: shared paths, shared code or data (for example one tag, loot table or mod class several todos extend), and the order todos land in.
 - The user's answers that bear on more than one todo. Append them as they arrive.

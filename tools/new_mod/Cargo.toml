@@ -1,0 +1,10 @@
+[package]
+name = "new_mod"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "new-mod"
+path = "src/main.rs"
+
+[dependencies]

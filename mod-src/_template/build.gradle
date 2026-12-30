@@ -84,9 +84,12 @@ tasks.named('jar', Jar).configure {
     finalizedBy 'reobfJar'
 }
 
-// Copies the reobfuscated jar into the instance's mods/ folder, replacing any older build
+// Copies the reobfuscated jar into the instance's mods/ folder, replacing any older build.
+// Skipped unless this project is in an instance's mod-src/ folder (a standalone mod can be cloned anywhere).
 def instanceMods = rootProject.file('../../mods')
+def inInstance = rootProject.projectDir.parentFile.name == 'mod-src'
 tasks.register('copyJarToMods', Copy) {
+    onlyIf { inInstance }
     dependsOn 'reobfJar'
     from tasks.named('jar').flatMap { it.archiveFile }
     into instanceMods

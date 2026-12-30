@@ -37,7 +37,7 @@ Take the unticked steps in order. For each one:
 
 What a headless run can't show, such as how something looks or plays, goes on an in-game checklist for the user. Leave that step unticked.
 
-Ask before pushing a submodule mod's commits, and push nothing else. Don't run `./publish.sh` or `publishCurseForge`: those are the user's.
+Ask before pushing a submodule mod's commits, and push nothing else. Don't run `./publish.sh`, `publishCurseForge` or `new-mod.sh --standalone`: those are the user's.
 
 ## 3. Review
 
