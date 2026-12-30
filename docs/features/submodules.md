@@ -6,7 +6,7 @@ Some of our mods have their own public repos and are mounted here as git submodu
 
 - `.gitmodules`: the list of submodules, with each one's path, URL and branch (`main`).
 - `update-pointers.sh`: commits the new submodule commits here.
-- `publish.sh`: stops if a submodule isn't checked out.
+- `publish.sh`: skips submodule mods unless named, and reports updated ones ([mod-publishing](mod-publishing.md#submodule-mods)).
 
 ## How it works
 
@@ -80,6 +80,6 @@ Then add a `.gitignore` in the mod repo (`.DS_Store`, `.idea/`, `*.iml`, `build/
 
 - A commit from before a mod moved can't be checked out while the submodule is checked out (`untracked working tree files would be overwritten`). Run `git submodule deinit --all` first, and `git submodule update --init` after returning to `main`. `deinit` removes the submodule folders, including build output, and refuses if they have uncommitted changes.
 - A new jar file name (version bump) also needs `./fetch.sh --generate`; stage `mods.json` before running the script ([fetch](fetch.md)).
-- `publish.sh` bumps `mod_version` inside the submodule after an upload. Commit it there and run the script.
+- `./publish.sh <mod_id>` bumps `mod_version` inside the submodule after an upload. Commit that change there on its own ([why](mod-publishing.md#gotchas)) and run `update-pointers.sh --push`.
 - A mod repo cloned on its own copies its built jar to `../../mods`, relative to the mod folder, deleting older `<mod_id>-*.jar` files there.
 - Download ZIP on GitHub leaves submodule folders empty.

@@ -2,18 +2,15 @@
 # Builds and uploads our mods (mod-src/) and our datapacks and resource packs to CurseForge, then bumps the
 # version of each one that was uploaded. Mod jars replace the ones in mods/; pack zips are written to
 # python/publish/build/libs/. A pack is ours when its folder has a pack.properties.
-# Usage: ./publish.sh                                  every mod and pack
-#        ./publish.sh seppuku winterheart_recipes      only these
+# Usage: ./publish.sh                                  every mod and pack, except submodule mods
+#        ./publish.sh winterheart winterheart_recipes  only these
+# A submodule mod is built and uploaded only when named. A run with no names says which ones were updated.
 # Anything without a curseforge_project_id is built but not uploaded.
 # Token: CURSEFORGE_TOKEN env var, or curseforge_token=... in ~/.gradle/gradle.properties. Never commit it.
 # See docs/features/mod-publishing.md.
 set -euo pipefail
 root="$(cd "$(dirname "$0")" && pwd)"
 cd "$root"
-
-if git submodule status 2>/dev/null | grep -q '^-'; then
-    echo "Some submodules aren't checked out. Run: git submodule update --init" >&2; exit 1
-fi
 
 token=no
 if [ -n "${CURSEFORGE_TOKEN:-}" ] || grep -qs '^curseforge_token=.' ~/.gradle/gradle.properties; then token=yes; fi
@@ -36,21 +33,54 @@ next_version() {
 }
 prop() { sed -n "s/^$2=//p" "$1" | tr -d '\r'; }
 
+submodules=$(git config -f .gitmodules --get-regexp '\.path$' 2>/dev/null | awk '{print $2}' || true)
+is_submodule() { printf '%s\n' "$submodules" | grep -qxF "$1"; }
+
+# True when a submodule mod has edits, committed or not, since it was last published. An upload is followed by a
+# version bump, so the baseline is that bump: HEAD while it is uncommitted, else the last commit that changed
+# mod_version and no source. A mod with no such commit was never published.
+updated() {
+    local dir=$1 base= commit
+    # Changes to these don't call for a release. gradle.properties is compared separately, without the version.
+    local source=(. ':(exclude)*.md' ':(exclude).gitignore' ':(exclude).gitattributes' ':(exclude)gradle.properties')
+    if [ "$(prop "$dir/gradle.properties" mod_version)" != "$(prop <(git -C "$dir" show HEAD:gradle.properties) mod_version)" ]; then
+        base=HEAD
+    else
+        for commit in $(git -C "$dir" log --format=%H -G'^mod_version=' -- gradle.properties); do
+            if [ -z "$(git -C "$dir" show --format= --name-only "$commit" -- "${source[@]}")" ]; then base=$commit; break; fi
+        done
+    fi
+    [ -n "$base" ] || return 0
+    [ -n "$(git -C "$dir" diff --name-only "$base" -- "${source[@]}")" ] ||
+        [ -n "$(git -C "$dir" ls-files --others --exclude-standard -- "${source[@]}")" ] ||
+        ! cmp -s <(git -C "$dir" show "$base:gradle.properties" | grep -v '^mod_version=') \
+                 <(grep -v '^mod_version=' "$dir/gradle.properties")
+}
+
 # Sort the arguments (default: everything) into mods and pack folders, before building anything.
-mods=() packs=()
+mods=() packs=() notes=()
 if [ $# -gt 0 ]; then
     for name in "$@"; do
-        if [ -f "mod-src/$name/build.gradle" ] && [ "$name" != _template ]; then mods+=("$name")
+        if is_submodule "mod-src/$name" && [ ! -f "mod-src/$name/build.gradle" ]; then
+            echo "The submodule mod-src/$name isn't checked out. Run: git submodule update --init mod-src/$name" >&2; exit 1
+        elif [ -f "mod-src/$name/build.gradle" ] && [ "$name" != _template ]; then mods+=("$name")
         elif [ -f "datapacks/$name/pack.properties" ]; then packs+=("datapacks/$name")
         elif [ -f "resourcepacks/$name/pack.properties" ]; then packs+=("resourcepacks/$name")
         else echo "No mod in mod-src/ or pack with a pack.properties named $name" >&2; exit 1; fi
     done
 else
-    for d in mod-src/*/; do d=${d%/}; [ "$d" != mod-src/_template ] && mods+=("${d#mod-src/}"); done
+    for d in mod-src/*/; do
+        d=${d%/}
+        [ "$d" != mod-src/_template ] || continue
+        if ! is_submodule "$d"; then mods+=("${d#mod-src/}")
+        elif grep -qs "register('publishCurseForge'" "$d/build.gradle" && updated "$d"; then
+            notes+=("Submodule ${d#mod-src/} was updated. To publish it, run: ./publish.sh ${d#mod-src/}")
+        fi
+    done
     for f in datapacks/*/pack.properties resourcepacks/*/pack.properties; do [ -f "$f" ] && packs+=("${f%/pack.properties}"); done
 fi
 
-built=() uploaded=() notes=()
+built=() uploaded=()
 for mod in ${mods[@]+"${mods[@]}"}; do
     dir="mod-src/$mod"
     props="$dir/gradle.properties"
@@ -109,6 +139,6 @@ for dir in ${packs[@]+"${packs[@]}"}; do
 done
 
 echo
-echo "Built: ${built[*]}"
+echo "Built: ${built[*]:-none}"
 echo "Uploaded: ${uploaded[*]:-none}"
 for n in "${notes[@]+"${notes[@]}"}"; do echo "$n"; done
