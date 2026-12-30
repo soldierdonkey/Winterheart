@@ -42,6 +42,7 @@ It makes one commit here containing the moved pointers, each moved mod's changed
 
 - The message is the mod commit's message. `-m` is required when several submodules moved, or one moved by several commits.
 - It stops, before changing anything, if a submodule commit isn't on its remote (`--push` pushes it to the branch in `.gitmodules`), is behind that branch, or doesn't contain the recorded commit. The last case usually means a pull without `git submodule update`.
+- It stages everything before it pushes, so a failure to stage pushes nothing. The old jar of a version bump may already be staged as deleted.
 - It warns about uncommitted changes in a submodule (not included) and about an unchanged jar.
 - `--dry-run` shows the commit's contents and pushes and commits nothing. It does fetch in the submodules.
 
@@ -72,6 +73,7 @@ Then add a `.gitignore` in the mod repo (`.DS_Store`, `.idea/`, `*.iml`, `build/
 
 ## Changes
 
+- 2026-12-29: `update-pointers.sh` no longer fails on an old jar whose deletion is already staged. It used to push the mod, then stop at `git add` with `pathspec ... did not match`. It now stages before it pushes. Ported from modpack-template. Tested in scratch repos with a local bare remote, with the deletion staged and unstaged: the old script failed on the staged one, the new one committed the pointer and both jars each time.
 - 2026-11-29: Added, with `packfinder` and `seppuku` as the first submodules. Tested `update-pointers.sh` in a throwaway clone with a local bare remote: nothing moved, unpushed commit, `--dry-run`, `--push` with a staged doc and a changed jar, pointer moving backwards, and two commits without and with `-m`. `publish.sh` stopped with its message in a clone with submodules not checked out.
 
 ## Gotchas

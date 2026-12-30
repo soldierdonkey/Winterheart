@@ -29,6 +29,7 @@ done
 [ -f .gitmodules ] || die "no submodules (.gitmodules is missing)"
 all=()
 while read -r _ path; do all+=("$path"); done < <(git config -f .gitmodules --get-regexp '\.path$')
+[ ${#all[@]} -gt 0 ] || die "no submodules listed in .gitmodules"
 
 paths=()
 if [ ${#names[@]} -eq 0 ]; then
@@ -108,9 +109,15 @@ echo "== commit contents"
 
 if [ "$dry" = yes ]; then echo "(dry run: nothing pushed or committed)"; exit 0; fi
 
+# Stage before pushing, so a failure here leaves the mod repos untouched. A path that is in neither the index nor the
+# working tree is an already staged deletion (e.g. the old jar after a version bump); git add would reject it.
+add=()
+for f in "${files[@]}"; do
+    if [ -e "$f" ] || git ls-files --error-unmatch -- "$f" >/dev/null 2>&1; then add+=("$f"); fi
+done
+git add -A -- "${add[@]}"
 for entry in ${to_push[@]+"${to_push[@]}"}; do
     git -C "${entry% *}" push -q origin "HEAD:${entry##* }"
 done
-git add -A -- "${files[@]}"
 git commit -q -m "$msg"
 git log -1 --stat --format='Committed %h %s'
