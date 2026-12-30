@@ -89,6 +89,9 @@ public record Species(ResourceLocation id, Predicate<EntityType<?>> entity, Pred
                 hitboxes.put(pose, Block.box(side, bottom, side, 16 - side, bottom + height, 16 - side));
             }
         }
+        if (json.has("bleeding") && !hitboxes.containsKey(CarcassPose.HANGING)) {
+            throw new JsonParseException("bleeding needs a hanging hitbox, as only a hanging carcass bleeds");
+        }
         List<Predicate<ItemStack>> replaces = new ArrayList<>();
         for (JsonElement item : GsonHelper.getAsJsonArray(json, "replaces", new JsonArray())) {
             Predicate<Item> matches = match(id, BuiltInRegistries.ITEM, GsonHelper.convertToString(item, "item"));

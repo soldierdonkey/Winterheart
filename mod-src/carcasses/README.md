@@ -36,7 +36,7 @@ Everything is in datapack files, read again on `/reload`. To change one, put a f
 | `replaces` | Items taken out of the animal's drops: IDs or `#tags` | nothing is taken out |
 | `stack_size` | Carcasses in a stack, 8 to 16 | 16 |
 | `hitbox` | `[width, height]` in pixels for `lying` and `hanging`, each 1 to 16. A lying one stands on the bottom of the block, a hanging one hangs from the top. Without `hanging`, it can't be hung | `lying` is `[16, 12]` |
-| `bleeding` | `tool_tags`, `seconds`, and the `wound` it drips from | it can be cut at once |
+| `bleeding` | `tool_tags`, `seconds`, and the `wound` it drips from. Needs a `hanging` hitbox, or the file is rejected | it can be cut at once |
 | `cuts` | The list of cuts, for both poses. Use `lying` and `hanging` lists instead to make them differ | the file is rejected |
 
 Each click with the right tool makes one cut. If several are possible, a random one is made.

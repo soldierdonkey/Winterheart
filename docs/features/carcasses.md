@@ -176,6 +176,10 @@ The meat is painted as an unwrapped animal (`skinned_body`), not as repeating ti
 
 ## Changes
 
+- 2026-12-30: A species file with `bleeding` but no `hanging` hitbox is now rejected. Such a carcass could never be bled or cut, so the animal would have given nothing. Tested with a temporary world datapack holding a species for `minecraft:pig`, and `/reload`, in a hidden client on `Carcass Test` (a copy of a world, server at 20 ticks a second) with a temporary probe mod, since removed:
+  - `bleeding` and only a `lying` hitbox: one error, `species probe:bad skipped: bleeding needs a hanging hitbox, as only a hanging carcass bleeds`, and 1 species loaded. A pig then dropped what it does without the file (Butchery's carcass), and a cow our carcass.
+  - Without `bleeding`, or with both hitboxes: 2 species loaded, no error.
+  - Headless run without the probe, on the committed jar (`--world "Carcass Test"`), passed: joined in 27 s, 1 species and the effects loaded, 56 ERROR lines, none from `carcasses` and no new ones compared with `logs/2026-12-29-6.log.gz`.
 - 2026-12-30: Cows drop our carcass; `Cow Carcass` in `config/Butchery.toml` is off. Tested in a hidden client on `Carcass Test` (a copy of a world, server at 20 ticks a second) with a temporary probe mod, since removed, one cow at a time:
   - 100 adult cows killed by the player, 30 with Looting III, 30 on fire, 30 with a Farmer's Delight knife, 20 with a cleaver, 20 with `/kill`, 10 by falling: 1 carcass each, no beef, cooked beef, leather or Butchery carcass. Hardcore Torches' fat still dropped.
   - 20 calves, and 10 cows with `doMobLoot` off: nothing. 20 mooshrooms and 5 pigs: Butchery's carcasses, as before.
