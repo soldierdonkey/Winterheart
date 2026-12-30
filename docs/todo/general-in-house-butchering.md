@@ -4,7 +4,7 @@ Replace Butchery (`butchery-5.3.1-forge-1.20.1.jar`) with our own butchering, in
 
 - **Feature:** `general` (new feature: `carcasses`)
 - **Added:** 2026-12-30
-- **Progress:** 0/18 (keep in sync with the row in [../TODO.md](../TODO.md))
+- **Progress:** 1/18 (keep in sync with the row in [../TODO.md](../TODO.md))
 
 ## Decisions
 
@@ -37,7 +37,7 @@ Settled on 2026-12-30. Change them here if the plan changes.
 
 Runs beside Butchery, on a copy of a world. It may use Butchery's hook, tools and drop items by ID or tag.
 
-- [ ] Create `mod-src/carcasses/` with `new-mod.sh` (not `--standalone` yet), with the MIT license
+- [x] Create `mod-src/carcasses/` with `new-mod.sh` (not `--standalone` yet), with the MIT license
 - [ ] Draw a cow carcass, lying and hanging, from our own part layout and the loaded cow texture, with shared gore for every cut stage: head off, skinned, cut 1, cut 2
 - [ ] Make it playable: an adult cow drops the carcass in place of its beef and leather, and it can be placed, hung, bled and cut up for loot. Cuts and loot come from a data file, not cow-specific code. Turn off `Cow Carcass` in `config/Butchery.toml` for the test
 - [ ] Test it in a running game: the [go/no-go checks](#gono-go-checks), plus the headless load test
@@ -109,3 +109,11 @@ Decisions, open questions, dead ends. Newest at the bottom, dated.
 - 2026-12-30: Cutting order: considered a fixed order, a random one within rules, and cutting the part the player clicks. The user chose fixed for the prototype, to judge the art sooner, and random later.
 - 2026-12-30: Carcass model: considered our own layout with the live texture, posing the live model, and hand-made models. The user chose the first: cuts line up whatever resource packs are loaded, and the player corpse already works this way. A pack that rearranges a mob's texture will look wrong on its carcass.
 - 2026-12-30: Drops: considered own cuts for every species, vanilla meat plus shared parts, and vanilla items only. The user chose the second, with distinct cuts later: far fewer items to draw and balance, and the meat works in other mods' recipes.
+- 2026-12-30: Step 1, decided without asking, so check them:
+  - Inferred: the mod is named `Carcasses`, with the package `io.github.soldierdonkey2.carcasses` and a description that doesn't mention this pack (mirrors `mod-src/packfinder/gradle.properties`)
+  - Inferred: MIT is set by a `LICENSE` file, `mod_license` and the license packed into the jar (mirrors `mod-src/packfinder/`)
+  - Inferred: the mod has its own `.gitignore` and `.gitattributes`, and a README without pack wording, from the start (mirrors the `--standalone` part of `mod-src/_template/new-mod.sh`)
+  - Inferred: the version stays 1.0.0 until the first release (mirrors `mod-src/_template/gradle.properties`)
+  - Inferred: the empty jar is committed with its source (mirrors `mods/winterheart_extra_gore-1.0.0.jar`, added the same way in `bcd9fd1`)
+  - Inferred: no `CHANGELOG.md` line until the cow is playable (mirrors `AGENTS.md`, rule 6)
+  - Inferred: `mods.toml` has no optional dependency on Butchery, because IDs and tags are looked up while the game runs (unlike `mod-src/winterheart_extra_gore/src/main/resources/META-INF/mods.toml`, which must load after it)

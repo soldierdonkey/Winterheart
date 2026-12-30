@@ -6,7 +6,7 @@ Development instance of the **Winterheart** modpack: a cold-survival pack where 
 
 | Path | What it is |
 | --- | --- |
-| `mod-src/` | Source for our own Forge mods: `winterheart` (core), `winterheart_survival`, `winterheart_guides`, `winterheart_time`, `winterheart_hud`, `winterheart_spawning`, `winterheart_structures`, `winterheart_fishing`, `winterheart_butchery`, `winterheart_tacz`, `packfinder`, `seppuku`. `packfinder` and `seppuku` are [submodules](docs/features/submodules.md) with their own repos. New mods start from `mod-src/_template/new-mod.sh`; ones useful beyond this pack can be submodules with their own repos. Built jars go to `mods/`. |
+| `mod-src/` | Source for our own Forge mods: `winterheart` (core), `winterheart_survival`, `winterheart_guides`, `winterheart_time`, `winterheart_hud`, `winterheart_spawning`, `winterheart_structures`, `winterheart_fishing`, `winterheart_butchery`, `winterheart_tacz`, `carcasses`, `packfinder`, `seppuku`. `packfinder` and `seppuku` are [submodules](docs/features/submodules.md) with their own repos. New mods start from `mod-src/_template/new-mod.sh`; ones useful beyond this pack can be submodules with their own repos. Built jars go to `mods/`. |
 | `config/` | Mod configs. |
 | `datapacks/`, `resourcepacks/` | Every pack here is always loaded, by [packfinder](docs/features/packfinder.md) (priority in `config/packfinder/`). All custom data lives in `datapacks/winterheart_*`. |
 | `tacz/` | TACZ gun pack folder. `tacz-pre.toml` is tracked; TACZ exports its default pack here, and `datapacks/winterheart_tacz` trims it to pre-1950s guns. |

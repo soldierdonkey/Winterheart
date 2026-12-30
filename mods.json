@@ -173,6 +173,10 @@
       "fileId": 8119981
     },
     {
+      "file": "carcasses-1.0.0.jar",
+      "source": "repo"
+    },
+    {
       "file": "carryon-forge-1.20.1-2.1.2.7.jar",
       "source": "curseforge",
       "sha1": "9999714ca3dd2f2401f0396ca44f3b27c3784c4f",

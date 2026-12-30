@@ -12,7 +12,7 @@ Progress = done steps / total steps in the todo file (rough).
 | Cutscenes: interactive cutscenes from a free third-person camera, with a first-person option (first use: the dreams) | 2026-11-27 | 0/14 | [todo/cutscenes-third-person-interactive.md](todo/cutscenes-third-person-interactive.md) |
 | Outfits: force Lt. Kaamos's skin and paint tiered uniforms onto it instead of armour models | 2026-11-29 | 0/10 | [todo/outfits-player-skin-uniforms.md](todo/outfits-player-skin-uniforms.md) |
 | Gore art: redo the textures and models of `winterheart_extra_gore` before release (vague, resolve first) (on hold) | 2026-11-30 | 0/3 | [todo/butchery-articulation-gore-art-redo.md](todo/butchery-articulation-gore-art-redo.md) |
-| Replace Butchery with in-house butchering: cow prototype first, then go/no-go | 2026-12-30 | 0/18 | [todo/general-in-house-butchering.md](todo/general-in-house-butchering.md) |
+| Replace Butchery with in-house butchering: cow prototype first, then go/no-go | 2026-12-30 | 1/18 | [todo/general-in-house-butchering.md](todo/general-in-house-butchering.md) |
 
 <!--
 Row template (copy below the header row):

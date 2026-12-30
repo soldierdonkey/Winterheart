@@ -53,6 +53,7 @@ mods/*.jar
 !mods/winterheart*.jar
 !mods/seppuku-*.jar
 !mods/packfinder-*.jar
+!mods/carcasses-*.jar
 # Third-party jars kept in git:
 !mods/BetterSnowyFeatures-1.0.4-1.20.1-FULL.jar
 
