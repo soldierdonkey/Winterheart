@@ -147,7 +147,8 @@ def boxes(layout, gore, element, skinned):
             unwrap = meat
             inset = element.get("inset", 0)
             box += np.array([inset, 0, inset, -inset, 0, -inset])
-        uv = lambda face: unwrap_uv(unwrap, piece, face)
+        ends = element.get("ends", {}) if texture == "hide" else {}
+        uv = lambda face: ends.get(face) or unwrap_uv(unwrap, piece, face)
     elif "meat" in element:
         unwrap, texture = gore["unwraps"][element["meat"]], "gore"
         uv = lambda face: unwrap_uv(unwrap, element.get("slice", [0, 0, 0, *unwrap[2:]]), face)

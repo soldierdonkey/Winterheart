@@ -11,6 +11,7 @@ import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -208,7 +209,8 @@ final class CarcassLayout {
                 box[5] -= inset;
             }
             float[] from = unwrap;
-            uv = face -> face.unwrapUv(from, slice);
+            Map<Face, float[]> ends = skinned ? Map.of() : ends(element);
+            uv = face -> ends.containsKey(face) ? ends.get(face) : face.unwrapUv(from, slice);
         } else if (element.has("meat")) {
             float[] meat = named(gore, "unwraps", GsonHelper.getAsString(element, "meat"), 5);
             float[] slice = element.has("slice") ? floats(element, "slice", 6)
@@ -304,6 +306,18 @@ final class CarcassLayout {
             faces.add(Face.byId(name.getAsString()));
         }
         return faces;
+    }
+
+    /** Places in the mob's texture for the ends of a piece, where the unwrap has its own ends, such as a hoof's sole. */
+    private static Map<Face, float[]> ends(JsonObject element) {
+        Map<Face, float[]> ends = new EnumMap<>(Face.class);
+        JsonObject json = GsonHelper.getAsJsonObject(element, "ends", new JsonObject());
+        for (String name : json.keySet()) {
+            Face face = Face.byId(name);
+            require(face == Face.TOP || face == Face.BOTTOM, "'%s' is not an end", name);
+            ends.put(face, floats(json, name, 4));
+        }
+        return ends;
     }
 
     private String part(String name) {

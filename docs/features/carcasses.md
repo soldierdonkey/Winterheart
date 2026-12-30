@@ -87,13 +87,17 @@ The meat is painted as an unwrapped animal (`skinned_body`), not as repeating ti
 
 ## Changes
 
+- 2026-12-30: Removed the black bands at the leg joints. Each piece of a leg ended in the hoof's sole, which showed as a black edge at the elbows, knees and hocks wherever the legs had their hide. A new layout key, `ends`, paints those ends with plain hide from the front of the leg. The upper ends got the same, as on vanilla's texture they showed a thin white edge above the hooves.
+  - Looked at in the previewer with both textures, then in a hidden client with a temporary probe mod, since removed: fresh, drained and head off, in both poses, from the front, head end and behind, and each leg joint close up from three sides; each part removed alone, in both poses; the skinned and cut stages; the item; the whole cow with vanilla's and a 128x64 texture. No black bands, light slivers or gaps at the leg joints. The steps between the pieces still show as slightly darker or lighter hide, from the light.
+  - The mesh is the same size: 269 quads lying, 281 hanging, in the game and in `preview_layout.py`. No overlapping faces in one plane.
+  - Headless run without the probe, on the committed jar (`--world "Carcass Test"`), passed: joined in 34 s, 1 layout loaded, 56 ERROR lines, none from `carcasses` and no new messages compared with `logs/2026-12-29-6.log.gz`.
 - 2026-12-30: Untouched carcasses now stack however they were obtained, and so do those with the same parts cut off in another order. Pick block gave an untouched one a tag with only its species, so it didn't stack with a plain `/give`. Tested in a hidden client on `Carcass Test` (server at 18 to 20 ticks a second) with a temporary probe mod, since removed, that pressed the pick, drop and use keys:
   - A plain `/give`, a picked one, and one dropped and picked up again made one stack with no tag. A placed carcass with explicit default values did too, once picked. As items, those made a stack of their own.
   - `["skin","head"]` and `["head","skin"]` gave the same item when picked, and stacked.
   - Untouched carcasses placed by hand or by command had `Species` on the client right away, and all states were unchanged there after a restart.
   - Headless run without the probe, on the committed jar (`--world "Carcass Test"`), passed: joined in 35 s, 1 layout loaded, 56 ERROR lines, none from `carcasses` and no new messages compared with `logs/2026-12-29-6.log.gz`.
 - 2026-12-30: Added the cow carcass: block, item, saved data, layout files, the cow in both poses and its gore. Looked at in a hidden client on `Carcass Test` (a copy of a world, server at 20 ticks a second) with a temporary probe mod, since removed, that moved a camera and took screenshots, in five rounds of changes. The shots used night vision, because without it the test platform is very dark even at noon (cause not traced; it dims the stone as much as the cow).
-  - Looked right: all six stages in both poses from the front, head end and behind; all four facings; hanging from `butchery:hook`; beside a living cow, the player corpse and Gore Edition's blood; by torchlight; as a dropped item, in item frames and in the inventory; at 40 blocks; with its block just off screen; each part removed alone.
+  - Looked right: all six stages in both poses from the front, head end and behind; all four facings; hanging from `butchery:hook`; beside a living cow, the player corpse and Gore Edition's blood; by torchlight; as a dropped item, in item frames and in the inventory; at 40 blocks; with its block just off screen; each part removed alone. Missed then: the black bands at the leg joints, fixed in the entry above.
   - The cow texture as shipped (Fresh Animations), vanilla's, and a 128x64 one all fit.
   - An unknown species drew nothing and logged one warning per reload. A carcass placed by hand kept its state. States survived a restart.
   - The mesh in the game matches `preview_layout.py`: lying 269 quads, hanging 281. No overlapping faces in one plane at any stage, checked by calculation.
@@ -106,4 +110,5 @@ The meat is painted as an unwrapped animal (`skinned_body`), not as repeating ti
 - **Rearranged textures:** a resource pack that moves parts of the cow's texture around looks wrong on the carcass. Accepted in the todo.
 - **The face is ours.** The Fresh Animations texture has no eyes or muzzle where vanilla has them, as its own model draws them. So the layout draws eyelids, dull eyes, a muzzle and a tongue over the head.
 - **Everything reaches outside the block:** the cow is about 2.4 blocks long lying, tail included, but its hitbox is one block.
+- **Pieces of a box need `ends`:** a face the piece doesn't share with the whole box is still taken from the whole box, so a piece of a leg shows the hoof's sole.
 - **Same maths twice:** `CarcassLayout.java` and `preview_layout.py` must change together.

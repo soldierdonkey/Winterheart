@@ -56,6 +56,7 @@ Turns are degrees about x, then y, then z.
 | `part` | Drawn only while this part is there |
 | `when` | All must hold: a part name (there), `!part` (gone), `drained`, `!drained`, `lying`, `hanging` |
 | `hide`, `slice` | Paints it from an unwrap of the mob's texture, using this piece of it (two corners, default all) |
+| `ends` | Other places in the mob's texture for the `top` and `bottom` faces, each `[u1, v1, u2, v2]`. Needed when a box is cut into pieces: without it, every piece of a leg ends in the hoof's sole. Not used once it turns to meat |
 | `meat` | Paints it from an unwrap in `gore.json` once the skin is gone. With `hide`, the same `slice` is used, scaled to the size of the painted animal. Without `hide`, it is drawn only when skinned |
 | `inset` | How much slimmer it gets in x and z when it turns to meat |
 | `tile`, `stretch` | Paints it with a tile from `gore.json`: one texel per pixel, or with `stretch` the whole tile on each face |
