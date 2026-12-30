@@ -17,7 +17,7 @@ A Rust desktop app for planning the overworld by hand: paint biomes and heights,
 - `tools/worldpainter/src/import.rs`: reads a NovoAtlas datapack's maps into a project.
 - `tools/worldpainter/src/install.rs`: writes into the instance.
 
-Not tracked: `tools/worldpainter/worldpainter_project.json` (the painted map), `tools/worldpainter/export/` and `tools/worldpainter/backups/`.
+Not tracked: `tools/worldpainter/worldpainter_project.json` (the painted map) and `tools/worldpainter/export/`.
 
 ## How it works
 
@@ -47,10 +47,11 @@ Everything else is set in the app and saved in the project file.
 
 ## Changes
 
+- 2026-12-29: Removed the old KubeJS overworld handling. Uninstall could put back a `kubejs/data/minecraft/dimension/overworld.json` that nothing reads, since KubeJS is gone from the pack. Install no longer moves that file aside, and its toggle is gone from the File tab. `cargo test`: 22 passed, including the install and uninstall round trip on a fake instance. Not tried in the app window.
 - 2026-12-29: Wrote this doc. No change to the app. `cargo test`: 22 passed.
 
 ## Gotchas
 
 - The project file isn't in git, and a clone starts without it. Back it up yourself.
 - Uninstall leaves the pack without its overworld, so new worlds generate without the painted map until the next install.
-- It still handles the old KubeJS overworld: install moves `kubejs/data/minecraft/dimension/overworld.json` to `tools/worldpainter/backups/`, and uninstall puts the newest backup back. KubeJS is gone from the pack, so a restored file does nothing and can be deleted.
+- A `tools/worldpainter/backups/` folder is left over from older versions. Nothing reads it, so it can be deleted.

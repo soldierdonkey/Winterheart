@@ -106,7 +106,6 @@ struct App {
     status_time: f64,
     nat: Natural,
     pending: Option<Pending>,
-    disable_kubejs: bool,
     instance_root: Option<std::path::PathBuf>,
 }
 
@@ -185,7 +184,6 @@ impl App {
             status_time: get_time(),
             nat: Natural { blur: 0.6, radius: 24.0, noise: 0.12, scale: 60.0, warp: 24.0, seed: 7, channels: [true; 6] },
             pending: None,
-            disable_kubejs: true,
             instance_root: install::detect_root(),
         };
         app.set_status("Loaded.");
@@ -210,18 +208,17 @@ impl App {
     fn run_pending(&mut self) {
         let Some(action) = self.pending.take() else { return };
         let export_dir = std::path::Path::new(export::EXPORT_DIR);
-        let backup = std::path::Path::new(install::BACKUP_DIR);
         let result = match action {
             Pending::SaveAll => self.save_all(),
             Pending::Install => self.save_all().and_then(|saved| {
                 let exported = novoatlas::export_pack(&self.proj, &self.world, export_dir)?;
                 let root = self.instance_root.clone().ok_or("instance root not found")?;
-                let installed = install::install(&export_dir.join(install::PACK_NAME), &root, self.disable_kubejs, backup)?;
+                let installed = install::install(&export_dir.join(install::PACK_NAME), &root)?;
                 Ok(format!("{saved}. {exported}. {installed}"))
             }),
             Pending::Uninstall => {
                 let root = self.instance_root.clone().ok_or("instance root not found".to_string());
-                root.and_then(|r| install::uninstall(&r, backup))
+                root.and_then(|r| install::uninstall(&r))
             }
         };
         self.set_status(&result.unwrap_or_else(|e| format!("Failed: {e}")));
@@ -1163,7 +1160,6 @@ impl App {
             Some(r) => self.ui.label(&format!("Instance: {}", r.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default())),
             None => self.ui.label("Instance not found (run from the pack)"),
         }
-        self.ui.toggle("Move KubeJS overworld.json aside", &mut self.disable_kubejs);
         if self.ui.button("Save all + install to modpack", false) && self.instance_root.is_some() {
             self.pending = Some(Pending::Install);
             self.set_status("Saving and installing (can take a few seconds)...");

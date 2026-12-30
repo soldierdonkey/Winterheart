@@ -3,8 +3,6 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 pub const PACK_NAME: &str = "winterheart_novoatlas";
-const KUBEJS_OVERWORLD: &str = "kubejs/data/minecraft/dimension/overworld.json";
-pub const BACKUP_DIR: &str = "backups";
 
 /// Walk up from `start` looking for a Minecraft instance root (has `mods` and `config`).
 pub fn find_instance_root(start: &Path) -> Option<PathBuf> {
@@ -38,13 +36,8 @@ fn novoatlas_present(root: &Path) -> bool {
         .unwrap_or(false)
 }
 
-fn stamp() -> u64 {
-    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
-}
-
-/// Copy `pack` (the exported datapack folder) to `<root>/datapacks/`, optionally moving the KubeJS
-/// overworld override (which would conflict) into `backup_dir`.
-pub fn install(pack: &Path, root: &Path, disable_kubejs: bool, backup_dir: &Path) -> Result<String, String> {
+/// Copy `pack` (the exported datapack folder) to `<root>/datapacks/`.
+pub fn install(pack: &Path, root: &Path) -> Result<String, String> {
     if !pack.join("pack.mcmeta").is_file() {
         return Err(format!("{} is not an exported datapack", pack.display()));
     }
@@ -57,18 +50,6 @@ pub fn install(pack: &Path, root: &Path, disable_kubejs: bool, backup_dir: &Path
     copy_dir(pack, &dest).map_err(|e| format!("copy failed: {e}"))?;
 
     let mut notes = vec![format!("Installed to {}", dest.strip_prefix(root).unwrap_or(&dest).display())];
-    let kubejs = root.join(KUBEJS_OVERWORLD);
-    if kubejs.is_file() {
-        if disable_kubejs {
-            fs::create_dir_all(backup_dir).map_err(|e| e.to_string())?;
-            let backup = backup_dir.join(format!("kubejs_overworld_{}.json", stamp()));
-            fs::copy(&kubejs, &backup).map_err(|e| e.to_string())?;
-            fs::remove_file(&kubejs).map_err(|e| e.to_string())?;
-            notes.push(format!("moved kubejs overworld.json to {}", backup.display()));
-        } else {
-            notes.push("WARNING: kubejs overworld.json still exists and may override this pack".into());
-        }
-    }
     if !novoatlas_present(root) {
         notes.push("WARNING: no NovoAtlas jar found in mods/".into());
     }
@@ -143,37 +124,17 @@ pub fn sync_fixed_structures(root: &Path, p: &crate::model::Project) -> Result<S
     Ok(format!("{n} in-game structure spots"))
 }
 
-/// Remove the installed pack and restore the most recent KubeJS overworld backup, if any.
-pub fn uninstall(root: &Path, backup_dir: &Path) -> Result<String, String> {
+/// Remove the installed pack, keeping its publishing files.
+pub fn uninstall(root: &Path) -> Result<String, String> {
     let dest = root.join("datapacks").join(PACK_NAME);
-    let mut notes = vec![];
-    if dest.join("pack.mcmeta").exists() {
-        fs::remove_dir_all(dest.join("data")).map_err(|e| e.to_string())?;
-        fs::remove_file(dest.join("pack.mcmeta")).map_err(|e| e.to_string())?;
-        // The folder goes too unless it holds the publishing files.
-        let _ = fs::remove_dir(&dest);
-        notes.push("removed installed datapack".to_string());
-    } else {
-        notes.push("datapack wasn't installed".to_string());
+    if !dest.join("pack.mcmeta").exists() {
+        return Ok("datapack wasn't installed".into());
     }
-    let newest = fs::read_dir(backup_dir)
-        .ok()
-        .into_iter()
-        .flatten()
-        .flatten()
-        .filter(|e| e.file_name().to_string_lossy().starts_with("kubejs_overworld_"))
-        .max_by_key(|e| e.file_name());
-    if let Some(b) = newest {
-        let target = root.join(KUBEJS_OVERWORLD);
-        if target.exists() {
-            notes.push("kubejs overworld.json already present; backup left in place".into());
-        } else {
-            fs::create_dir_all(target.parent().unwrap()).map_err(|e| e.to_string())?;
-            fs::copy(b.path(), &target).map_err(|e| e.to_string())?;
-            notes.push("restored kubejs overworld.json".into());
-        }
-    }
-    Ok(notes.join("; "))
+    fs::remove_dir_all(dest.join("data")).map_err(|e| e.to_string())?;
+    fs::remove_file(dest.join("pack.mcmeta")).map_err(|e| e.to_string())?;
+    // The folder goes too unless it holds the publishing files.
+    let _ = fs::remove_dir(&dest);
+    Ok("removed installed datapack".into())
 }
 
 #[cfg(test)]
@@ -220,32 +181,28 @@ mod tests {
         let base = std::env::current_dir().unwrap().join("target").join("fake_instance");
         let _ = fs::remove_dir_all(&base);
         let root = base.join("inst");
-        for d in ["mods", "config", "datapacks", "kubejs/data/minecraft/dimension"] {
+        for d in ["mods", "config", "datapacks"] {
             fs::create_dir_all(root.join(d)).unwrap();
         }
         fs::write(root.join("mods/novoatlas-forge-test.jar"), b"x").unwrap();
-        fs::write(root.join(KUBEJS_OVERWORLD), b"{\"original\":true}").unwrap();
         let pack = base.join("pack");
         fs::create_dir_all(pack.join("data/x")).unwrap();
         fs::write(pack.join("pack.mcmeta"), b"{}").unwrap();
         fs::write(pack.join("data/x/f.json"), b"{}").unwrap();
-        let backups = base.join("backups");
 
         assert_eq!(find_instance_root(&root.join("config")), Some(root.clone()));
-        let msg = install(&pack, &root, true, &backups).unwrap();
+        let msg = install(&pack, &root).unwrap();
         assert!(!msg.contains("WARNING"), "{msg}");
         assert!(root.join("datapacks").join(PACK_NAME).join("data/x/f.json").is_file());
-        assert!(!root.join(KUBEJS_OVERWORLD).exists());
 
         // reinstall replaces cleanly and keeps the pack's publishing files
         let readme = root.join("datapacks").join(PACK_NAME).join("README.md");
         fs::write(&readme, b"r").unwrap();
-        install(&pack, &root, true, &backups).unwrap();
+        install(&pack, &root).unwrap();
         assert!(readme.is_file());
         fs::remove_file(&readme).unwrap();
 
-        uninstall(&root, &backups).unwrap();
+        uninstall(&root).unwrap();
         assert!(!root.join("datapacks").join(PACK_NAME).exists());
-        assert_eq!(fs::read_to_string(root.join(KUBEJS_OVERWORLD)).unwrap(), "{\"original\":true}");
     }
 }
