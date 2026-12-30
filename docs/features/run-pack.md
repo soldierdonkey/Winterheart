@@ -106,6 +106,7 @@ Replies come in 4096-byte packets, and one shorter than 4096 bytes ends the repl
 
 ## Changes
 
+- 2026-12-29: Commands sent before the client has joined no longer fail. `DevRcon` read Forge's client command dispatcher while it was still null, so an early `--run` command or `quit` threw a `NullPointerException` and the headless stop fell back to SIGTERM. Ported from modpack-template. Binary: `mods/winterheart-1.0.0.jar`; only the `DevRcon` classes changed. Tested on a copy of `New World`, **client headless** with `--until "Dev RCON listening" --run "time query daytime" --run "difficulty"`: the old jar failed with that exception (exit 1); the new one answered both and closed through `quit` (exit 0, ready after 25 s, 56 ERROR lines, the same count as a normal run with the old jar).
 - 2026-11-26: The default offline name is `Developer`, was `Dev`. `Dev` is on Citadel's supporter list, which drew an orbiting space station around the player. Tested: `cargo test` and `--dry-run`. **Not tested:** a headless launch (a game was already running).
 - 2026-11-26: Console logs are color-coded text instead of XML ([Console logs](#console-logs)). Tested:
   - A scratch Java program against log4j 2.19.0 with the generated config: ANSI colors under `script` (a pseudo-terminal), plain text when piped, stack trace printed once.
@@ -136,6 +137,7 @@ Replies come in 4096-byte packets, and one shorter than 4096 bytes ends the repl
 - Agents running it from a sandboxed shell need the sandbox disabled for this command, because GLFW needs the window server.
 - Stopping a headless client without a world loaded falls back to SIGTERM, which can segfault in GLFW teardown and make macOS show "Java quit unexpectedly". The world is saved before that. To end a run early, signal the **script** (`kill -INT <pid>`), not java, so it can send `quit` first. To close a game left running, use `./run-pack.sh --send quit`.
 - The listener runs any command at permission 4 for whoever has the password in `local/run-pack/rcon-password`. It binds 127.0.0.1 only.
+- Forge's client command dispatcher is null until the client has received the server's commands, shortly after joining. `DevRcon` treats that as "no client commands", so early commands go to the server.
 - `--world` names a folder in `saves/`. Use a throwaway copy (e.g. `saves/Smoke Test`): joining a world writes chunks and player data to it.
 - macOS only: the library rules evaluate `os.name` as `osx`, and the Java path is a macOS bundle path.
 - Offline mode: multiplayer servers with `online-mode=true` reject the client.

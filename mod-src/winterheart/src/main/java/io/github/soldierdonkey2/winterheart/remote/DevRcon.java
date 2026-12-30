@@ -73,6 +73,12 @@ public final class DevRcon {
         }
     }
 
+    /** True if {@code root} is a client command. The client dispatcher is null until the client has received the server's commands. */
+    private static boolean isClientCommand(String root) {
+        var dispatcher = ClientCommandHandler.getDispatcher();
+        return dispatcher != null && dispatcher.getRoot().getChild(root) != null;
+    }
+
     /** Runs one command and returns its output. Called on an RCON client thread. */
     private static String run(MinecraftServer server, String raw) {
         String command = raw.strip();
@@ -81,7 +87,7 @@ public final class DevRcon {
         Winterheart.LOGGER.info("[Dev RCON] /{}", command);
 
         String root = command.split(" ", 2)[0];
-        if (command.equals("quit") && ClientCommandHandler.getDispatcher().getRoot().getChild(root) == null) {
+        if (command.equals("quit") && !isClientCommand(root)) {
             // Reply first, then stop on the client thread; the connection closes as the game exits.
             Thread stopper = new Thread(() -> {
                 try {
@@ -94,7 +100,7 @@ public final class DevRcon {
             stopper.start();
             return "Closing the game\n";
         }
-        boolean client = ClientCommandHandler.getDispatcher().getRoot().getChild(root) != null;
+        boolean client = isClientCommand(root);
         Capture capture = new Capture(client);
         String finalCommand = command;
 
