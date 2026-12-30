@@ -1,10 +1,10 @@
 # carcasses
 
-Our own mod `carcasses`, meant to replace Butchery: animals leave carcasses that are hung, bled and cut up for their meat. So far there is a playable prototype with the cow only, which decides whether the rest follows ([todo](../todo/general-in-house-butchering.md)). Other animals still leave Butchery's carcasses.
+Our own mod `carcasses`, meant to replace Butchery: animals leave carcasses that are hung, bled and cut up for their meat. So far there is a playable prototype with the cow only. The user approved it on 2026-12-30, so the rest follows ([todo](../todo/general-in-house-butchering.md)). Other animals still leave Butchery's carcasses.
 
 ## Files
 
-- `mod-src/carcasses/`: the mod
+- `mod-src/carcasses/`: git submodule of <https://github.com/soldierdonkey/carcasses> ([submodules](submodules.md)), with its own README, CHANGELOG, LICENSE and `.gitignore`. The paths below that start with it are in that repo.
 - `mod-src/carcasses/README.md`: how to use it, and the species, effects and layout file formats
 - `mod-src/carcasses/LICENSE`: MIT, also packed into the jar
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/Carcasses.java`: entry point; registers the block, item and block entity
@@ -40,7 +40,7 @@ Our own mod `carcasses`, meant to replace Butchery: animals leave carcasses that
 
 ### Standalone
 
-The mod must work without `winterheart`, Butchery and Gore Edition. It has no dependency on them in `mods.toml` or `build.gradle`; anything of theirs is referred to by ID or tag, and its absence must be harmless. After a go it becomes a [submodule](submodules.md), so its own files don't mention this pack.
+The mod must work without `winterheart`, Butchery and Gore Edition. It has no dependency on them in `mods.toml` or `build.gradle`; anything of theirs is referred to by ID or tag, and its absence must be harmless. It is a [submodule](submodules.md), so its own files don't mention this pack.
 
 ### Pack data
 
@@ -176,6 +176,7 @@ The meat is painted as an unwrapped animal (`skinned_body`), not as repeating ti
 
 ## Changes
 
+- 2026-12-30: Moved the source to its own public repo, <https://github.com/soldierdonkey/carcasses>, with the history of `mod-src/carcasses/` (9 commits), and mounted it at the same path as a submodule. No change to the mod or its jar. A clone of the split history, outside this pack, built a jar with the same contents as `mods/carcasses-1.0.0.jar`. No load test, as nothing the game loads changed.
 - 2026-12-30: Tested the prototype for the [go/no-go](../todo/general-in-house-butchering.md#gono-go-session). No change to the mod. Everything ran on the committed jar, in hidden clients with a temporary probe mod, since removed, that pressed the keys (server at 20 ticks a second). In the pack, on `Carcass Test` (a copy of a world):
   - **From a living cow to the last cut**, in survival: two cows with AI killed with an iron sword, 1 carcass each, picked up. One was hung, bled (`Bleed` 4, 390, 861, then drained) and cut up; the block was gone. The other was laid down, where a cleaver did nothing, then mined, hung, bled for 45 s, mined (the item stayed drained), laid down and cut up. Both: head, skin, cuts 1 to 3; 6 beef, 1 head, 1 and 2 skins. Wear a cow: cleaver 4, knife 1.
   - **Drops:** 90 adult cows, one at a time: 30 killed by the player, and 10 each with Looting III, on fire, with a Farmer's Delight knife, with a cleaver, by `/kill` and by falling. 1 carcass each, no beef, cooked beef, leather or Butchery carcass. 10 calves, and 10 cows with `doMobLoot` off: nothing. 10 mooshrooms and 5 pigs: Butchery's carcasses. 5 beef and 5 leather on the ground stayed.

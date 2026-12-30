@@ -6,3 +6,7 @@
 	path = mod-src/seppuku
 	url = https://github.com/soldierdonkey/seppuku.git
 	branch = main
+[submodule "mod-src/carcasses"]
+	path = mod-src/carcasses
+	url = https://github.com/soldierdonkey/carcasses.git
+	branch = main

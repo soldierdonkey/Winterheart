@@ -4,7 +4,7 @@ Replace Butchery (`butchery-5.3.1-forge-1.20.1.jar`) with our own butchering, in
 
 - **Feature:** `general` (new feature: `carcasses`)
 - **Added:** 2026-12-30
-- **Progress:** 5/18 (keep in sync with the row in [../TODO.md](../TODO.md))
+- **Progress:** 6/18 (keep in sync with the row in [../TODO.md](../TODO.md))
 
 ## Decisions
 
@@ -49,7 +49,7 @@ Runs beside Butchery, on a copy of a world. It may use Butchery's hook, tools an
 
 ### After a go
 
-- [ ] Move `mod-src/carcasses/` to its own public repo and mount it as a submodule ([steps](../features/submodules.md#moving-another-mod-to-its-own-repo)). Ask the user first, as this pushes to GitHub
+- [x] Move `mod-src/carcasses/` to its own public repo and mount it as a submodule ([steps](../features/submodules.md#moving-another-mod-to-its-own-repo)). Ask the user first, as this pushes to GitHub
 - [ ] Split the steps below into smaller ones or separate todos, following the [decisions](#decisions)
 - [ ] Other livestock: pig, sheep, chicken, rabbit and polar bear
 - [ ] Fish: cod, salmon and pufferfish, and `winterheart_fishing` giving them
