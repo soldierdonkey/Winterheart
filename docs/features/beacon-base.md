@@ -12,7 +12,7 @@ Right-clicking a beacon turns the 3x3 of blocks directly beneath it into iron bl
 
 ## Changes
 
-- 2026-11-22: Ported from `kubejs/server_scripts/mechanics/beacon_base.js`. Step 3 of [general-kubejs-removal](../todo/general-kubejs-removal.md). Tested: a headless probe called `BeaconBase.buildBase` below the player and read back iron blocks at the centre, edge and corner of the 3x3 and air outside it. The right-click event itself wasn't triggered by hand.
+- 2026-11-22: Ported from `kubejs/server_scripts/mechanics/beacon_base.js`. Step 3 of the closed todo `general-kubejs-removal`. Tested: a headless probe called `BeaconBase.buildBase` below the player and read back iron blocks at the centre, edge and corner of the 3x3 and air outside it. The right-click event itself wasn't triggered by hand.
 
 ## Gotchas
 

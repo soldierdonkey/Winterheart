@@ -14,4 +14,4 @@ Testing helpers: `/toggle_test` freezes the custom time at noon and blocks mob s
 
 ## Changes
 
-- 2026-11-22: Ported from `kubejs/server_scripts/utils/test_mode.js` and `tests.js` to the core mod (step 4 of [general-kubejs-removal](../todo/general-kubejs-removal.md)). The spawn block uses `FinalizeSpawn` instead of KubeJS's `checkSpawn`. Tested: `/toggle_test` registered. The flag, the spawn block and the items weren't exercised.
+- 2026-11-22: Ported from `kubejs/server_scripts/utils/test_mode.js` and `tests.js` to the core mod (step 4 of the closed todo `general-kubejs-removal`). The spawn block uses `FinalizeSpawn` instead of KubeJS's `checkSpawn`. Tested: `/toggle_test` registered. The flag, the spawn block and the items weren't exercised.

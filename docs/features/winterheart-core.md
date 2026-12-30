@@ -1,6 +1,6 @@
 # winterheart-core
 
-Our own Forge mod `winterheart` (`mod-src/winterheart/`): the core the other Winterheart mods and the datapacks build on. It registers the pack's custom items and the limb poising effect, adds the recipe type the saltpeter chain needs, replaces MoreJS's brewing changes, and converts old `kubejs:` item IDs. Step 2 of [general-kubejs-removal](../todo/general-kubejs-removal.md).
+Our own Forge mod `winterheart` (`mod-src/winterheart/`): the core the other Winterheart mods and the datapacks build on. It registers the pack's custom items and the limb poising effect, adds the recipe type the saltpeter chain needs, replaces MoreJS's brewing changes, and converts old `kubejs:` item IDs. Step 2 of the closed todo `general-kubejs-removal`.
 
 ## Files
 

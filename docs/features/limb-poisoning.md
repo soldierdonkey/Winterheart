@@ -24,7 +24,7 @@ All keys in `limb_poising/config.json`, re-read on `/reload`: `enabled`, `cap_id
 
 ## Changes
 
-- 2026-11-22: Ported from `kubejs/server_scripts/mechanics/limb_poisoning.js` to Java (step 5 of [general-kubejs-removal](../todo/general-kubejs-removal.md)); `LIMB_POISE_CONFIG` became `config.json`. Same formulas and thresholds. Tested: the config loaded; the poise and vital checks ran on the joined player without errors and without effect (healthy head and chest); `HudApi` section registered. **Not tested:** the poise step itself, the effect and the Limb Status lines. LSO initialises the limbs' max health after login, so `/bodydamage` couldn't be made to stick in the probe, and the hidden headless client barely ticks the server.
+- 2026-11-22: Ported from `kubejs/server_scripts/mechanics/limb_poisoning.js` to Java (step 5 of the closed todo `general-kubejs-removal`); `LIMB_POISE_CONFIG` became `config.json`. Same formulas and thresholds. Tested: the config loaded; the poise and vital checks ran on the joined player without errors and without effect (healthy head and chest); `HudApi` section registered. **Not tested:** the poise step itself, the effect and the Limb Status lines. LSO initialises the limbs' max health after login, so `/bodydamage` couldn't be made to stick in the probe, and the hidden headless client barely ticks the server.
 
 ## Gotchas
 

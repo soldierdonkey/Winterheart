@@ -24,7 +24,7 @@ Winterheart's glue around the Sanity Dimension mod (`sanitydim`): a Java API for
 
 ## Changes
 
-- 2026-11-22: Ported `sanity_despawn.js` to Java (`SanityDespawn`) and added the shared `Sanity`/`Temperature`/`Cmd`/`Titles`/`Scheduler`/`Rand` API to the core mod, matching `helper_functions.js`. Step 3 of [general-kubejs-removal](../todo/general-kubejs-removal.md). Tested: headless run. `Sanity.get` and `Temperature.get/getAmbient` returned the same values as the JS getters on the joined player (100 / 26 / 0), `Sanity.set` and `Temperature.set` took effect (5.0 and 20 read back). The despawn handler's event wiring was confirmed (it received the server tick event), but its despawn path was **not** confirmed: mobs added in a probe at login aren't visible to `getAllEntities()` yet, and the hidden headless client ticks the server only a few times per run (see the run-pack doc).
+- 2026-11-22: Ported `sanity_despawn.js` to Java (`SanityDespawn`) and added the shared `Sanity`/`Temperature`/`Cmd`/`Titles`/`Scheduler`/`Rand` API to the core mod, matching `helper_functions.js`. Step 3 of the closed todo `general-kubejs-removal`. Tested: headless run. `Sanity.get` and `Temperature.get/getAmbient` returned the same values as the JS getters on the joined player (100 / 26 / 0), `Sanity.set` and `Temperature.set` took effect (5.0 and 20 read back). The despawn handler's event wiring was confirmed (it received the server tick event), but its despawn path was **not** confirmed: mobs added in a probe at login aren't visible to `getAllEntities()` yet, and the hidden headless client ticks the server only a few times per run (see the run-pack doc).
 
 ## Gotchas
 
