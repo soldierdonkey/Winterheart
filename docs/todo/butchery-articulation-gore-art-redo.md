@@ -26,3 +26,4 @@ Decisions, open questions, dead ends. Newest at the bottom, dated.
 
 - 2026-11-30: Added. Required before release.
 - 2026-12-29: Added a description of Butchery's cow, pig and sheep carcass art as a style reference: [butchery-carcass-art](../audits/butchery-carcass-art.md). The look is still undecided. Whoever makes the new art should use that page rather than open Butchery's jar ([clean room](../features/butchery-articulation.md#clean-room)).
+- 2026-12-30: On hold until the cow prototype's go/no-go in [general-in-house-butchering](general-in-house-butchering.md#decisions), which may replace this work.

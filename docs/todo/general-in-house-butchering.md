@@ -2,9 +2,33 @@
 
 Replace Butchery (`butchery-5.3.1-forge-1.20.1.jar`) with our own butchering, inspired by it but limited to what the pack needs. A cow-only prototype comes first and decides whether the rest goes ahead.
 
-- **Feature:** `general` (new feature; its name is an [open question](#open-questions))
+- **Feature:** `general` (new feature: `carcasses`)
 - **Added:** 2026-12-30
-- **Progress:** 0/13 (keep in sync with the row in [../TODO.md](../TODO.md))
+- **Progress:** 0/18 (keep in sync with the row in [../TODO.md](../TODO.md))
+
+## Decisions
+
+Settled on 2026-12-30. Change them here if the plan changes.
+
+| Topic | Decision |
+| --- | --- |
+| Mobs, first release | The livestock pool of [mob-spawning](../features/mob-spawning.md) (cow, pig, sheep, chicken, rabbit, polar bear), plus player, zombie and villager, and the fish that fishing gives (cod, salmon, pufferfish) |
+| Mobs, later | Committed, after the first release: the spawned hostiles (skeleton, spider, creeper, enderman). The engine must allow body layouts other than four-legged and humanoid from the start |
+| Fish | Butchered lying only, with no hanging or bleeding |
+| Gore Edition mobs | `gore_edition:cordyceps_zombie` and `gore_edition:baby_spider` get carcasses in the hostile stage, defined in the pack's datapack on the zombie and spider layouts, so `carcasses` doesn't need Gore Edition |
+| Side systems | Hook, blood grate and blood, cleavers, skinning knives, hammers and skull crushing, skins and the tanning rack, salt (basin and formations), sulfur ore, animal fat, and cooking for the kept meats. Nothing else from Butchery; more is added when needed |
+| Mod | A new standalone mod, a [submodule](../features/submodules.md): mod ID, folder and repo `carcasses`, feature name `carcasses`. It must work without Winterheart's core mod, Butchery or Gore Edition |
+| What goes in `carcasses` | The engine, all species, the player corpse and its editor, the side systems and the JEI pages, with default data that works outside this pack. The pack overrides that data in `datapacks/`. `winterheart_extra_gore`, `winterheart_butchery` and `winterheart_butchery_fixes` are deleted at the end |
+| Sulfur ore | Registered by the core mod `winterheart`, beside saltpeter, not in `carcasses`. Used for gunpowder; another use may be added later |
+| Cutting order | The rules format of `winterheart_extra_gore` (parts, loot, what must come off first). The prototype cow has a fixed order: head, skin, cut 1, cut 2, cut 3. Animals get a random order within rules after a go, so each part is drawn separately from the start |
+| Carcass model | Our own part layout and poses for each species, on the vanilla texture layout, coloured by whichever mob texture is loaded. Not the live model, so Entity Model Features and Fresh Animations don't affect it |
+| Drops | Vanilla meat in varying amounts, plus our own items only where vanilla has none: fat, skins, blood, hooves, heads, human and bear meat, and one organ set shared by all species. The pack can swap in Farmer's Delight cuts through loot data. Distinct cuts per species come later |
+| Prototype bleeding | A hanging cow bleeds for 45 s with drips, and progress is saved. No blood fluid, grate or puddles until after a go |
+| Repo | The prototype is a plain folder, `mod-src/carcasses/`. After a go it moves to its own public repo and becomes a submodule |
+| License | MIT |
+| Pack overrides | A new datapack, `datapacks/winterheart_carcasses/`. `datapacks/winterheart_butchery/` is deleted with Butchery |
+| Other Butchery work | Held until the go/no-go: [the gore art redo](butchery-articulation-gore-art-redo.md), [the deer compat](butchery-compat-deer-mod.md) and new Butchery patches |
+| Removing Butchery | After livestock, fish, humanoids and side systems are done, before the spawned hostiles, which have vanilla drops until their stage |
 
 ## Steps
 
@@ -12,21 +36,26 @@ Replace Butchery (`butchery-5.3.1-forge-1.20.1.jar`) with our own butchering, in
 
 Runs beside Butchery, on a copy of a world. It may use Butchery's hook, tools and drop items by ID or tag.
 
-- [ ] Settle the [open questions](#open-questions) marked **before the prototype**
-- [ ] Draw a cow carcass, lying and hanging, from the vanilla cow's model and texture at runtime, with shared gore for every cut stage: head off, skinned, cut 1, cut 2
+- [ ] Create `mod-src/carcasses/` with `new-mod.sh` (not `--standalone` yet), with the MIT license
+- [ ] Draw a cow carcass, lying and hanging, from our own part layout and the loaded cow texture, with shared gore for every cut stage: head off, skinned, cut 1, cut 2
 - [ ] Make it playable: an adult cow drops the carcass in place of its beef and leather, and it can be placed, hung, bled and cut up for loot. Cuts and loot come from a data file, not cow-specific code. Turn off `Cow Carcass` in `config/Butchery.toml` for the test
 - [ ] Test it in a running game: the [go/no-go checks](#gono-go-checks), plus the headless load test
 - [ ] **Go/no-go:** the user looks at the prototype in game and decides. On a no, record why, remove the prototype and close this todo
 
 ### After a go
 
-- [ ] Settle the scope: which mobs, side systems, items and recipes to keep. Then split the steps below into smaller ones or separate todos
-- [ ] Core animals: pig, sheep, chicken, then goat, rabbit, horse and wolf
+- [ ] Move `mod-src/carcasses/` to its own public repo and mount it as a submodule ([steps](../features/submodules.md#moving-another-mod-to-its-own-repo)). Ask the user first, as this pushes to GitHub
+- [ ] Split the steps below into smaller ones or separate todos, following the [decisions](#decisions)
+- [ ] Other livestock: pig, sheep, chicken, rabbit and polar bear
+- [ ] Fish: cod, salmon and pufferfish, and `winterheart_fishing` giving them
+- [ ] Random cutting order for animals: new cuts, rules and loot split for each species
 - [ ] Humanoids on one shared body layout: player, zombie and villager. Move the player corpse, its cut rules and the corpse editor over from `winterheart_extra_gore`
-- [ ] Supporting systems kept in scope: hooks, blood grates, tools, tanning, salt, sulfur, meat and organ items, and their recipes
-- [ ] JEI pages for the new carcasses and processes
+- [ ] Supporting systems: hook, blood grate and blood, cleavers, skinning knives, hammers and skull crushing, tanning, salt, fat and meat items, and their recipes. Sulfur and its ore go in `winterheart`
+- [ ] JEI pages for the new carcasses and processes, in `carcasses`
 - [ ] Move everything that names a `butchery:` ID to the new IDs (see [Files](#files))
-- [ ] Remove Butchery and `winterheart_butchery_fixes`, run `./fetch.sh --generate`, and run the headless load test. Existing worlds lose their Butchery blocks and items, so do this before release
+- [ ] Remove Butchery, `winterheart_extra_gore`, `winterheart_butchery` and `winterheart_butchery_fixes`, run `./fetch.sh --generate`, and run the headless load test. Existing worlds lose their Butchery blocks and items, so do this before release
+- [ ] Spawned hostiles: skeleton, spider, creeper and enderman, then Gore Edition's cordyceps zombie and baby spider. Check that their textures fit the zombie and spider layouts
+- [ ] Distinct meat cuts for the species where they matter
 - [ ] Update feature docs, feature map, docs index and CHANGELOG.md
 
 ## Go/no-go checks
@@ -39,28 +68,22 @@ Runs beside Butchery, on a copy of a world. It may use Butchery's hook, tools an
 6. State and looks survive a restart, in all four facings.
 7. A second species would need a data file and a pose, not new logic. Say what the cow needed that breaks this.
 
-## Open questions
-
-- **Before the prototype:** where does the code live? Suggested: a new mod, as `winterheart_extra_gore` requires exactly Butchery `5.3.1` and `winterheart_butchery` is the JEI plugin. Its mod ID and feature name are needed too, as registry IDs are hard to change later.
-- **Before the prototype:** keep Butchery's cow stages, or cut in a random order like the player corpse?
-- **After a go:** which mobs? Suggested: the core animals and humanoids above. Skip bosses, golems and slimes. If nearly all 102 carcass entries in `python/butchery_jei/carcasses.json` are wanted, patching Butchery is the better choice.
-- **After a go:** which side systems and which of Butchery's 473 recipes? Suggested: skip taxidermy and most decorations.
-
 ## Files
 
 Paths this todo is expected to touch (repo-relative, in backticks).
 
 Prototype:
 
-- `mod-src/<new mod>/`
-- `datapacks/winterheart_butchery/`
-- `docs/features/<new feature>.md`
+- `mod-src/carcasses/`, `.gitmodules`
+- `datapacks/winterheart_carcasses/`
+- `docs/features/carcasses.md`
 
 After a go, places that name `butchery:` IDs or depend on Butchery:
 
 - `mod-src/winterheart_extra_gore/`
 - `mod-src/winterheart_butchery/`, `python/butchery_jei/`
-- `mod-src/winterheart_butchery_fixes/`
+- `mod-src/winterheart_butchery_fixes/`, `datapacks/winterheart_butchery/`
+- `mod-src/winterheart/` (sulfur)
 - `mod-src/winterheart_fishing/`, `datapacks/winterheart_fishing/data/winterheart/fishing/config.json`
 - `datapacks/winterheart_recipes/`, `python/recipes/gen_recipes.py`
 - `datapacks/winterheart_survival/data/winterheart/tags/blocks/`, `datapacks/winterheart_survival/data/butchery/`
@@ -76,6 +99,12 @@ Decisions, open questions, dead ends. Newest at the bottom, dated.
 
 - 2026-12-30: The user chose to plan the replacement, with the cow prototype first. Reasons: the patches and reworks Butchery has needed ([butchery-fixes](../features/butchery-fixes.md), [butchery-articulation](../features/butchery-articulation.md)), and bugs in logic repeated per species.
 - 2026-12-30: Clean room: Butchery is All Rights Reserved. Implement from [carcass-butchering](../features/carcass-butchering.md), without opening the jar, and don't ship edited copies of its textures or models. The spec covers only the cow and the player corpse; design other species ourselves.
-- 2026-12-30: Art is the main cost and risk. Only the tool models and the player corpse have been replaced so far. Runtime drawing from the mob's own model is untested for animals; `winterheart_extra_gore` does it with player skins.
+- 2026-12-30: Art is the main cost and risk. Only the tool models and the player corpse have been replaced so far. Drawing with the mob's own texture at runtime is untested for animals; `winterheart_extra_gore` does it with player skins.
 - 2026-12-30: `config/Butchery.toml` has drop switches per mob, so species can move over one at a time.
-- 2026-12-30: Suggested, not decided: hold [the gore art redo](butchery-articulation-gore-art-redo.md), [the deer compat](butchery-compat-deer-mod.md) and new Butchery patches until the go/no-go. The prototype affects the first, and deer could become a species here.
+- 2026-12-30: Mobs: considered livestock and corpses, the same plus spawned hostiles, and livestock only. The user chose the first, with the hostiles as a guaranteed later stage. Goat, horse and wolf were dropped from the earlier suggestion because the spawner never places them.
+- 2026-12-30: Side systems: considered a survival core, the core plus processing (grinder, skull crushing, acid) and the core plus decoration. The user chose the core with hammers and skull crushing. The goat head mount and rug in `watchtower.nbt` therefore need replacing.
+- 2026-12-30: Mod: considered growing `winterheart_butchery`, a new mod, and growing `winterheart_extra_gore`. The user chose a new standalone mod named `carcasses`, which can also be used outside this pack.
+- 2026-12-30: Contents of `carcasses`: considered everything, everything but salt and sulfur, and the engine alone. The user chose everything but sulfur ore, so the mod is complete by itself and three Winterheart mods can go.
+- 2026-12-30: Cutting order: considered a fixed order, a random one within rules, and cutting the part the player clicks. The user chose fixed for the prototype, to judge the art sooner, and random later.
+- 2026-12-30: Carcass model: considered our own layout with the live texture, posing the live model, and hand-made models. The user chose the first: cuts line up whatever resource packs are loaded, and the player corpse already works this way. A pack that rearranges a mob's texture will look wrong on its carcass.
+- 2026-12-30: Drops: considered own cuts for every species, vanilla meat plus shared parts, and vanilla items only. The user chose the second, with distinct cuts later: far fewer items to draw and balance, and the meat works in other mods' recipes.
