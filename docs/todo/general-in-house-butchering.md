@@ -1,10 +1,10 @@
 # general-in-house-butchering
 
-Replace Butchery (`butchery-5.3.1-forge-1.20.1.jar`) with our own butchering, inspired by it but limited to what the pack needs. A cow-only prototype comes first and decides whether the rest goes ahead.
+Replace Butchery (`butchery-5.3.1-forge-1.20.1.jar`) with our own butchering, inspired by it but limited to what the pack needs. The cow prototype is done and the user decided go. This file is the overview: decisions, order and history. The work is in the [todos](#todos) below.
 
 - **Feature:** `general` (new feature: `carcasses`)
 - **Added:** 2026-12-30
-- **Progress:** 6/18 (keep in sync with the row in [../TODO.md](../TODO.md))
+- **Progress:** 7/22 (keep in sync with the row in [../TODO.md](../TODO.md))
 
 ## Decisions
 
@@ -28,11 +28,11 @@ Settled on 2026-12-30. Change them here if the plan changes.
 | Beef from a cow | A fully cut cow gives 3 to 7 beef before Looting, about 5 on average |
 | Breaking a carcass | At any stage it gives itself back as it is, with the parts already cut off still missing |
 | Prototype bleeding | A hanging cow bleeds for 45 s with drips, and progress is saved. No blood fluid, grate or puddles until after a go |
-| Repo | The prototype is a plain folder, `mod-src/carcasses/`. After a go it moves to its own public repo and becomes a submodule |
+| Repo | <https://github.com/soldierdonkey/carcasses>, public, mounted at `mod-src/carcasses/` as a submodule since the go |
 | Art generators | In `mod-src/carcasses/tools/`, not `python/carcasses/`, so they move with the mod to its own repo, like `mod-src/seppuku/tools/`. The exception in `AGENTS.md` covers every mod that has, or is decided to get, its own repo, not only this one |
 | License | MIT |
 | Pack overrides | A new datapack, `datapacks/winterheart_carcasses/`. `datapacks/winterheart_butchery/` is deleted with Butchery |
-| Other Butchery work | Held until the go/no-go: [the gore art redo](butchery-articulation-gore-art-redo.md), [the deer compat](butchery-compat-deer-mod.md) and new Butchery patches |
+| Other Butchery work | No new Butchery patches. [The gore art redo](butchery-articulation-gore-art-redo.md) and [the deer compat](butchery-compat-deer-mod.md) stay on hold until the user decides whether to close or rewrite them |
 | Removing Butchery | After livestock, fish, humanoids and side systems are done, before the spawned hostiles, which have vanilla drops until their stage |
 
 ## Steps
@@ -50,18 +50,27 @@ Runs beside Butchery, on a copy of a world. It may use Butchery's hook, tools an
 ### After a go
 
 - [x] Move `mod-src/carcasses/` to its own public repo and mount it as a submodule ([steps](../features/submodules.md#moving-another-mod-to-its-own-repo)). Ask the user first, as this pushes to GitHub
-- [ ] Split the steps below into smaller ones or separate todos, following the [decisions](#decisions)
-- [ ] Other livestock: pig, sheep, chicken, rabbit and polar bear
-- [ ] Fish: cod, salmon and pufferfish, and `winterheart_fishing` giving them
-- [ ] Random cutting order for animals: new cuts, rules and loot split for each species
-- [ ] Humanoids on one shared body layout: player, zombie and villager. Move the player corpse, its cut rules and the corpse editor over from `winterheart_extra_gore`
-- [ ] Supporting systems: hook, blood grate and blood, cleavers, skinning knives, hammers and skull crushing, tanning, salt, fat and meat items, and their recipes. Sulfur and its ore go in `winterheart`
-- [ ] JEI pages for the new carcasses and processes, in `carcasses`
-- [ ] Move everything that names a `butchery:` ID to the new IDs (see [Files](#files))
-- [ ] Remove Butchery, `winterheart_extra_gore`, `winterheart_butchery` and `winterheart_butchery_fixes`, run `./fetch.sh --generate`, and run the headless load test. Existing worlds lose their Butchery blocks and items, so do this before release
-- [ ] Spawned hostiles: skeleton, spider, creeper and enderman, then Gore Edition's cordyceps zombie and baby spider. Check that their textures fit the zombie and spider layouts
-- [ ] Distinct meat cuts for the species where they matter
-- [ ] Update feature docs, feature map, docs index and CHANGELOG.md
+- [x] Split the rest into separate todos, below
+
+### Todos
+
+In this order. Tick one when its todo is closed.
+
+- [ ] [carcasses-model-style-guide](carcasses-model-style-guide.md): style guide for the models, so every species looks alike.
+- [ ] [carcasses-livestock](carcasses-livestock.md): pig, sheep, chicken, rabbit and polar bear.
+- [ ] [carcasses-fish](carcasses-fish.md): cod, salmon and pufferfish, given by fishing.
+- [ ] [carcasses-random-cut-order](carcasses-random-cut-order.md): random cutting order for animals.
+- [ ] [carcasses-humanoids](carcasses-humanoids.md): player, zombie and villager; move the player corpse and its editor over.
+- [ ] [carcasses-hook-and-tools](carcasses-hook-and-tools.md): hook, blood and grate, cleavers, skinning knives, hammers.
+- [ ] [carcasses-processing](carcasses-processing.md): tanning, salt, fat, organs, meats and their recipes.
+- [ ] [winterheart-core-sulfur](winterheart-core-sulfur.md): move it and its ore from Butchery into the core mod. Any time before Butchery is removed.
+- [ ] [carcasses-jei-pages](carcasses-jei-pages.md): JEI pages for carcasses and processes.
+- [ ] [carcasses-replace-butchery](carcasses-replace-butchery.md): move all `butchery:` IDs over and remove Butchery.
+- [ ] [carcasses-hostiles](carcasses-hostiles.md): spawned hostiles, then two Gore Edition mobs. After the first release.
+- [ ] [carcasses-meat-cuts](carcasses-meat-cuts.md): distinct meat cuts per species. After the first release.
+- [ ] [carcasses-live-mob-models](carcasses-live-mob-models.md): restyle the living mobs to match their carcasses.
+- [ ] [carcasses-simple-graphics](carcasses-simple-graphics.md): setting for simple, boxy graphics. Optional.
+- [ ] Close this todo: move the decisions that still matter into [carcasses](../features/carcasses.md)
 
 ## Go/no-go checks
 
@@ -160,20 +169,7 @@ Prototype:
 - `config/Butchery.toml`, `config/carryon-common.toml`
 - `docs/features/carcasses.md`
 
-After a go, places that name `butchery:` IDs or depend on Butchery:
-
-- `mod-src/winterheart_extra_gore/`
-- `mod-src/winterheart_butchery/`, `python/butchery_jei/`
-- `mod-src/winterheart_butchery_fixes/`, `datapacks/winterheart_butchery/`
-- `mod-src/winterheart/` (sulfur)
-- `mod-src/winterheart_fishing/`, `datapacks/winterheart_fishing/data/winterheart/fishing/config.json`
-- `datapacks/winterheart_recipes/`, `python/recipes/gen_recipes.py`
-- `datapacks/winterheart_survival/data/winterheart/tags/blocks/`, `datapacks/winterheart_survival/data/butchery/`
-- `datapacks/winterheart_guides/data/winterheart/guides/guides.json`, `tools/guide_editor/registry_ids.json`
-- `datapacks/winterheart_structures/data/winterheart/structures/{beacon,shipwreck,watchtower}.nbt`
-- `python/butchery_tools/`, `resourcepacks/winterheart_assets/assets/butchery/`
-- `config/Butchery.toml`, `config/item_obliterator.json5`
-- `mods.json`
+Everything that names a `butchery:` ID: see [carcasses-replace-butchery](carcasses-replace-butchery.md#files). Each todo lists its own files.
 
 ## Open questions
 
@@ -255,3 +251,4 @@ Decisions, open questions, dead ends. Newest at the bottom, dated.
   - Inferred: the pig isn't committed, although it works towards "Other livestock" (mirrors the scope of the prototype under [Steps](#steps))
   - Our own choice, with nothing to mirror: up to 2 ms a frame for 50 carcasses, or no more than 50 living cows cost, counts as fine; above 4 ms as a problem. The pack's 70 fps limit leaves 14 ms a frame
 - 2026-12-30: Go/no-go: the user decided **go**, and asked to move `carcasses` to its own repo.
+- 2026-12-30: Split the remaining steps into one todo each. The user added three: the style guide, restyling the living mobs to match, and an optional setting for simple graphics.
