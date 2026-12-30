@@ -4,7 +4,7 @@ Replace Butchery (`butchery-5.3.1-forge-1.20.1.jar`) with our own butchering, in
 
 - **Feature:** `general` (new feature: `carcasses`)
 - **Added:** 2026-12-30
-- **Progress:** 3/18 (keep in sync with the row in [../TODO.md](../TODO.md))
+- **Progress:** 4/18 (keep in sync with the row in [../TODO.md](../TODO.md))
 
 ## Decisions
 
@@ -44,8 +44,8 @@ Runs beside Butchery, on a copy of a world. It may use Butchery's hook, tools an
 - [x] Create `mod-src/carcasses/` with `new-mod.sh` (not `--standalone` yet), with the MIT license
 - [x] Draw a cow carcass, lying and hanging, from our own part layout and the loaded cow texture, with shared gore for every cut stage: head off, skinned, cut 1, cut 2
 - [x] Make it playable: an adult cow drops the carcass in place of its beef and leather, and it can be placed, hung, bled and cut up for loot. Cuts and loot come from a data file, not cow-specific code. Turn off `Cow Carcass` in `config/Butchery.toml` for the test
-- [ ] Test it in a running game: the [go/no-go checks](#gono-go-checks), plus the headless load test
-- [ ] **Go/no-go:** the user looks at the prototype in game and decides. On a no, record why, remove the prototype and close this todo
+- [x] Test it in a running game: the [go/no-go checks](#gono-go-checks), plus the headless load test
+- [ ] **Go/no-go:** the user looks at the prototype in game and decides. Use the [go/no-go session](#gono-go-session). On a no, follow [its steps](#on-a-no)
 
 ### After a go
 
@@ -73,6 +73,79 @@ Runs beside Butchery, on a copy of a world. It may use Butchery's hook, tools an
 6. State and looks survive a restart, in all four facings.
 7. A second species would need a data file and a pose, not new logic. Say what the cow needed that breaks this.
 
+## Go/no-go session
+
+For the user, 10 to 15 minutes. Every command below was run as written, by a temporary probe that pressed the keys, in this world, which was then put back as it was. The world needs no probe.
+
+**Start.** Open the pack as usual and load the world **Carcass Check**. It is a copy, and nothing in it matters. Type `/toggle_test` once: it stays noon and nothing spawns. Don't type it again unless you restart the game, as that turns it off. You are in creative, with a sword, a cleaver and a skinning knife in slots 1 to 3. If one is missing:
+
+```
+/give @s minecraft:iron_sword
+/give @s butchery:iron_cleaver
+/give @s butchery:iron_skinning_knife
+```
+
+The place is lit by invisible lights, because the pack is very dark outdoors even at noon. For more light: `/effect give @s minecraft:night_vision 600 0 true`. To end it: `/effect clear @s minecraft:night_vision`.
+
+**1. Look (4 min).** In front of you, six stages lie in one row and hang in another, with signs. To their right are the player corpse, whole and cut, and a living cow.
+
+- Does each one read as a dead animal, not a cow in an odd pose? All six stages, hanging and lying? (check 1)
+- Do they fit beside the player corpse? (check 2)
+- Walk past, circle them, step back to the fence. Does anything flicker, shimmer or vanish at the screen's edge?
+
+**2. Kill two cows (2 min).** The pen and three free hooks are to the right of the living cow. Type:
+
+```
+/gamemode survival
+/effect give @s minecraft:resistance 1200 4 true
+```
+
+The second keeps cold or a fall from killing you, which would set off MineZero's rewind. Go into the pen through the gate and kill two cows with the sword.
+
+- Each leaves one carcass, no beef or leather. Some fat from another mod is normal.
+- Pick them up. With F5, does a carcass look right in the hand? In first person you may see nothing: in the test the pack didn't show a held stone block either.
+
+For another cow, `/summon minecraft:cow 928 65 55 {PersistenceRequired:1b}` puts one in the pen. Spawn eggs don't work while the test mode is on.
+
+**3. Hang and bleed (2 min).** Right-click a hook with a carcass. Then right-click the carcass with the cleaver, on its upper half: the lower half can't be clicked.
+
+- You hear a chain, then a cut. Blood drips from the throat for 45 seconds. Does it look and sound right?
+- Meanwhile lay the second carcass on the ground and click it with the cleaver. Nothing should happen.
+
+**4. Cut it up (3 min).** When it has bled out: cleaver (head), knife (skin), then cleaver three times.
+
+- One click, one cut. Is it clear when to use which tool? Do the sound, the blood and the flying loot feel right?
+- Does the blood fit the carcass? (check 2)
+
+**5. Lying (2 min).** Type the line below, lay the carcass down and cut it the same way. After the skin, break it by hand and place it again: it should be as you left it.
+
+```
+/give @s carcasses:carcass{BlockEntityTag:{Species:"carcasses:cow",Drained:1b}}
+```
+
+**6. Load again (1 min).** Leave one half-cut, save and quit to the title, and load the world again. It should be unchanged.
+
+**Then decide: go or no-go.** Useful to note: what looks wrong and at which stage, sounds that are too loud or missing, and clicks that did nothing. Afterwards delete the world `saves/Carcass Check`.
+
+What the tests showed, details in [carcasses](../features/carcasses.md#changes):
+
+- Checks 3 to 6 passed: drops, bleeding, same loot in both poses, restart.
+- Check 7 passed for a pig: data files, a layout and a pose, no Java. Some animals still need Java, listed under [Notes](#notes).
+- 50 cut carcasses in view cost 3.3 ms a frame, 50 living cows 3.9 ms, Butchery's carcasses almost nothing.
+- The mod works alone, without Butchery, Gore Edition and the core mod.
+- Not tested: a dedicated server, a second player, shaders, modded cows, how it sounds.
+
+### On a no
+
+At once, by hand: close the game, delete `mods/carcasses-1.0.0.jar`, and set `"Cow Carcass" = true` in `config/Butchery.toml`. Cows leave Butchery's carcass again. Our carcasses disappear from worlds that have them.
+
+Then one commit, which hasn't been tried:
+
+1. Remove `mod-src/carcasses/`, `mods/carcasses-1.0.0.jar`, `datapacks/winterheart_carcasses/`, `docs/features/carcasses.md`, the `!mods/carcasses-*.jar` line in `.gitignore`, `carcasses:carcass[pose]` in `config/carryon-common.toml` and the `carcasses` line in `CHANGELOG.md`. Set `Cow Carcass` as above.
+2. Remove its rows and mentions from `README.md`, `docs/README.md`, `docs/feature-map.md`, `docs/data-map.md`, `docs/features/mod-configs.md` and `docs/features/carcass-butchering.md`.
+3. Run `./fetch.sh --generate` and the headless load test.
+4. Write the reason here and close this todo. Git history keeps the prototype.
+
 ## Files
 
 Paths this todo is expected to touch (repo-relative, in backticks).
@@ -98,6 +171,10 @@ After a go, places that name `butchery:` IDs or depend on Butchery:
 - `python/butchery_tools/`, `resourcepacks/winterheart_assets/assets/butchery/`
 - `config/Butchery.toml`, `config/item_obliterator.json5`
 - `mods.json`
+
+## Open questions
+
+- **Test the mod on a dedicated server?** Deferred, blocks no step. The pack is single player only ([singleplayer-only](../features/singleplayer-only.md)), and a test server needs the user to accept the Minecraft EULA. Options: (a) not at all; (b) now; (c) before the mod's first public release. Recommended: (c), as other people may put it on a server.
 
 ## Notes
 
@@ -145,7 +222,7 @@ Decisions, open questions, dead ends. Newest at the bottom, dated.
   - Inferred: Looting works through vanilla's loot function, not Butchery's odds, where Looting I did nothing (mirrors vanilla's `minecraft:entities/cow` loot table)
   - Inferred: the pack's loot is Butchery's cow with beef for its steaks, and organs aren't multiplied by Looting (mirrors the stages in `docs/features/carcass-butchering.md` and the Drops row under [Decisions](#decisions))
   - Inferred: the mod's own data uses vanilla items and tools, and the pack limits tools and supports to Butchery's (mirrors the "What goes in `carcasses`" row under [Decisions](#decisions))
-  - Inferred: `Cow Carcass = false` is committed, so until the go/no-go cows in the pack use the prototype (mirrors the step's own text). On a no, revert that commit
+  - Inferred: `Cow Carcass = false` is committed, so until the go/no-go cows in the pack use the prototype (mirrors the step's own text). On a no, follow [these steps](#on-a-no); reverting `25ca429` isn't enough and doesn't apply cleanly, because it also changed the jar, which has changed again since
   - Inferred: the second block under a hook is checked only when hanging and stays usable (mirrors the blood grate in the Side systems row under [Decisions](#decisions))
   - Inferred: creative items go in a vanilla tab (mirrors `mod-src/winterheart_extra_gore/src/main/java/io/github/soldierdonkey2/winterheart_extra_gore/ModItems.java`)
   - Our own choices, with nothing to mirror: loot appears at the clicked spot, because inside the carcass it was flung up to 4 blocks away; Carry On lays a hanging carcass down (`config/carryon-common.toml`); a mooshroom keeps Butchery's carcass
@@ -154,3 +231,23 @@ Decisions, open questions, dead ends. Newest at the bottom, dated.
   - A hitbox is at most one block, and two air blocks under a hook is a fixed number: too much for a chicken, too little for anything taller than the cow
   - Wound points are in the species file but follow the pose in the layout, so moving the pose means updating them by hand
   - Already covered by the format: no hanging or no bleeding (fish), different cuts in each pose, and a random order
+- 2026-12-30: Step 4, results of the go/no-go checks on the committed jar. Numbers and methods are in [carcasses](../features/carcasses.md#changes):
+  - 1 and 2: not decided, they are the user's. Screenshots of all stages, and of both poses beside a cut player corpse and fresh blood, are ready
+  - 3: passed. 90 adult cows killed in seven ways left 1 carcass each and no beef or leather; 10 calves left nothing; beef and leather on the ground stayed
+  - 4: passed. A lying one doesn't start; a hanging one took 45 s; the count went on after a restart
+  - 5: passed in step 3 with 300 cows; the loot code is unchanged. One cow in each pose, from the kill to the last cut, agreed
+  - 6: passed. 28 carcasses in four facings had the same data and looked the same after a restart
+  - 7: passed for a pig, below
+- 2026-12-30: Go/no-go check 7, tried with a pig (not kept): a species file, five loot tables, an entity tag, a layout, a name, and no Java. The jar was the committed one.
+  - Kept from the cow: the cuts with their order and tools, bleeding time, stack size, all gore tiles, 4 of the 16 joint turns lying and 13 hanging. The skinned painting fitted the smaller body
+  - Changed by hand: nearly every box in the layout (scaled by three factors, one each for body, legs and tail), the head and snout, the root of both poses, two rounds of poses, and all 11 wound points
+  - So a new animal is mostly layout work. A script that scales the cow's layout did most of it, and working out wound points from the layout would remove the rest of the hand work
+  - The exceptions in the two notes above on check 7 stay: wool, coats and players' skins, drops that depend on the individual, and the fixed one-block hitbox and two blocks of room. The hitbox can be set smaller in the species file since step 3
+- 2026-12-30: Step 4, decided without asking, so check them:
+  - Inferred: the leftover fix came first, so the tests are of the final jar (mirrors `docs/features/carcasses.md`, "on the committed jar")
+  - Inferred: a species that bleeds but can't hang is an error that skips it, not a warning (mirrors the other checks in `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/Species.java`)
+  - Inferred: the mod alone ran in a second game folder through `RUN_PACK_GAME_DIR`, so no jar in `mods/` was touched (mirrors `docs/features/run-pack.md`)
+  - Inferred: the user's world is a fresh copy of `New World` (mirrors the throwaway copies in `docs/features/run-pack.md`)
+  - Inferred: the checklist is kept in this file (mirrors `docs/todo/README.md`)
+  - Inferred: the pig isn't committed, although it works towards "Other livestock" (mirrors the scope of the prototype under [Steps](#steps))
+  - Our own choice, with nothing to mirror: up to 2 ms a frame for 50 carcasses, or no more than 50 living cows cost, counts as fine; above 4 ms as a problem. The pack's 70 fps limit leaves 14 ms a frame

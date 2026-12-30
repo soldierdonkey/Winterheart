@@ -176,6 +176,26 @@ The meat is painted as an unwrapped animal (`skinned_body`), not as repeating ti
 
 ## Changes
 
+- 2026-12-30: Tested the prototype for the [go/no-go](../todo/general-in-house-butchering.md#gono-go-session). No change to the mod. Everything ran on the committed jar, in hidden clients with a temporary probe mod, since removed, that pressed the keys (server at 20 ticks a second). In the pack, on `Carcass Test` (a copy of a world):
+  - **From a living cow to the last cut**, in survival: two cows with AI killed with an iron sword, 1 carcass each, picked up. One was hung, bled (`Bleed` 4, 390, 861, then drained) and cut up; the block was gone. The other was laid down, where a cleaver did nothing, then mined, hung, bled for 45 s, mined (the item stayed drained), laid down and cut up. Both: head, skin, cuts 1 to 3; 6 beef, 1 head, 1 and 2 skins. Wear a cow: cleaver 4, knife 1.
+  - **Drops:** 90 adult cows, one at a time: 30 killed by the player, and 10 each with Looting III, on fire, with a Farmer's Delight knife, with a cleaver, by `/kill` and by falling. 1 carcass each, no beef, cooked beef, leather or Butchery carcass. 10 calves, and 10 cows with `doMobLoot` off: nothing. 10 mooshrooms and 5 pigs: Butchery's carcasses. 5 beef and 5 leather on the ground stayed.
+  - **Restart:** 28 carcasses (fresh, head off and cut 2 in both poses, bleeding hanging) in four facings. The same data afterwards, with `Bleed` going on, and the same look from the same camera in the same light.
+  - **Frame time**, on a Mac (M3, 16 GB) at 3200x1800 with vsync off, render distance 6: the time to draw a frame, not frames per second, because the window was hidden. Median of 10 s, in three rounds, with 50 things in view. The empty scene varied by 9% between rounds.
+
+    | Scene | Median, ms | More than empty, ms |
+    | --- | --- | --- |
+    | Empty platform | 4.3, 3.9, 4.3 | |
+    | 50 carcasses at cut 2, half of them hanging | 7.6, 7.5, 7.4 | 3.3, 3.6, 3.1 |
+    | 50 living cows | 8.4, 7.8, 8.1 | 4.1, 3.8, 3.8 |
+    | 50 `butchery:drained_cow_carcass`, uncut | 4.6, 3.9, 4.4 | 0.4, 0, 0.2 |
+    | The same at `blockstate` 8 | 4.5, 4.2, 4.5 | 0.2, 0.3, 0.2 |
+
+    An earlier run doesn't count: dead cows' drops from one scene were left in the next.
+  - **Without the pack:** a separate game folder with only this mod and the probe, so no Butchery, Gore Edition or core mod. 5 cows left 5 carcasses and 2 calves nothing. A chain, an axe and shears did the whole job, with vanilla blood and only beef, leather and bones. A half-bled one went on after a restart. The only error line was the one for the rejected species file of the entry below; there a pig kept its pork.
+  - **A second species:** in that folder, a pig made from a layout, a species file, five loot tables, an entity tag and a name, without Java. 5 pigs left 5 pig carcasses, 2 piglets nothing. Hung, bled for 45 s and cut up in both poses; the same after a restart; the cow beside it unchanged. All stages were looked at in both poses. It isn't in the repo. What it took is in the todo's Notes.
+  - **Held in first person:** without the pack it shows, a little larger than a block. In the pack nothing showed in the hand, and neither did stone, so that isn't this mod.
+  - Headless run without the probe (`--world "Carcass Test"`), passed: joined in 37 s, 1 species and the effects loaded, 56 ERROR lines, none from `carcasses` and no new ones.
+  - Not tested: a dedicated server (the pack is [single player only](singleplayer-only.md)), a second player and the species packet, shaders, modded cows, a real mouse, how it sounds.
 - 2026-12-30: A species file with `bleeding` but no `hanging` hitbox is now rejected. Such a carcass could never be bled or cut, so the animal would have given nothing. Tested with a temporary world datapack holding a species for `minecraft:pig`, and `/reload`, in a hidden client on `Carcass Test` (a copy of a world, server at 20 ticks a second) with a temporary probe mod, since removed:
   - `bleeding` and only a `lying` hitbox: one error, `species probe:bad skipped: bleeding needs a hanging hitbox, as only a hanging carcass bleeds`, and 1 species loaded. A pig then dropped what it does without the file (Butchery's carcass), and a cow our carcass.
   - Without `bleeding`, or with both hitboxes: 2 species loaded, no error.
@@ -246,4 +266,6 @@ The meat is painted as an unwrapped animal (`skinned_body`), not as repeating ti
 - **The lower half of a hanging carcass can't be clicked:** the head and forelegs hang in the block below, outside the hitbox.
 - **Everything reaches outside the block:** the cow is about 2.4 blocks long lying, tail included, but its hitbox is one block.
 - **Pieces of a box need `ends`:** a face the piece doesn't share with the whole box is still taken from the whole box, so a piece of a leg shows the hoof's sole.
+- **Many carcasses in view cost frame time:** about 3.3 ms for 50 at cut 2, a little less than 50 living cows, while Butchery's block models cost almost nothing. Every vertex is sent again each frame; a vertex buffer for each state would be the fix.
+- **A copied layout is mostly new numbers:** for a pig, nearly every box and all 11 wound points changed. The gore tiles and the skinned painting fitted as they are.
 - **Same maths twice:** `CarcassLayout.java` and `preview_layout.py` must change together.
