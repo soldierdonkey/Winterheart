@@ -62,6 +62,7 @@ A CurseForge project page, including its description, logo and license, is set u
 
 ## Changes
 
+- 2026-12-29: The version bump after an upload works with GNU sed too (Git Bash, Linux); `sed -i ''` is macOS syntax. Tested with macOS sed, with a stand-in `gradlew`. Not run with GNU sed.
 - 2026-12-29: [Submodule mods](#submodule-mods) are published only when named; a run with no names reports the ones with unpublished edits, and no longer stops when one isn't checked out. Before, it would have uploaded packfinder again after every version bump. Ported from modpack-template. Tested in a scratch repo with a stand-in `gradlew` that builds and uploads nothing: unchanged, edited, named and not checked out. No real build or upload was run.
 - 2026-11-29: `publish.sh` stops with a message if a [submodule](submodules.md) isn't checked out. Tested in a clone with the submodules not checked out; no build or upload was run.
 - 2026-11-26: Renamed `publish-mods.sh` to `publish.sh` and added the nine in-house packs, each with a `README.md`, `CHANGELOG.md` and `pack.properties`. World Painter's install and uninstall now keep those files in `winterheart_novoatlas`. Tested `./publish.sh` with all mods and packs: everything built, the nine zips had `pack.mcmeta` and `README.md` at the root, and nothing was uploaded (no project IDs). Unknown names were rejected. Uploading a pack has not been tested.
@@ -71,6 +72,7 @@ A CurseForge project page, including its description, logo and license, is set u
 
 - A version bump in a submodule mod is made in that mod's repo. Commit it there on its own, then see [submodules](submodules.md). A bump committed together with source changes isn't recognised as a publish, so the mod keeps being reported as updated.
 - The reverse also holds: a bump committed on its own by hand looks like a publish, and hides the edits before it. Bump by hand in the same commit as a source change.
+- On Windows, run `publish.sh` in Git Bash. Untested there.
 - Never commit the token. It is read only from the environment or the user-level `~/.gradle/gradle.properties`.
 - Seppuku has no CurseForge project yet. Set `curseforge_project_id` before the first upload.
 - A new in-house pack is published only once it has a `pack.properties`; give it a `README.md` and `CHANGELOG.md` too.

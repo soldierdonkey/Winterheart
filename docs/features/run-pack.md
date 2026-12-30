@@ -5,8 +5,9 @@ Launches the Winterheart instance from the shell in offline mode, without the Cu
 ## Files
 
 - `run-pack.sh`: entry point. A wrapper that builds `tools/run_pack` (`cargo build --release`, a no-op when up to date) and `exec`s `tools/run_pack/target/release/run-pack` with `RUN_PACK_GAME_DIR` set to the instance root. `./run-pack.sh --help` lists the options.
-- `tools/run_pack/Cargo.toml`: the Rust crate (binary `run-pack`; deps `serde_json`, `regex`, `md-5`, `ctrlc`, `libc`).
-- `tools/run_pack/src/main.rs`: parses options, picks Java, refuses to start if the instance is already running, then `exec`s the game. With `--headless` it runs the game in the background and watches it instead.
+- `tools/run_pack/Cargo.toml`: the Rust crate (binary `run-pack`; deps `serde_json`, `regex`, `md-5`, `ctrlc`, `getrandom`, and `libc` on Unix).
+- `tools/run_pack/src/main.rs`: parses options, picks Java, refuses to start if the instance is already running, then `exec`s the game (on Windows: runs it as a child and passes on its exit code). With `--headless` it runs the game in the background and watches it instead.
+- `tools/run_pack/src/platform.rs`: everything that differs between macOS and Windows (OS name and separators, Java path, process handling, hiding the window).
 - `tools/run_pack/src/launch.rs`: reads the version JSONs and builds the client's java argument list, and rewrites the log4j config.
 - `tools/run_pack/src/rcon.rs`: RCON client behind `--send`, `--console`, `--run` and the headless stop.
 - `tools/run_pack/.gitignore`: ignores `target/`.
@@ -35,7 +36,7 @@ Launches the Winterheart instance from the shell in offline mode, without the Cu
 ```
 
 1. `launch.rs` reads `baseModLoader.name` (`forge-47.4.10`), `allocatedMemory` and `javaArgsOverride` from `minecraftinstance.json`.
-2. It loads `<install>/versions/forge-47.4.10/forge-47.4.10.json` and the vanilla JSON it `inheritsFrom` (`1.20.1`). It applies the macOS library and argument rules and merges the libraries. A Forge entry replaces a vanilla one with the same `group:artifact:classifier`.
+2. It loads `<install>/versions/forge-47.4.10/forge-47.4.10.json` and the vanilla JSON it `inheritsFrom` (`1.20.1`). It applies the current OS's library and argument rules and merges the libraries. A Forge entry replaces a vanilla one with the same `group:artifact:classifier`.
 3. The classpath is the library jars plus the Forge version jar. Natives come from `<install>/natives/forge-47.4.10`, which CurseForge already extracted. Assets come from `<install>/assets`.
 4. Offline login: `--userType legacy` and access token `0`. The UUID is UUIDv3 of `OfflinePlayer:<name>`, the same one a vanilla offline server assigns.
 5. On top of the version-JSON arguments, it adds the extra JVM flags CurseForge passes: `-Xms256m`, `-Dfml.ignorePatchDiscrepancies=true`, `-Dfml.ignoreInvalidMinecraftCertificates=true`, `-Duser.language=en`.
@@ -53,12 +54,12 @@ Mojang's log config (`<install>/assets/log_configs/client-1.12.xml`) prints each
 
 ### Headless mode
 
-`--headless` means a hidden client. The macOS client can't run without a window, so the game runs normally with its app hidden.
+`--headless` means a hidden client. The macOS client can't run without a window, so the game runs normally with its app hidden. On Windows the window stays visible.
 
 1. The game runs in the background with stdin from `/dev/null`. Its stdout/stderr go to `logs/run-pack-headless.out`. The readable log is still `logs/latest.log`.
-2. Once a second, run-pack hides the app with `NSRunningApplication.hide` through `osascript -l JavaScript`. That needs no Accessibility permission.
-3. If there's a pattern (`--until REGEX`, or `<username> joined the game` when `--world` is given), run-pack waits for it in `logs/latest.log`. It only reads the file after the inode changes, so the previous run's log can't match.
-4. To stop the game, run-pack first sends `quit` to the command listener (below), which closes the game through `Minecraft.stop()`, the window close button's path, and waits up to 60 s. If no world is loaded (no listener) or that fails, it sends `SIGTERM`, and the shutdown hook saves the world. If the game is still running after another 60 s, run-pack sends `SIGKILL`. Ctrl-C does the same.
+2. On macOS, once a second, run-pack hides the app with `NSRunningApplication.hide` through `osascript -l JavaScript`. That needs no Accessibility permission.
+3. If there's a pattern (`--until REGEX`, or `<username> joined the game` when `--world` is given), run-pack waits for it in `logs/latest.log`. It ignores the file until its first line (start time and launch arguments) differs from the previous run's, so the old log can't match.
+4. To stop the game, run-pack first sends `quit` to the command listener (below), which closes the game through `Minecraft.stop()`, the window close button's path, and waits up to 60 s. If no world is loaded (no listener) or that fails, it sends `SIGTERM`, and the shutdown hook saves the world. If the game is still running after another 60 s, run-pack sends `SIGKILL`. Windows has no `SIGTERM`, so there it is killed right away. Ctrl-C does the same.
 5. At the end, it prints how many `/ERROR]` lines `logs/latest.log` has, plus the newest file in `crash-reports/` if a new one appeared.
 
 | Outcome | Exit code | Game |
@@ -76,7 +77,7 @@ For rule 7, look at `logs/latest.log`: the Winterheart mods log under their own 
 
 Ported from Soulrend's client listener (`soulrend_dev_utils`). Winterheart's lives in winterheart-core, so there is no extra jar to leave out of the export.
 
-1. Every launch generates `local/run-pack/rcon-password` once (mode 600) and starts java with env `WINTERHEART_RCON=25577:<password>`. CurseForge launches don't set it, so they open no port.
+1. Every launch generates `local/run-pack/rcon-password` once (mode 600; on Windows it inherits the folder's permissions) and starts java with env `WINTERHEART_RCON=25577:<password>`. CurseForge launches don't set it, so they open no port.
 2. On `ServerStartedEvent` (the integrated server, which exists only while a world is loaded), `DevRcon` reads the variable and `RconListener` binds `127.0.0.1:25577`. It is explicitly IPv4: the loopback address is `::1` on macOS. It serves the Source RCON protocol on daemon threads. A wrong password is logged and answered with id -1. On `ServerStoppingEvent` it closes.
 3. A command whose first word is a client command root (`ClientCommandHandler`) runs on the client thread. Anything else runs on the integrated server thread through `Commands.performPrefixedCommand` with permission 4, so it works with cheats off. The RCON thread waits up to 30 s for the result.
 4. Every output message goes into the reply and is logged as `[Dev RCON] <line>`. Messages sent after the reply (async work) only reach the log.
@@ -94,9 +95,9 @@ Replies come in 4096-byte packets, and one shorter than 4096 bytes ends the repl
 
 | Key | File | Default | Effect |
 | --- | --- | --- | --- |
-| `MC_INSTALL` | env | `~/Documents/curseforge/minecraft/Install` | CurseForge install dir |
+| `MC_INSTALL` | env | `../../Install` from the instance if it exists, else `~/Documents/curseforge/minecraft/Install` (Windows: `%USERPROFILE%\curseforge\minecraft\Install`) | CurseForge install dir |
 | `FORGE_VERSION` | env | `baseModLoader.name` in `minecraftinstance.json` | Version JSON to launch |
-| `JAVA` | env | `<install>/java/java-runtime-gamma/Contents/Home/bin/java` (Java 17), else `java` on PATH | Java binary |
+| `JAVA` | env | `<install>/java/java-runtime-gamma/Contents/Home/bin/java` (Java 17; Windows: `bin/java.exe` or `windows-x64/java-runtime-gamma/bin/java.exe` in that folder), else `java` on PATH | Java binary |
 | `MEMORY_MB` | env | `allocatedMemory` in `minecraftinstance.json`, else 7040 | `-Xmx` |
 | `--username` | arg | `Developer` | Offline player name |
 | `--world` | arg | none | `--quickPlaySingleplayer <name>` (a folder in `saves/`), which also sets the default `--until` |
@@ -106,6 +107,7 @@ Replies come in 4096-byte packets, and one shorter than 4096 bytes ends the repl
 
 ## Changes
 
+- 2026-12-29: Ported to Windows from modpack-template, with the window visible in headless mode. Platform code is in `platform.rs`. A new `latest.log` is now recognised by its first line instead of its inode, and the install dir is looked up next to `Instances/` first. Tested on macOS: `--dry-run --world` prints the same command as before, `cargo test` passes, and **client headless (rule 7)** on a copy of `New World` with `--run "time query daytime"` joined in 26 s, replied, and closed through `quit` (exit 0, 56 ERROR lines, same as before). On Windows only type-checked (`cargo check --target x86_64-pc-windows-msvc`), never run.
 - 2026-12-29: Commands sent before the client has joined no longer fail. `DevRcon` read Forge's client command dispatcher while it was still null, so an early `--run` command or `quit` threw a `NullPointerException` and the headless stop fell back to SIGTERM. Ported from modpack-template. Binary: `mods/winterheart-1.0.0.jar`; only the `DevRcon` classes changed. Tested on a copy of `New World`, **client headless** with `--until "Dev RCON listening" --run "time query daytime" --run "difficulty"`: the old jar failed with that exception (exit 1); the new one answered both and closed through `quit` (exit 0, ready after 25 s, 56 ERROR lines, the same count as a normal run with the old jar).
 - 2026-11-26: The default offline name is `Developer`, was `Dev`. `Dev` is on Citadel's supporter list, which drew an orbiting space station around the player. Tested: `cargo test` and `--dry-run`. **Not tested:** a headless launch (a game was already running).
 - 2026-11-26: Console logs are color-coded text instead of XML ([Console logs](#console-logs)). Tested:
@@ -139,7 +141,9 @@ Replies come in 4096-byte packets, and one shorter than 4096 bytes ends the repl
 - The listener runs any command at permission 4 for whoever has the password in `local/run-pack/rcon-password`. It binds 127.0.0.1 only.
 - Forge's client command dispatcher is null until the client has received the server's commands, shortly after joining. `DevRcon` treats that as "no client commands", so early commands go to the server.
 - `--world` names a folder in `saves/`. Use a throwaway copy (e.g. `saves/Smoke Test`): joining a world writes chunks and player data to it.
-- macOS only: the library rules evaluate `os.name` as `osx`, and the Java path is a macOS bundle path.
+- **Windows is untested.** The code type-checks for `x86_64-pc-windows-msvc`, but nobody has run it there. The Java and default install paths are guesses: set `JAVA` or `MC_INSTALL` if they are wrong, and check that the `Launching …` line says Java 17.
+- On Windows, building needs the Visual Studio C++ Build Tools (Rust's default toolchain uses their linker). Run the script in Git Bash.
+- On Windows, a headless game that has no world loaded, or doesn't answer `quit`, is killed without a chance to save.
 - Offline mode: multiplayer servers with `online-mode=true` reject the client.
 - Forge must already be installed by CurseForge. Launch the instance from the app once after changing the Forge version.
 - Headless: the hidden client loses focus, so the pause menu opens and the integrated server stops ticking unless `options.txt` has `pauseOnLostFocus:false`. Loading and joining aren't affected.

@@ -4,16 +4,15 @@
 //! See docs/features/run-pack.md.
 
 mod launch;
+mod platform;
 mod rcon;
 
 use regex::{Regex, RegexBuilder};
 use serde_json::Value;
 use std::fs;
-use std::io::{Read, Write};
-use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
-use std::os::unix::process::{CommandExt, ExitStatusExt};
+use std::io::Write;
 use std::path::{Path, PathBuf};
-use std::process::{exit, Child, Command, ExitStatus, Stdio};
+use std::process::{exit, Child, Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::thread::sleep;
@@ -26,7 +25,7 @@ Usage: ./run-pack.sh [--username NAME] [--world NAME] [--dry-run] [-- extra game
        ./run-pack.sh --console
 
   --world NAME     join single-player world NAME (a folder in saves/) on start
-  --headless       run in the background with the window hidden; output to logs/run-pack-headless.out
+  --headless       run in the background (macOS: with the window hidden); output to logs/run-pack-headless.out
   --until REGEX    headless: wait for REGEX in logs/latest.log (default: \"<user> joined the game\" with --world)
   --timeout SECS   headless: give up after SECS (default 600 with a REGEX, else no limit)
   --keep-running   headless: leave the game running once REGEX is seen instead of stopping it
@@ -45,7 +44,8 @@ macro_rules! die {
     ($code:expr, $($arg:tt)*) => {{ eprintln!($($arg)*); exit($code) }};
 }
 
-/// Port of winterheart-core's single-player command listener (remote/DevRcon.java). Soulrend uses 25576.
+/// Port of winterheart-core's single-player command listener (remote/DevRcon.java). Unique per instance so several
+/// instances can run at once (Soulrend uses 25576).
 const RCON_PORT: u16 = 25577;
 /// Env var that turns the listener on: `<port>:<password>`.
 const RCON_ENV: &str = "WINTERHEART_RCON";
@@ -86,19 +86,19 @@ impl Ctx {
         }
         let path = self.password_file();
         let mut bytes = [0u8; 16];
-        fs::File::open("/dev/urandom")
-            .and_then(|mut f| f.read_exact(&mut bytes))
-            .unwrap_or_else(|e| die!(1, "Can't read /dev/urandom: {e}"));
+        getrandom::fill(&mut bytes)
+            .unwrap_or_else(|e| die!(1, "Can't generate the RCON password: {e}"));
         let pw: String = bytes.iter().map(|b| format!("{b:02x}")).collect();
         fs::create_dir_all(path.parent().unwrap()).ok();
-        fs::OpenOptions::new()
-            .write(true)
-            .create(true)
-            .truncate(true)
-            .mode(0o600)
-            .open(&path)
-            .and_then(|mut f| f.write_all(format!("{pw}\n").as_bytes()))
-            .unwrap_or_else(|e| die!(1, "Can't write {}: {e}", path.display()));
+        platform::private_file(
+            fs::OpenOptions::new()
+                .write(true)
+                .create(true)
+                .truncate(true),
+        )
+        .open(&path)
+        .and_then(|mut f| f.write_all(format!("{pw}\n").as_bytes()))
+        .unwrap_or_else(|e| die!(1, "Can't write {}: {e}", path.display()));
         pw
     }
     fn rel<'a>(&self, p: &'a Path) -> std::borrow::Cow<'a, str> {
@@ -178,16 +178,34 @@ fn parse_args() -> Opts {
 
 fn game_dir() -> PathBuf {
     if let Some(d) = env("RUN_PACK_GAME_DIR") {
-        return PathBuf::from(d);
+        return PathBuf::from(platform::native(&d));
     }
     // <game>/tools/run_pack/target/<profile>/run-pack
-    let exe = std::env::current_exe()
-        .and_then(fs::canonicalize)
-        .unwrap_or_default();
+    let exe = std::env::current_exe().unwrap_or_default();
+    // Not on Windows: canonicalize returns a \\?\ path, which Java can't use.
+    #[cfg(unix)]
+    let exe = fs::canonicalize(&exe).unwrap_or(exe);
     exe.ancestors()
         .nth(5)
         .map(Path::to_path_buf)
         .unwrap_or_else(|| die!(1, "Can't find the instance dir: set RUN_PACK_GAME_DIR"))
+}
+
+/// The CurseForge app keeps instances in <minecraft>/Instances/ and shared files in <minecraft>/Install/.
+/// An instance folder elsewhere gets the app's default location.
+fn default_install(game_dir: &Path) -> PathBuf {
+    if let Some(install) = game_dir.ancestors().nth(2).map(|m| m.join("Install")) {
+        if install.join("versions").is_dir() {
+            return install;
+        }
+    }
+    let home = env(if cfg!(windows) { "USERPROFILE" } else { "HOME" }).unwrap_or_default();
+    let default = if cfg!(windows) {
+        "curseforge/minecraft/Install"
+    } else {
+        "Documents/curseforge/minecraft/Install"
+    };
+    Path::new(&home).join(platform::native(default))
 }
 
 /// Quote an argument for a shell, for --dry-run.
@@ -214,22 +232,25 @@ fn java_version(java: &str) -> String {
         .unwrap_or_else(|e| die!(1, "Can't run {java}: {e}"))
 }
 
-fn exit_code(s: ExitStatus) -> i32 {
-    s.code().unwrap_or_else(|| 128 + s.signal().unwrap_or(0))
-}
-
 /// Watches the game's latest.log and crash-reports/ for this run.
 struct Watch {
     log: PathBuf,
     crash_dir: PathBuf,
-    old_inode: Option<u64>,
+    old_start: Option<String>,
     old_crash: Option<String>,
     until: Option<Regex>,
 }
 
 impl Watch {
-    fn inode(&self) -> Option<u64> {
-        fs::metadata(&self.log).ok().map(|m| m.ino())
+    fn read_log(&self) -> Option<String> {
+        fs::read(&self.log)
+            .ok()
+            .map(|b| String::from_utf8_lossy(&b).into_owned())
+    }
+    /// The log's first line, once it is complete. It has the start time and the launch arguments, so it tells
+    /// runs apart. (Windows has no inodes, and can give a recreated file its predecessor's creation time.)
+    fn log_start(log: &str) -> Option<String> {
+        log.split_once('\n').map(|(first, _)| first.to_string())
     }
     fn latest_crash(&self) -> Option<String> {
         fs::read_dir(&self.crash_dir)
@@ -246,12 +267,9 @@ impl Watch {
     }
     /// latest.log, but only once the game has rotated it, so the previous run's log can't match.
     fn new_log(&self) -> Option<String> {
-        if self.inode() == self.old_inode {
-            return None;
-        }
-        fs::read(&self.log)
-            .ok()
-            .map(|b| String::from_utf8_lossy(&b).into_owned())
+        let log = self.read_log()?;
+        let start = Self::log_start(&log)?;
+        (Some(start) != self.old_start).then_some(log)
     }
     /// The first log line matching the ready pattern.
     fn ready_line(&self) -> Option<String> {
@@ -272,27 +290,6 @@ fn run_when_ready(w: &Watch, ctx: &Ctx, cmds: &[String], limit: u64) -> bool {
     }
     eprintln!("--run: no world loaded after {limit}s, commands not sent");
     false
-}
-
-/// macOS can't run the client without a window, so the window exists but the app is kept hidden.
-/// NSRunningApplication.hide needs no Accessibility permission.
-fn hide_app(pid: u32) {
-    let script = r#"ObjC.import("AppKit");
-    function run(a) {
-      var app = $.NSRunningApplication.runningApplicationWithProcessIdentifier(parseInt(a[0]));
-      if (!app.isNil() && !app.isHidden) app.hide;
-    }"#;
-    let _ = Command::new("osascript")
-        .args(["-l", "JavaScript", "-e", script, &pid.to_string()])
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .status();
-}
-
-fn kill(pid: u32, sig: i32) {
-    unsafe {
-        libc::kill(pid as i32, sig);
-    }
 }
 
 /// True once the game is gone, checking once a second for up to `secs`.
@@ -321,13 +318,14 @@ fn stop_game(child: &mut Child, ctx: &Ctx) {
         return;
     }
     // Otherwise SIGTERM. That can segfault in GLFW teardown and make macOS show a "Java quit unexpectedly"
-    // dialog; the world is saved by the shutdown hook first.
-    kill(pid, libc::SIGTERM);
-    if wait_exit(child, 60) {
-        return;
+    // dialog; the world is saved by the shutdown hook first. Windows can only kill it.
+    if platform::terminate(child) {
+        if wait_exit(child, 60) {
+            return;
+        }
+        eprintln!("Still running after 60s, killing it");
     }
-    eprintln!("Still running after 60s, killing it");
-    kill(pid, libc::SIGKILL);
+    let _ = child.kill();
     let _ = child.wait();
 }
 
@@ -350,11 +348,10 @@ fn main() {
         .ok()
         .and_then(|t| serde_json::from_str(&t).ok())
         .unwrap_or(Value::Null);
-    let home = env("HOME").unwrap_or_default();
     let ctx = Ctx {
         mc_install: env("MC_INSTALL")
             .map(PathBuf::from)
-            .unwrap_or_else(|| Path::new(&home).join("Documents/curseforge/minecraft/Install")),
+            .unwrap_or_else(|| default_install(&game_dir)),
         game_dir,
         instance,
         forge_version: env("FORGE_VERSION"),
@@ -394,14 +391,8 @@ fn main() {
         );
     }
     let java = env("JAVA").unwrap_or_else(|| {
-        let j = ctx
-            .mc_install
-            .join("java/java-runtime-gamma/Contents/Home/bin/java");
-        if j.is_file() {
-            j.display().to_string()
-        } else {
-            "java".into()
-        }
+        platform::bundled_java(&ctx.mc_install)
+            .map_or_else(|| "java".into(), |j| j.display().to_string())
     });
 
     let mut cmd = vec![java.clone()];
@@ -420,12 +411,7 @@ fn main() {
         );
         exit(0);
     }
-    let running = Command::new("pgrep")
-        .args(["-f", "--", &format!("--gameDir {}", ctx.game_dir.display())])
-        .stdout(Stdio::null())
-        .status()
-        .is_ok_and(|s| s.success());
-    if running {
+    if platform::is_running(&ctx.game_dir) {
         die!(
             1,
             "This instance is already running (CurseForge or another run-pack.sh). Close it first."
@@ -447,11 +433,11 @@ fn main() {
     let mut watch = Watch {
         log: ctx.game_dir.join("logs/latest.log"),
         crash_dir: ctx.game_dir.join("crash-reports"),
-        old_inode: None,
+        old_start: None,
         old_crash: None,
         until: until_re,
     };
-    watch.old_inode = watch.inode();
+    watch.old_start = watch.read_log().and_then(|l| Watch::log_start(&l));
     watch.old_crash = watch.latest_crash();
 
     println!(
@@ -468,19 +454,23 @@ fn main() {
         .env(RCON_ENV, format!("{RCON_PORT}:{pw}"));
 
     if !o.headless {
+        #[cfg(unix)]
         if o.run.is_empty() {
-            let e = command.exec();
+            let e = std::os::unix::process::CommandExt::exec(&mut command);
             die!(1, "Can't run {}: {e}", cmd[0]);
         }
         // --run is sent from a helper thread while the game runs in the foreground; Ctrl-C reaches the game.
+        // Windows has no exec, so there the game is always a child.
         ctrlc::set_handler(|| {}).ok();
         let mut child = command
             .spawn()
             .unwrap_or_else(|e| die!(1, "Can't run {}: {e}", cmd[0]));
         std::thread::scope(|s| {
-            s.spawn(|| run_when_ready(&watch, &ctx, &o.run, 600));
+            if !o.run.is_empty() {
+                s.spawn(|| run_when_ready(&watch, &ctx, &o.run, 600));
+            }
             let status = child.wait().unwrap_or_else(|e| die!(1, "{e}"));
-            exit(exit_code(status));
+            exit(platform::exit_code(status));
         });
         unreachable!();
     }
@@ -492,11 +482,11 @@ fn main() {
     fs::create_dir_all(ctx.game_dir.join("logs")).ok();
     let out_f =
         fs::File::create(&out).unwrap_or_else(|e| die!(1, "Can't write {}: {e}", out.display()));
+    platform::detach(&mut command);
     let mut child = command
         .stdin(Stdio::null())
         .stdout(out_f.try_clone().unwrap())
         .stderr(out_f)
-        .process_group(0) // keep the terminal's Ctrl-C away from the game; we stop it ourselves
         .spawn()
         .unwrap_or_else(|e| die!(1, "Can't run {}: {e}", cmd[0]));
     let pid = child.id();
@@ -532,11 +522,11 @@ fn main() {
     let status = loop {
         check_interrupt(&mut child);
         if let Ok(Some(s)) = child.try_wait() {
-            let code = exit_code(s);
+            let code = platform::exit_code(s);
             println!("Game exited with code {code}");
             break Status::Exited(code);
         }
-        hide_app(pid);
+        platform::hide_app(pid);
         if let Some(line) = watch.ready_line() {
             println!("Ready after {}s: {line}", start.elapsed().as_secs());
             break Status::Ready;
@@ -565,7 +555,12 @@ fn main() {
     match status {
         Status::Ready => {
             if o.keep_running {
-                println!("Left running, hidden (pid {pid}). Click its Dock icon to show it. Commands: ./run-pack.sh --console; stop it with: ./run-pack.sh --send quit");
+                let how = if cfg!(target_os = "macos") {
+                    format!(", hidden (pid {pid}). Click its Dock icon to show it.")
+                } else {
+                    format!(" (pid {pid}).")
+                };
+                println!("Left running{how} Commands: ./run-pack.sh --console; stop it with: ./run-pack.sh --send quit");
             } else {
                 stop_game(&mut child, &ctx);
             }

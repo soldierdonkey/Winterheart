@@ -27,6 +27,8 @@ Not tracked (see [.gitignore](.gitignore)): worlds, logs, crash dumps, launcher 
 
 ## Getting started
 
+> **Windows:** run the `.sh` scripts in [Git Bash](https://git-scm.com/downloads/win) (included with Git for Windows), not PowerShell or Command Prompt. The scripts are untested on Windows; see the [run-pack gotchas](docs/features/run-pack.md#gotchas) before using `run-pack.sh`.
+
 1. Clone the repo with its submodules (`git clone --recurse-submodules`) into a CurseForge instance folder (the repo root is the instance root). Then run the [one-time git setup](docs/features/submodules.md#setting-up-a-clone).
 2. Run `./fetch.sh` to download the mods, resource packs and shader packs (needs [Rust](https://rustup.rs); it walks you through the few manual downloads). Run it again after a pull that changes `mods.json`.
 3. Launch the instance with Forge 47.4.10 on Minecraft 1.20.1.

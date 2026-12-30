@@ -32,6 +32,8 @@ next_version() {
     echo "${base%"$last"}$((last + 1))$suffix"
 }
 prop() { sed -n "s/^$2=//p" "$1" | tr -d '\r'; }
+# -i.bak with the suffix attached works in both BSD (macOS) and GNU (Git Bash, Linux) sed; -i '' is BSD only.
+set_prop() { sed -i.bak "s/^$2=.*/$2=$3/" "$1" && rm -f "$1.bak"; }
 
 submodules=$(git config -f .gitmodules --get-regexp '\.path$' 2>/dev/null | awk '{print $2}' || true)
 is_submodule() { printf '%s\n' "$submodules" | grep -qxF "$1"; }
@@ -106,7 +108,7 @@ for mod in ${mods[@]+"${mods[@]}"}; do
     built+=("mods/$id-$version.jar")
     if [ "$upload" = yes ]; then
         next=$(next_version "$version")
-        sed -i '' "s/^mod_version=.*/mod_version=$next/" "$props"
+        set_prop "$props" mod_version "$next"
         uploaded+=("$mod $version -> project $project (now $next)")
     fi
 done
@@ -133,7 +135,7 @@ for dir in ${packs[@]+"${packs[@]}"}; do
     built+=("$zip")
     if [ "$upload" = yes ]; then
         next=$(next_version "$version")
-        sed -i '' "s/^pack_version=.*/pack_version=$next/" "$props"
+        set_prop "$props" pack_version "$next"
         uploaded+=("$pack $version -> project $project (now $next)")
     fi
 done

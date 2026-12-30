@@ -1,6 +1,6 @@
 //! Builds the client's java argument list from the Forge and vanilla version JSONs in the CurseForge install.
 
-use crate::Ctx;
+use crate::{platform, Ctx};
 use md5::{Digest, Md5};
 use serde_json::{Map, Value};
 use std::collections::HashMap;
@@ -29,7 +29,7 @@ fn rules_ok(rules: Option<&Value>) -> bool {
             if os
                 .get("name")
                 .and_then(Value::as_str)
-                .is_some_and(|n| !n.is_empty() && n != "osx")
+                .is_some_and(|n| !n.is_empty() && n != platform::OS_NAME)
             {
                 matched = false;
             }
@@ -160,7 +160,7 @@ pub fn client_args(ctx: &Ctx, username: &str) -> Result<Vec<String>, String> {
             if !libs.contains_key(&key) {
                 order.push(key.clone());
             }
-            libs.insert(key, libdir.join(path));
+            libs.insert(key, libdir.join(platform::native(path)));
         }
     }
     let mut cp = Vec::new();
@@ -197,8 +197,8 @@ pub fn client_args(ctx: &Ctx, username: &str) -> Result<Vec<String>, String> {
         ),
         ("launcher_name", "winterheart-run-pack".into()),
         ("launcher_version", "1".into()),
-        ("classpath", cp.join(":")),
-        ("classpath_separator", ":".into()),
+        ("classpath", cp.join(platform::CLASSPATH_SEPARATOR)),
+        ("classpath_separator", platform::CLASSPATH_SEPARATOR.into()),
         ("library_directory", p(libdir.clone())),
         ("version_name", version_id.clone()),
         ("auth_player_name", username.into()),
