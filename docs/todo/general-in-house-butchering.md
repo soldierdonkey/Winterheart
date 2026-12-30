@@ -23,9 +23,11 @@ Settled on 2026-12-30. Change them here if the plan changes.
 | Cutting order | The rules format of `winterheart_extra_gore` (parts, loot, what must come off first). The prototype cow has a fixed order: head, skin, cut 1, cut 2, cut 3. Animals get a random order within rules after a go, so each part is drawn separately from the start |
 | Carcass model | Our own part layout and poses for each species, on the vanilla texture layout, coloured by whichever mob texture is loaded. Not the live model, so Entity Model Features and Fresh Animations don't affect it |
 | Drops | Vanilla meat in varying amounts, plus our own items only where vanilla has none: fat, skins, blood, hooves, heads, human and bear meat, and one organ set shared by all species. The pack can swap in Farmer's Delight cuts through loot data. Distinct cuts per species come later |
+| Carcass stack size | 8 to 16, configurable. The default of 16 is our pick within the user's range. Carcasses in different states don't stack together |
+| Room to hang | Two air blocks are required under the hook. The hanging model stays within them |
 | Prototype bleeding | A hanging cow bleeds for 45 s with drips, and progress is saved. No blood fluid, grate or puddles until after a go |
 | Repo | The prototype is a plain folder, `mod-src/carcasses/`. After a go it moves to its own public repo and becomes a submodule |
-| Art generators | In `mod-src/carcasses/tools/`, not `python/carcasses/`, so they move with the mod to its own repo, like `mod-src/seppuku/tools/` |
+| Art generators | In `mod-src/carcasses/tools/`, not `python/carcasses/`, so they move with the mod to its own repo, like `mod-src/seppuku/tools/`. The exception in `AGENTS.md` covers every mod that has, or is decided to get, its own repo, not only this one |
 | License | MIT |
 | Pack overrides | A new datapack, `datapacks/winterheart_carcasses/`. `datapacks/winterheart_butchery/` is deleted with Butchery |
 | Other Butchery work | Held until the go/no-go: [the gore art redo](butchery-articulation-gore-art-redo.md), [the deer compat](butchery-compat-deer-mod.md) and new Butchery patches |
