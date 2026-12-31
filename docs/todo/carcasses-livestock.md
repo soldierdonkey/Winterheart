@@ -1,25 +1,48 @@
 # carcasses-livestock
 
-Add carcasses for the pig, sheep, chicken, rabbit and polar bear, drawn by the [style guide](../../mod-src/carcasses/STYLE.md). The pig needs only data; wool and coats need new code.
+Add carcasses for the pig, sheep, chicken, rabbit and polar bear, drawn by the [style guide](../../mod-src/carcasses/STYLE.md). The pig needs only data; wool, coats and the polar bear's size need new code.
 
 - **Feature:** `carcasses` ([doc](../features/carcasses.md))
 - **Added:** 2026-12-30
-- **Progress:** 0/11 (keep in sync with the row in [../TODO.md](../TODO.md))
+- **Progress:** 0/13 (keep in sync with the row in [../TODO.md](../TODO.md))
 
 Part of [replacing Butchery](general-in-house-butchering.md), which holds the [decisions](general-in-house-butchering.md#decisions) and the order of the todos.
+
+## Decisions
+
+Settled on 2026-12-30. Change them here if the plan changes.
+
+| Topic | Decision |
+| --- | --- |
+| Looks of the individual | The species file says which saved value (NBT) of the animal to read and what to call each result, such as `coat`: `white`. The carcass saves those names, and the layout and loot use them. No Java for a single animal. Carcasses with different looks don't stack together |
+| Wool | Shearing is a cut of its own, with shears: it takes the part `wool` and gives wool in the sheep's colour. The skin comes off after it, with the skinning knife. A sheep that was sheared alive leaves a carcass with `wool` already gone |
+| When it can be shorn | At any time before the skin, also before bleeding, in both poses. A cut can be marked in the species file as allowed before bleeding; the deer's antlers will likely use the same rule |
+| Cuts of the chicken and rabbit | Head, feathers or skin, then two cuts of meat: front and rear |
+| Meat before Looting | Pig 3 to 6, sheep 2 to 5, chicken 1 to 2, rabbit 1 to 2, polar bear 4 to 9 |
+| Other loot | In the pack, Butchery's items for bear meat, skins, hooves, heads and the rest, as for the cow, until [carcasses-processing](carcasses-processing.md) makes our own. The mod's own data uses vanilla items |
+| Bleeding time | Chicken and rabbit 15 s, pig and sheep 35 s, polar bear 60 s. The cow stays at 45 s |
+| Free blocks under the hook | Chicken and rabbit one, pig and sheep two as the cow, polar bear three |
+| Polar bear size | Full size |
+| Review by the user | Pictures of the first of each kind before the next is drawn: the sheep's wool, the rabbit (first small body) and the chicken (first bird). Everything in game at the end |
+| Rare looks | The killer bunny's coat is one of the rabbit's coats. A rabbit named Toast shows its real coat and a sheep named `jeb_` its real wool colour |
+| Hitbox | Each species asks for its own in `hitbox` in its species file, for each pose, smaller or larger than a block. Without one it is one block, as now. The cow keeps its own |
+| Larger than a block | Where the `hitbox` goes beyond the carcass's own block, extra, invisible blocks registered by the mod fill the space, so all of it can be clicked and bumped into. A click on one, or breaking one, counts for the whole carcass. The saved data stays on the main block |
+| Carry On without enough room | The carcass isn't put down: the click does nothing and the player goes on carrying it. Done by cancelling Forge's `BlockEvent.EntityPlaceEvent`, which Carry On 2.1.2.7 posts before placing. If it is ever placed without that check, it drops as an item with its state |
 
 ## Steps
 
 - [ ] Add a script that scales the cow's layout to a new body and works out the wound points from the pose. Both were hand work in the pig test
 - [ ] Pig: start from the approved `pig.json` layout ([carcasses](../features/carcasses.md#changes)), and add the species file, loot, tag and name. Turn off its Butchery carcass in `config/Butchery.toml`, here and for each animal below
-- [ ] Engine: save what differs between individuals (texture variant, tint), and let an element of the layout use a second texture and a tint
+- [ ] Engine: read the looks named in the species file from the animal when it dies, and save them on the carcass. Let the layout pick a texture by look, and an element use a second texture and a tint. Let loot depend on a look
+- [ ] Engine: a cut can be allowed before bleeding
 - [ ] Engine: a species can set the free room it needs under a hook, now fixed at two blocks
-- [ ] Sheep: dyed wool and sheared sheep, with wool loot in the right colour
-- [ ] Rabbit: one species with every coat
-- [ ] Chicken: two-legged layout with wings and feathers
-- [ ] Polar bear: larger than the cow, with bear meat
+- [ ] Sheep: dyed wool as a part of its own, cut off with shears for wool in the right colour, and the sheared sheep under it. A sheep sheared alive starts without `wool`, which the engine has to support. Show the user pictures
+- [ ] Rabbit: one species with every coat, the killer bunny's included. Show the user pictures
+- [ ] Chicken: two-legged layout with wings and feathers. Show the user pictures
+- [ ] Engine: a `hitbox` may be larger than a block, and longer than it is wide. Extra blocks fill the rest: placing, hanging, clicking, breaking, losing the hook, explosions and Carry On treat them and the main block as one
+- [ ] Polar bear: full size, larger than the cow, with extra blocks and bear meat
 - [ ] Test each one in game (kill, hang, bleed, cut, restart), and the frame time of 50 mixed carcasses. Run the headless load test
-- [ ] Show the user every species and stage
+- [ ] Show the user every species and stage in game
 - [ ] Update feature doc, data map, the mod's README and CHANGELOG.md
 
 ## Files
@@ -33,8 +56,7 @@ Paths this todo is expected to touch (repo-relative, in backticks).
 
 ## Open questions
 
-- **Polar bear size:** a hitbox is at most one block and the hanging room two. Options: (a) allow larger hitboxes and more room; (b) draw it slightly small, inside two blocks; (c) lying only. Recommended: (a) for the room and keep the one-block hitbox, as the cow already overhangs its own.
-- **Bear meat, skins and hooves** are our own items, made in [carcasses-processing](carcasses-processing.md). Until then the pack's loot can use Butchery's, as the cow does.
+None.
 
 ## Notes
 
@@ -42,3 +64,7 @@ Decisions, open questions, dead ends. Newest at the bottom, dated.
 
 - 2026-12-30: Split from the overview. What the pig test needed is in the overview's [notes](general-in-house-butchering.md#notes), under go/no-go check 7.
 - 2026-12-30: The code for looks that differ between individuals is also needed for player skins, so [carcasses-humanoids](carcasses-humanoids.md) comes after this.
+- 2026-12-30: Looks: considered describing them in the species file, Java code for each animal, and one species for each look. The user chose the first: the deer and other modded animals then need only data files. Player skins still need some Java.
+- 2026-12-30: Wool: considered giving it with the skin, shearing as a cut of its own, and dropping it at the kill as vanilla does. The user chose the second, against the recommendation of the first: it is the most realistic, and the sheared look has to be drawn anyway.
+- 2026-12-30: Polar bear: considered full size with a one-block hitbox, a smaller bear within two blocks, full size with extra blocks, and lying only. The user chose full size with extra blocks in the registry, for larger mobs in general.
+- 2026-12-30: Hitboxes: considered extra blocks only for species that ask for them, also for hanging cows, sheep and pigs, and for everything longer than a block. The user chose that every species, small or large, asks for the hitbox it needs, with one block as the default.

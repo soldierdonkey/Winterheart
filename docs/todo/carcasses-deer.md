@@ -33,7 +33,7 @@ Paths this todo is expected to touch (repo-relative, in backticks).
 ## Open questions
 
 - **Where do the deer's files go?** Options: (a) in this pack, as decided for the Gore Edition mobs; (b) in the `carcasses` mod, so anyone with both mods gets them. Recommended: (a). `carcasses` is MIT and Deer Mod GPLv3, and a layout holds the sizes and texture positions of the deer's model. If the license check shows that is no problem, (b) is open too.
-- **Cuts and loot:** Recommended: the cow's cuts, with the deer's own meat and hide in smaller amounts, and antlers with the head.
+- **Cuts and loot:** Recommended: the cow's cuts, with the deer's own meat and hide in smaller amounts. The antlers likely come off in a cut of their own, allowed before bleeding, by the rule made for [the sheep's wool](carcasses-livestock.md#decisions).
 
 ## Notes
 

@@ -24,7 +24,7 @@ Settled on 2026-12-30. Change them here if the plan changes.
 | Carcass model | Our own part layout and poses for each species, on the vanilla texture layout, coloured by whichever mob texture is loaded. Not the live model, so Entity Model Features and Fresh Animations don't affect it |
 | Drops | Vanilla meat in varying amounts, plus our own items only where vanilla has none: fat, skins, blood, hooves, heads, human and bear meat, and one organ set shared by all species. The pack can swap in Farmer's Delight cuts through loot data. Distinct cuts per species come later |
 | Carcass stack size | 8 to 16, configurable. The default of 16 is our pick within the user's range. Carcasses in different states don't stack together |
-| Room to hang | Two air blocks are required under the hook. The hanging model stays within them |
+| Room to hang | Set for each species: two air blocks under the hook for the cow, others in [carcasses-livestock](carcasses-livestock.md#decisions). The hanging model stays within them |
 | Beef from a cow | A fully cut cow gives 3 to 7 beef before Looting, about 5 on average |
 | Breaking a carcass | At any stage it gives itself back as it is, with the parts already cut off still missing |
 | Prototype bleeding | A hanging cow bleeds for 45 s with drips, and progress is saved. No blood fluid, grate or puddles until after a go |
