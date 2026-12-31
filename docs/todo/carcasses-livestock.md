@@ -4,7 +4,7 @@ Add carcasses for the pig, sheep, chicken, rabbit and polar bear, drawn by the [
 
 - **Feature:** `carcasses` ([doc](../features/carcasses.md))
 - **Added:** 2026-12-30
-- **Progress:** 6/13 (keep in sync with the row in [../TODO.md](../TODO.md))
+- **Progress:** 7/13 (keep in sync with the row in [../TODO.md](../TODO.md))
 
 Part of [replacing Butchery](general-in-house-butchering.md), which holds the [decisions](general-in-house-butchering.md#decisions) and the order of the todos.
 
@@ -41,7 +41,7 @@ Settled on 2026-12-30. Change them here if the plan changes.
 - [x] Sheep: dyed wool as a part of its own, cut off with shears for wool in the right colour, and the sheared sheep under it. A sheep sheared alive starts without `wool`, which the engine has to support. Show the user pictures
 - [ ] Rabbit: one species with every coat, the killer bunny's included. Show the user pictures
 - [ ] Chicken: two-legged layout with wings and feathers. Show the user pictures
-- [ ] Engine: a `hitbox` may be larger than a block, and longer than it is wide. Extra blocks fill the rest: placing, hanging, clicking, breaking, losing the hook, explosions and Carry On treat them and the main block as one
+- [x] Engine: a `hitbox` may be larger than a block, and longer than it is wide. Extra blocks fill the rest: placing, hanging, clicking, breaking, losing the hook, explosions and Carry On treat them and the main block as one
 - [ ] Polar bear: full size, larger than the cow, with extra blocks and bear meat
 - [ ] Test each one in game (kill, hang, bleed, cut, restart), and the frame time of 50 mixed carcasses. Run the headless load test
 - [ ] Show the user every species and stage in game
@@ -150,3 +150,19 @@ Decisions, open questions, dead ends. Newest at the bottom, dated.
   - Inferred: the key for a missing part is `carcass.<namespace>.<path>.without.<part>` (mirrors `starts_without` in the species file, and the keys of looks in `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/CarcassItem.java`).
   - Inferred: with several parts gone, their names show only if each has one, and otherwise `Partly butchered` alone, so a skinned sheep isn't `Shorn` (mirrors "instead of `Partly butchered` when nothing else is gone").
   - Inferred: `Bled out` keeps its own line above it (mirrors `Bled out` and `Partly butchered`, which already show together).
+- 2026-12-31: Step 9, hitboxes larger than a block, built before steps 7 and 8, which wait for the user's verdict on pictures. The format is in the [mod's README](../../mod-src/carcasses/README.md#hitbox), what happens to the blocks in the [feature doc](../features/carcasses.md#larger-than-a-block). A hanging polar bear can't be lifted with Carry On from the floor, as its own block is over 2.5 blocks from the player's feet; the user on that: "leaving it is fine". So `maxDistance` in `config/carryon-common.toml` stays.
+  - Inferred: the third number of a `hitbox` is the length, and two numbers mean what they did (mirrors `hitbox` in `mod-src/carcasses/src/main/resources/data/carcasses/carcasses/cow.json`).
+  - Inferred: at most 48 in each direction, centred on the carcass's block (mirrors `MAX_ROOM` in `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/Species.java`, and the box in `CarcassBlockEntity.java` within which a carcass is drawn).
+  - Inferred: a number out of range gives a warning and is brought into range (mirrors `stack_size` in `Species.java`).
+  - Inferred: a hanging hitbox taller than its room raises the room, with a warning if the key is there (mirrors `limited` in `Species.java`).
+  - Inferred: the ID is `carcasses:carcass_extra`, final once worlds hold it (mirrors "extra, invisible blocks" in the decisions above).
+  - Inferred: its place from the carcass is in the block state, without a block entity (mirrors vanilla's bed and door).
+  - Inferred: hardness, sound, map colour and fluids are the carcass's (mirrors `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/Carcasses.java`).
+  - Inferred: laying one down may replace grass, snow and water, hanging needs air (mirrors vanilla's bed, and `isEmptyBlock` in `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/Hanging.java`).
+  - Inferred: a message for blocks in the way and none for mobs, also with Carry On (mirrors `Hanging.java`).
+  - Inferred: overwriting its own block by command gives no item (mirrors the cow).
+  - Inferred: an extra block taken by anything but a player breaks the carcass, with its item (mirrors "However it is broken" in the feature doc).
+  - Inferred: `/setblock` without room drops the carcass (mirrors the decision above on Carry On without its check, from which it can't be told apart).
+  - Inferred: a carcass that already stands is never taken down for lack of room (mirrors `hanging_room`, which takes nothing down after `/reload`).
+  - Inferred: Carry On's classes are used directly, as an optional mod from Modrinth (mirrors the comment in `mod-src/_template/build.gradle`).
+  - Inferred: no line in the pack's changelog, as players see no change until the polar bear (mirrors steps 3 to 5).

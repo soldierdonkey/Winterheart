@@ -12,6 +12,9 @@ Our own mod `carcasses`, meant to replace Butchery: animals leave carcasses that
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/Carcasses.java`: entry point; registers the block, item and block entity
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/CarcassState.java`: the saved data, used by the block entity and the item
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/CarcassBlock.java`, `CarcassBlockEntity.java`, `CarcassItem.java`, `CarcassPose.java`: the block, its data and its item
+- `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/Hitbox.java`: the space a carcass fills, and each block's share of it
+- `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/CarcassExtraBlock.java`: the invisible block that fills a hitbox larger than a block
+- `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/CarryOnSupport.java`: lets Carry On lift and put down such a carcass; only loaded with that mod
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/Species.java`: the rules of a species, read and checked from its data file
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/SpeciesFiles.java`: loads those files
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/Looks.java`: the looks that a species file names: read from the animal, kept on the carcass, looked up for drawing and loot
@@ -33,12 +36,14 @@ Our own mod `carcasses`, meant to replace Butchery: animals leave carcasses that
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/client/CarcassMesh.java`: the quads, and which of them a state shows
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/client/LayoutLook.java`: a look as a layout draws it: conditions, textures and tints by name
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/client/CarcassRenderer.java`, `CarcassItemRenderer.java`, `ClientSetup.java`: draw the block and the item
+- `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/client/LargeCarcasses.java`: outline, cracks and break particles of a carcass of several blocks
+- `mod-src/carcasses/src/main/resources/data/carryon/tags/blocks/block_blacklist.json`, `mod-src/carcasses/src/main/resources/data/forge/tags/blocks/relocation_not_supported.json`: other mods never move an extra block alone
 - `mod-src/carcasses/src/main/resources/assets/carcasses/carcasses/cow.json`: the cow: joints, both poses, every element
 - `mod-src/carcasses/src/main/resources/assets/carcasses/carcasses/pig.json`: the same for the pig
 - `mod-src/carcasses/src/main/resources/assets/carcasses/carcasses/sheep.json`: the same for the sheep, with its wool
 - `mod-src/carcasses/src/main/resources/assets/carcasses/textures/entity/gore.png`, `gore.json`: shared meat, fat, bone and blood, with one block of tiles for each meat palette, and where each tile is. Generated
 - `mod-src/carcasses/src/main/resources/assets/carcasses/textures/block/carcass.png`: break particles. Generated
-- `mod-src/carcasses/src/main/resources/assets/carcasses/blockstates/carcass.json`, `models/block/carcass.json`, `models/item/carcass.json`, `lang/en_us.json`: particle-only block model, item display, names
+- `mod-src/carcasses/src/main/resources/assets/carcasses/blockstates/carcass.json`, `blockstates/carcass_extra.json`, `models/block/carcass.json`, `models/item/carcass.json`, `lang/en_us.json`: particle-only block model, item display, names
 - `mod-src/carcasses/tools/gen_gore_textures.py`: writes the generated textures
 - `mod-src/carcasses/tools/preview_layout.py`: draws a layout without the game. `--check` measures it against the style guide
 - `mod-src/carcasses/tools/fit_layout.py`: scales a layout to another body, and works out a species' wound points from its pose
@@ -81,7 +86,7 @@ Butchery and Gore Edition are All Rights Reserved. The mod is written from [carc
 
 1. `SpeciesFiles` reads the files when a world loads and on `/reload`, and logs `[Carcasses] loaded N species`. A file with a mistake is logged and skipped, and only that species is affected.
 2. On `OnDatapackSyncEvent` (joining, `/reload`) `Network` sends the text of the files to each player over the channel `carcasses:main`, and their game parses it the same way. It needs the hitbox, the stack size and the tool tags. In single player both sides share the loaded files, so nothing is sent.
-3. `CarcassBlock.getShape` takes the hitbox from the species, and `CarcassItem.getMaxStackSize` the stack size.
+3. The species' `Hitbox` gives the shape of the carcass's block, and of each extra block of a [larger one](#larger-than-a-block), and `CarcassItem.getMaxStackSize` the stack size.
 
 A carcass whose species has no working file keeps its data and can still be placed, broken and picked up. It has the cow's hitbox.
 
@@ -95,9 +100,9 @@ A look is what differs between animals of one species, such as a rabbit's coat. 
 
 ### Block, item and saved data
 
-One block, item and block entity, all `carcasses:carcass`, serve every species: a datapack can't register blocks, and the pack is to add species of its own.
+One block, item and block entity, all `carcasses:carcass`, serve every species: a datapack can't register blocks, and the pack is to add species of its own. A second block, `carcasses:carcass_extra`, fills the rest of a [hitbox larger than a block](#larger-than-a-block). It has no item and no data.
 
-- Block states: `facing` (the side the belly points to) and `pose` (`lying`, `hanging`).
+- Block states: `facing` (the side the belly points to) and `pose` (`lying`, `hanging`). Those of the extra block are `x`, `y` and `z`: its place from the carcass, plus 1, 2 and 1.
 - Saved data, on the block entity and in the item's `BlockEntityTag`:
 
 | Key | Type | Meaning | When missing |
@@ -133,7 +138,32 @@ The animal's switch in `config/Butchery.toml` (`Cow Carcass`, `Pig Carcass`, `Sh
 2. The species' `hanging_room` says how many blocks under the support must be air, the carcass's own included: two for the cow, the pig and the sheep. If they aren't, the action bar says `Needs two free blocks below to hang`, with a text for each number. With an entity in the carcass's own block nothing happens. In both cases the carcass isn't laid against the hook instead.
 3. The block below becomes `pose=hanging` with the item's state. It faces as the support does, or towards the player if the support has no direction.
 
-The blocks below its own stay ordinary air, and room is checked only when hanging, so a blood grate can go there later. A larger `hanging_room` after `/reload` takes nothing down. When the support is gone, the carcass breaks and drops itself. That is checked only when the block above changes, so one placed by command without a hook stays.
+With a hitbox larger than a block, the blocks it reaches beside the carcass must be air too, or the action bar says `Needs more free space around it to hang`. The room is never less than the hitbox takes. Blocks under the hook that the hitbox doesn't reach stay ordinary air, and room is checked only when hanging, so a blood grate can go there later. A larger `hanging_room` after `/reload` takes nothing down. When the support is gone, the carcass breaks and drops itself. That is checked only when the block above changes, so one placed by command without a hook stays.
+
+### Larger than a block
+
+A `hitbox` can be up to 48 pixels in each direction, and longer than it is wide; the format is in the [mod's README](../../mod-src/carcasses/README.md#hitbox). Where it reaches out of the carcass's own block, `CarcassExtraBlock` fills the blocks around: at most one further to each side, and two up or down. No species needs any yet.
+
+**The rule that keeps carcasses from being lost or doubled:** only the carcass's own block ever makes an item, at the moment it goes. An extra block never drops anything and holds no data. Its state says where the carcass is, and `CarcassExtraBlock.carcass` returns it only if one stands there and its hitbox takes in this place. Shape, clicks, breaking and tidying up all ask that one method. An extra block that no carcass claims has no shape, can be replaced like air, and removes itself after a second or, if it wasn't loaded when the carcass went or shrank, on a random tick (about a minute).
+
+| Way in | What happens |
+| --- | --- |
+| By hand | All blocks must be free, or hold something a placed block replaces, such as grass, snow or water. Otherwise nothing is placed and the action bar says `Needs more free space to lie here`. With a mob in the way nothing happens. Other mods see one placing of several blocks, and can undo all of it |
+| By command, a structure or another mod | The extra blocks come on the next tick. Without room the carcass drops itself |
+| Loaded, or after `/reload` | Missing extra blocks are filled in, and those no longer needed go. Where something is in the way, the carcass stays without that block until the next load |
+
+| Way out | What happens |
+| --- | --- |
+| A player breaks any block of it | All of it goes at once. The item, with its state, appears at the block that was broken; none in creative |
+| Its hook goes, or the last cut | As for a small one, and its extra blocks go with it |
+| An extra block goes in another way: explosion, `/setblock`, another mod | The carcass breaks one tick later and drops its item, if it still stands then |
+| Its own block is overwritten by command | All of it goes, without an item |
+
+The tick in between is there because an explosion, `/fill` or `/clone ... move` takes the blocks one after the other: only then is it known whether the carcass goes too.
+
+A click on an extra block is handed on to the carcass, so bleeding and cuts work anywhere, and loot appears in front of the clicked spot. `LargeCarcasses` draws the outline around all of it, the cracks on the carcass, and the bits over all of it. `CarryOnSupport` makes Carry On lift the carcass by any of its blocks, and cancels putting it down where there is no room, so the player goes on carrying it. Placed without that check, as when the player dies, it drops as an item if there is no room. The mod is built against Carry On from Modrinth, but runs without it.
+
+None of this loads a chunk: a neighbour that isn't loaded is left alone and tidied up later.
 
 ### Bleeding
 
@@ -175,7 +205,7 @@ A cut can name another file with `effects`, for example for shearing without blo
 
 ### Breaking
 
-However it is broken (by a player, an explosion, or its hook going), a carcass gives itself back as it is, with what has been cut off still missing. In creative it drops nothing.
+However it is broken (by a player, an explosion, or its hook going), a carcass gives itself back as it is, with what has been cut off still missing. In creative it drops nothing. One that fills several blocks: [Larger than a block](#larger-than-a-block).
 
 ### Stages of the cow
 
@@ -224,7 +254,7 @@ The meat is painted as an unwrapped animal (`skinned_body`), not as repeating ti
 | `bleeding.seconds` | same | 45 | How long it bleeds |
 | `cuts` | same | see file | Order, tools and loot table of each cut |
 | `replaces` | same | beef, cooked beef, leather | What the carcass replaces |
-| `hitbox` | same | see file | Outline and collision when lying and hanging |
+| `hitbox` | same | 16 x 12 lying, 12 x 16 hanging | Outline and collision: width, height and maybe length, each 1 to 48. Over 16, extra blocks fill the rest |
 | `hanging_room` | same | 2, also when missing | Free blocks needed under the hook, 1 to 3 |
 | pig: loot tables | `datapacks/winterheart_carcasses/data/carcasses/loot_tables/pig/` | see files | What each cut of the pig gives |
 | pig: `poses`, `elements`, `palette` | `mod-src/carcasses/src/main/resources/assets/carcasses/carcasses/pig.json` | see file; `pink` | How the pig looks |
@@ -250,6 +280,9 @@ The meat is painted as an unwrapped animal (`skinned_body`), not as repeating ti
 | `before_bleeding` | a cut in a species file | `false` | On: the cut can also be made before the animal has bled out |
 | `effects` | same | `carcasses:default` | Effects file with the sounds and blood of this cut |
 | `cut_break` | an effects file in `data/<namespace>/carcass_effects/` | `true` | Off: cutting doesn't also sound and look like the block breaking |
+| `MOST`, `SIDE`, `HEIGHT` | `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/Hitbox.java` | 48, 1, 2 | Largest side of a hitbox, and how far extra blocks can be from the carcass. They belong together, and `SIDE` and `HEIGHT` set the saved states of the extra block |
+| `LEFTOVER_TICKS` | `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/CarcassExtraBlock.java` | 20 | When a new extra block looks whether a carcass claims it |
+| `carry_on_version` | `mod-src/carcasses/gradle.properties` | `edGQD16r` | Modrinth's ID of the Carry On it is built against (2.1.2.7) |
 | `looks`, `textures`, `tints` | a layout in `assets/<namespace>/carcasses/` | none | Textures and colours by look |
 | `carcasses:look` | a loot table of a cut | none | Loot by look |
 | `KEEP` | `mod-src/carcasses/tools/fit_layout.py` | 2.2 | Sides up to this many pixels aren't scaled |
@@ -265,6 +298,22 @@ The meat is painted as an unwrapped animal (`skinned_body`), not as repeating ti
 
 ## Changes
 
+- 2026-12-31: A `hitbox` can be larger than a block and longer than it is wide; invisible extra blocks fill the rest and count as one with the carcass ([Larger than a block](#larger-than-a-block)). No species needs it yet, so nothing changes for players until the polar bear. Tested in hidden clients with a temporary probe mod, since removed, that pressed the keys (server at 20 ticks a second), in the pack on `Carcass Test` (a copy of a world), with sanity and mob spawns off. Six test species, from 1 to 27 blocks, came from a temporary datapack that is in no repo; one had the size meant for the polar bear, 16 x 16 x 40 lying and 16 x 32 hanging. A script worked out the extra blocks by itself and compared them on both sides, and counted all carcasses before and after each case: standing, on the ground, held and carried:
+  - **Placing:** 22 laid and 18 hung by hand, in all four facings (two for the largest), then taken by their own block or by losing the hook: 3 carcasses before, 3 after, no extra block left.
+  - **Breaking:** at each of 55 extra blocks in survival: one item with its state. At 25 of them in creative: none.
+  - **Every other way out:** stone, air and `/fill` over an extra block, all of it filled with and without `destroy`, its own block overwritten or destroyed, 25 explosions of TNT, two side by side blown up by a creeper, `/clone` with and without `move`, half of one cloned, structures turned and mirrored, one turned on the spot, a lone extra block. Each gave what the tables above say. Water, lava and pistons change nothing.
+  - **Too little room:** glass at each place, laid (14) and hung (12): nothing placed or used, and the right message; the lying ones placed by command dropped themselves. Grass, snow and water are replaced; a torch and a slab aren't. Mobs in the way, two side by side, and another mod that forbids the placing: everything as before.
+  - **Clicks:** the crosshair on both ends of the bear in four facings, and on its lower block when hung: bleeding, cuts, and loot in front of the clicked end. A click on each of 36 extra blocks of the others cut too. Pick block copies the state. A player who walks into it stops at the end of the box.
+  - **Carry On:** lifted by each of 23 blocks and put down with room; with glass in the way the player went on carrying it, saw the message, and could put it down once the glass was gone. Put down as at a death: whole with room, one item with its state without.
+  - **Changed files:** smaller, larger, broken, gone and back, by `/reload`, with carcasses standing there: the extra blocks followed and no carcass was lost. One beside glass stayed without that block. Wrong numbers gave three warnings and three errors, all naming the species.
+  - **Loading:** six across chunk borders were the same after a restart. With only one side of a border loaded, far from the spawn: an extra block whose carcass went disappears later, and one that went is put back, or left out if stone stands there. This found the one fault, now fixed: such a carcass broke, and dropped its item, when its chunk had been loaded for a moment before.
+  - **Seen as one:** outline around the whole box in four facings and hanging, cracks on the carcass while its end is mined and gone after, bits over all of it.
+  - **Cow, pig and sheep as before:** 24 placed and saved with the old jar have the same data and shapes with the new one, and could be cut, broken, carried and dropped from the hook. By hand, hung, broken, blown up and moved with Carry On in four facings, from alive to the last cut in both poses, and the room under the hook: the probe's log is the same with both jars, apart from chance (loot, drips) and timing. So is every vertex, colour and texture, in 100 states. They never get an extra block. With 204 hanging cows a server tick took 1.9 ms, and 2.4 with the old jar (2.1 and 2.3 without cows).
+  - **Without the pack:** a game folder with only this mod and the probe, so also without Carry On: the bear and two others laid, broken, hung on a chain and dropped. No ERROR lines from `carcasses`.
+  - **On a dedicated server**, without players, started from the mod's folder: it loaded, a bear got its extra blocks, and broke into one item when one was taken away.
+  - The mod builds from a clean clone; Gradle fetches Carry On from Modrinth.
+  - Headless run without the probe, on the committed jar (`--world "Carcass Test"`), passed: joined in 25 s, 3 species, 3 layouts and the effects loaded (2 files), 56 ERROR lines, none from `carcasses`.
+  - Not tested: a second player, mobs walking around a large carcass, shaders.
 - 2026-12-31: Sheep leave our carcass, with their wool as a part of its own: shears take it off for wool in its colour, before or after bleeding, and one that was sheared alive has none. The tooltip can name a missing part ([Block, item and saved data](#block-item-and-saved-data)), and says `Shorn`. A cut whose loot comes to zero no longer drops an empty item for a tick. The user approved the look from the previewer's pictures, with a smooth back. Tested in hidden clients with a temporary probe mod, since removed, that pressed the keys (server at 20 ticks a second), in the pack on `Carcass Test` (a copy of a world), with sanity and mob spawns off:
   - **Drops:** 2 sheep of each of the 16 colours left 2 carcasses with that colour's name, and no wool or mutton; 9 sheared alive had `Removed` `wool` and no `Looks`; two named `jeb_` had their real colour. Another 100, by hand, `/kill`, a fall, fire, Looting III, a Farmer's Delight knife and a cleaver, left one carcass each and none of Butchery's. Nothing from 15 lambs and with `doMobLoot` off. Fat from Hardcore Torches still drops. Mutton and wool on the ground stayed. Goats still leave Butchery's.
   - **Shearing, both poses:** shears took the wool, and nothing else, off a fresh, a drained and, hanging, a bleeding one, before and after the head. The skin came off only without wool and head. One shorn while it bled was drained on time, after 700 ticks. They did nothing to one sheared alive. Shearing sent only `entity.sheep.shear`: no blood, no block event.
@@ -442,7 +491,11 @@ The meat is painted as an unwrapped animal (`skinned_body`), not as repeating ti
 - **No `type` in the loot tables:** with `minecraft:block`, `looting_enchant` logs a problem, as blocks have no killer.
 - **Wound points repeat the pose:** they are in the species file, the pose in the layout. After moving a pose, run `fit_layout.py wounds --write`.
 - **Carry On** keeps the pose of a block it lifts, and won't put a hanging carcass down where nothing holds it. The setting in `config/carryon-common.toml` lays it down. It is read at startup only.
-- **The lower half of a hanging carcass can't be clicked:** the head and forelegs hang in the block below, outside the hitbox.
+- **Carry On's reach is measured to the carcass's own block:** 2.5 blocks from the player's feet to its middle. So a carcass that hangs three blocks above the floor can't be lifted from there, whichever block is clicked. It can still be broken and carried as an item.
+- **Overwriting a carcass's own block by command gives no item**, large or small, as with any block. Overwriting one of its extra blocks does.
+- **A missing extra block only comes back when the carcass is loaded again** or after `/reload`, not when what stood in its place goes.
+- **Cracks on a carcass of several blocks aren't seen by other players** when an extra block is mined.
+- **The lower half of a hanging cow, pig or sheep can't be clicked:** the head and forelegs hang in the block below, outside the hitbox.
 - **Everything reaches outside the block:** the cow is about 2.4 blocks long lying, tail included, but its hitbox is one block.
 - **Pieces of a box need `ends`:** a face the piece doesn't share with the whole box is still taken from the whole box, so a piece of a leg shows the hoof's sole.
 - **Many carcasses in view cost frame time:** about 3.3 ms for 50 at cut 2, about as much as 50 living cows, while Butchery's block models cost almost nothing. Every vertex is sent again each frame; a vertex buffer for each state would be the fix.
