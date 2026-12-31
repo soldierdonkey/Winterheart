@@ -4,7 +4,7 @@ Add carcasses for the pig, sheep, chicken, rabbit and polar bear, drawn by the [
 
 - **Feature:** `carcasses` ([doc](../features/carcasses.md))
 - **Added:** 2026-12-30
-- **Progress:** 2/13 (keep in sync with the row in [../TODO.md](../TODO.md))
+- **Progress:** 3/13 (keep in sync with the row in [../TODO.md](../TODO.md))
 
 Part of [replacing Butchery](general-in-house-butchering.md), which holds the [decisions](general-in-house-butchering.md#decisions) and the order of the todos.
 
@@ -33,7 +33,7 @@ Settled on 2026-12-30. Change them here if the plan changes.
 
 - [x] Add a script that scales the cow's layout to a new body and works out the wound points from the pose. Both were hand work in the pig test
 - [x] Pig: start from the approved `pig.json` layout ([carcasses](../features/carcasses.md#changes)), and add the species file, loot, tag and name. Turn off its Butchery carcass in `config/Butchery.toml`, here and for each animal below
-- [ ] Engine: read the looks named in the species file from the animal when it dies, and save them on the carcass. Let the layout pick a texture by look, and an element use a second texture and a tint. Let loot depend on a look
+- [x] Engine: read the looks named in the species file from the animal when it dies, and save them on the carcass. Let the layout pick a texture by look, and an element use a second texture and a tint. Let loot depend on a look
 - [ ] Engine: a cut can be allowed before bleeding
 - [ ] Engine: a species can set the free room it needs under a hook, now fixed at two blocks
 - [ ] Sheep: dyed wool as a part of its own, cut off with shears for wool in the right colour, and the sheared sheep under it. A sheep sheared alive starts without `wool`, which the engine has to support. Show the user pictures
@@ -89,3 +89,15 @@ Decisions, open questions, dead ends. Newest at the bottom, dated.
   - Inferred: `#carcasses:pig` holds only `minecraft:pig` (mirrors `mod-src/carcasses/src/main/resources/data/carcasses/tags/entity_types/cow.json`).
   - Inferred: the name is "Pig Carcass" (mirrors `mod-src/carcasses/src/main/resources/assets/carcasses/lang/en_us.json`).
   - Inferred: the unreleased changelog lines now name both animals instead of getting new ones (mirrors rule 6 in `AGENTS.md`: one unreleased section, and nothing is released yet).
+- 2026-12-31: Step 3, the looks. The format is in the [mod's README](../../mod-src/carcasses/README.md#looks):
+  - Inferred: the saved key is `Looks`, a compound of strings (mirrors `Removed` and the other keys in `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/CarcassState.java`).
+  - Inferred: the default look is written too, so a later change of `default` doesn't recolour old carcasses. A missing one is filled in when the carcass is picked or broken (mirrors "placed and picked" in `docs/features/carcasses.md`, "Block, item and saved data").
+  - Inferred: unknown names are kept and count as the default (mirrors "Unknown names are kept" for `Removed` there).
+  - Inferred: a look can name a `part` and is forgotten with it, so shorn sheep of every colour stack (mirrors `CarcassState.toItem`, which makes equal carcasses equal items).
+  - Inferred: `starts_without` in the species file writes `Removed`, and was made in this step (mirrors the decision on wool above: "leaves a carcass with `wool` already gone").
+  - Inferred: `nbt` is a path, and `id` is added to what can be read (mirrors vanilla's `/data` command).
+  - Inferred: two creative tab entries a species, with the default looks (mirrors `addToTab` in `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/Carcasses.java`).
+  - Inferred: the tooltip names a look only if the language file has a name for it (mirrors `appendHoverText` in `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/CarcassItem.java`, which tells apart stacks that look alike).
+  - Inferred: a layout lists its `looks`, so that mistakes are found (mirrors `parts` in the layouts). A name it doesn't list is drawn as the first one, with one warning (mirrors the warning for a missing layout in `CarcassLayouts.java`).
+  - Inferred: the loot condition `carcasses:look` takes several looks at once (mirrors `properties` of vanilla's `block_state_property`).
+  - Inferred: the network version stays `"1"`, as the packet has the same form and nothing is released yet.

@@ -14,6 +14,8 @@ Our own mod `carcasses`, meant to replace Butchery: animals leave carcasses that
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/CarcassBlock.java`, `CarcassBlockEntity.java`, `CarcassItem.java`, `CarcassPose.java`: the block, its data and its item
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/Species.java`: the rules of a species, read and checked from its data file
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/SpeciesFiles.java`: loads those files
+- `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/Looks.java`: the looks that a species file names: read from the animal, kept on the carcass, looked up for drawing and loot
+- `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/LookCondition.java`: the loot condition `carcasses:look`
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/Hanging.java`: hangs a carcass from a hook, rope or chain
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/CarcassEffects.java`: loads the effects file; plays the sounds and blood
 - `mod-src/carcasses/src/main/resources/data/carcasses/carcass_effects/default.json`: those sounds and blood
@@ -28,6 +30,7 @@ Our own mod `carcasses`, meant to replace Butchery: animals leave carcasses that
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/client/CarcassLayouts.java`: loads the layout files
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/client/CarcassLayout.java`: reads one layout and turns it into a mesh
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/client/CarcassMesh.java`: the quads, and which of them a state shows
+- `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/client/LayoutLook.java`: a look as a layout draws it: conditions, textures and tints by name
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/client/CarcassRenderer.java`, `CarcassItemRenderer.java`, `ClientSetup.java`: draw the block and the item
 - `mod-src/carcasses/src/main/resources/assets/carcasses/carcasses/cow.json`: the cow: joints, both poses, every element
 - `mod-src/carcasses/src/main/resources/assets/carcasses/carcasses/pig.json`: the same for the pig
@@ -77,6 +80,14 @@ Butchery and Gore Edition are All Rights Reserved. The mod is written from [carc
 
 A carcass whose species has no working file keeps its data and can still be placed, broken and picked up. It has the cow's hitbox.
 
+### Looks
+
+A look is what differs between animals of one species, such as a rabbit's coat. The species file says in `looks` which NBT value to read, what to call each result, and the default; `starts_without` says which parts an animal may have lost alive. The format is in the [mod's README](../../mod-src/carcasses/README.md#looks). No species uses them yet.
+
+1. When the animal dies, `AnimalDrops` asks `Looks.fresh`, which saves the animal to NBT (`NbtPredicate.getEntityTagToCompare`, plus its `id`), reads the paths and writes the names into the carcass's `Looks`. For a species without looks the animal isn't saved. A value without a name gives the default and one warning.
+2. `Looks.of` says what a look of a carcass is. Drawing, loot and tooltip all ask it, so they agree: the default when the name is missing or unknown, and nothing once the look's `part` is gone.
+3. `CarcassState.toItem` makes every item, so kills, pick block, breaking and the creative tab treat looks the same: the default is filled in, and a look whose `part` is gone is left out.
+
 ### Block, item and saved data
 
 One block, item and block entity, all `carcasses:carcass`, serve every species: a datapack can't register blocks, and the pack is to add species of its own.
@@ -90,12 +101,15 @@ One block, item and block entity, all `carcasses:carcass`, serve every species: 
 | `Drained` | boolean | It has bled out | false |
 | `Bleed` | int | Ticks it has been bleeding. Only while it bleeds | 0 |
 | `Removed` | list of strings | Parts cut off. Unknown names are kept | none |
+| `Looks` | compound of strings | Looks of this animal by name, such as `wool`: `red`. Unknown ones are kept | the species' defaults |
 
 These names are final: worlds will hold them. `Order` is reserved for a later step. What hasn't started isn't written. The block entity always writes `Species`, because Forge ignores an update packet without data.
 
 The item stacks to the species' `stack_size`; carcasses in different states don't stack together. An untouched cow has no tag as an item, so one from pick block stacks with one from a recipe, a loot table or a plain `/give`. `Removed` is written in alphabetical order, so the order of cutting doesn't matter either. Two things can differ: a `/give` that spells out the default values, and creative Ctrl + pick block, which copies all the block's data. Those make their own stack until the carcass is placed and picked.
 
-Placed by hand, a carcass lies, faces the player and keeps the item's state. Pick block copies the state. The tooltip says `Bled out` or `Partly butchered`. A fresh and a drained carcass of each species are in the creative Food & Drinks tab.
+Carcasses with different looks don't stack. The default is written too, so changing it later doesn't change the carcasses there are; one without `Looks` gets the default when it is broken or picked. A look with a `part` isn't written once that part is gone, so shorn sheep of every colour would stack.
+
+Placed by hand, a carcass lies, faces the player and keeps the item's state. Pick block copies the state. The tooltip says `Bled out` or `Partly butchered`, and names a look if the language file has `carcass.<namespace>.<path>.<look>.<name>`. A fresh and a drained carcass of each species, with the default looks, are in the creative Food & Drinks tab.
 
 ### Drops of the animal
 
@@ -127,7 +141,7 @@ A half-bled carcass that is taken down or laid down is fresh again.
 Works on a drained carcass, or at once if the species doesn't bleed, the same in both poses. One click with the main hand makes one cut:
 
 1. The possible cuts are those whose `after` parts are gone and whose tool is held; a random one is made. The cow's lists leave one at a time.
-2. Its loot table is rolled once, with the position, block, tool and player, so vanilla's `looting_enchant` works. There is no `this` entity, so loot that other mods add to cows isn't added. If the table is missing, an error is logged and nothing is cut.
+2. Its loot table is rolled once, with the position, block, tool and player, so vanilla's `looting_enchant` works. There is no `this` entity, so loot that other mods add to cows isn't added. The condition `carcasses:look` makes loot depend on a [look](#looks). If the table is missing, an error is logged and nothing is cut.
 3. The tool loses 1 durability, not in creative. The loot appears in front of the clicked spot, with a 10-tick pickup delay.
 4. The parts are added to `Removed`. When all are gone, so is the block.
 
@@ -160,7 +174,8 @@ The hanging cow reaches 15.8 pixels below its block and the pig 11, so both fit 
 
 1. `CarcassLayouts` reads every `assets/<namespace>/carcasses/<path>.json` on a resource reload, with `gore.json`, and logs `[Carcasses] loaded N carcass layouts`. The format is in the [mod's README](../../mod-src/carcasses/README.md#drawing-carcasses).
 2. `CarcassLayout` bakes each pose into quads in block space. `CarcassMesh` keeps the condition of each group of quads.
-3. The renderer turns the mesh to `facing` and draws the quads whose condition holds: first those with the mob's texture, then those with `gore.png`.
+3. The renderer turns the mesh to `facing` and draws the quads whose condition holds: first those with the mob's texture, then those with each of the layout's further `textures`, then those with `gore.png`. Each texture that shows is one draw call for each carcass.
+4. A texture can depend on a [look](#looks), and so can a `tint`, which is multiplied into the vertex colours, and whether an element shows (`when`). A name that the layout doesn't list is drawn as its first one, with one warning until the next reload.
 
 The mob's texture is bound by name each frame, so whichever texture of the animal is loaded shows, at any resolution. A species without a layout isn't drawn, and one warning is logged. One without a `hanging` pose is drawn lying.
 
@@ -192,6 +207,10 @@ The meat is painted as an unwrapped animal (`skinned_body`), not as repeating ti
 | pig: `replaces` | same | pork, cooked pork | What the carcass replaces |
 | pig: `hitbox` | same | 16 x 10 lying, 10 x 16 hanging | Outline and collision |
 | pig: `stack_size`, `cuts` | same | 16, see file | As for the cow |
+| `looks` | a species file in `data/<namespace>/carcasses/` | none; the cow and the pig have none | Which saved values of the animal the carcass keeps, their names and the default |
+| `starts_without` | same | none | Parts an animal may have lost alive |
+| `looks`, `textures`, `tints` | a layout in `assets/<namespace>/carcasses/` | none | Textures and colours by look |
+| `carcasses:look` | a loot table of a cut | none | Loot by look |
 | `KEEP` | `mod-src/carcasses/tools/fit_layout.py` | 2.2 | Sides up to this many pixels aren't scaled |
 | `RIB_PITCH` | same | 1.65 | Distance between ribs, and so their number |
 | `NARROW`, `NARROW_STEP`, `NARROW_INSET` | same | 11, 1.05, 0.3 | Below this body width, the largest step between shells and the largest inset |
@@ -200,6 +219,21 @@ The meat is painted as an unwrapped animal (`skinned_body`), not as repeating ti
 
 ## Changes
 
+- 2026-12-31: Species files can name the looks of an animal ([Looks](#looks)): read when it dies, saved in `Looks`, and used by layouts (texture, tint, `when`) and loot (`carcasses:look`). No species uses them yet, so nothing changes for players. Tested in hidden clients with a temporary probe mod, since removed (server at 20 ticks a second), in the pack on `Carcass Test` (a copy of a world), with sanity and mob spawns off. Two test species stood in for `minecraft:sheep` and `minecraft:rabbit`, from a temporary datapack and resource pack that are in no repo:
+  - **Cow and pig as before:** every vertex, colour and texture that their meshes give, in 64 states (fresh, bleeding, drained, each stage and each part gone alone, both poses), is the same with the old and the new jar. So are the creative tab and the data of all stages. Carcasses and a chest of carcass items saved with the old jar loaded the same. A given, a killed and a broken cow made one stack of 3 without a tag. 60 of each cut up, 30 a pose, 10 of those with Looting III: the items and ranges of the table above.
+  - **When it dies:** one sheep of each of the 16 colours and one rabbit of each of the 7 types (99 is the killer bunny) left a carcass with the right name. A sheep named `jeb_` and a rabbit named `Toast` kept their real ones. Two red sheep sheared alive had `Removed` `wool` and no `Looks`. 2 lambs and 2 young rabbits left nothing. A type without a name, and a typo in `nbt`, gave the default and one warning for two kills. Paths were read from other animals: `VillagerData.profession` (text), and `id`, `Tame` and a fraction (`FallDistance`) as three looks of one species for a horse and a donkey.
+  - **Stacks:** 3 reds in one stack (two killed, one broken), beside a stack of 2 whites (one killed, one placed without `Looks`). A shorn red, a shorn white and a red sheared alive: one stack of 3.
+  - **Moving a red one:** hung, broken, laid down, lifted and put down with Carry On, copied with pick block: still red on both sides. Four with `Looks`, an unknown name or none were the same after a restart.
+  - **Lost names:** `teal`, and a colour taken out of the species file, were drawn as the default and kept in the data; the colour was back once the file named it again. A name that only the layout lacks gave one warning. Without the species file it was still drawn in its colour.
+  - **Drawing:** 16 colours and 7 coats looked at in both poses beside the living animals: the same colours. The 16 tints equal what the game works out for wool. Order hide, wool, meat, and only the wool is tinted. A 128 x 64 texture of the wool and of a rabbit fitted. The items were looked at in the inventory.
+  - **Loot:** 48 sheep each of red, black and without `Looks`: 1 to 3 wool of that colour (white without), never another. 48 rabbits each of `evil`, `brown` and without: a rabbit's foot from `evil` only. Vanilla's `location_check` on `Looks` worked beside it. The table rolled without a carcass gave nothing and no error.
+  - **Mistakes:** nine species files and eight layouts with one each were skipped, each with one line that says what is wrong; the others loaded.
+  - **Species files read again from the text that a server sends**, on one machine: kills, data and drawing were the same.
+  - **Frame time**, a first look: median of 5 s in three rounds, window hidden, vsync off, 50 fresh ones lying in view. Empty 7.7, 8.0 and 7.4 ms. More than empty: pigs 1.8, 1.8 and 2.0 ms, test sheep in 16 colours 2.4, 2.0 and 2.0, test rabbits in 7 coats 2.0, 2.4 and 1.7.
+  - **Without the pack:** a game folder with only this mod and the probe: the same kills, and loot of both species in both poses. One click at the very start of the first loot run did nothing, which put the cuts of the first two sheep out of step; the 36 red sheep of a second run had no such problem. No ERROR lines.
+  - In the previewer, cow and pig are pixel for pixel the same as before at all stages, and `wounds --check` finds nothing for either. `--check` finds the cow's four known overlaps and nothing in the pig.
+  - Headless run without the probe, on the committed jar (`--world "Carcass Test"`), passed: joined in 26 s, 2 species, 2 layouts and the effects loaded, 56 ERROR lines, none from `carcasses`.
+  - Not tested: a dedicated server and a second player, so the species files over a real connection; shaders.
 - 2026-12-30: Pigs leave our carcass; `Pig Carcass` in `config/Butchery.toml` is off. Only data was added: a species file, five loot tables here and in the datapack, a tag and a name for the layout that was already there. Tested in hidden clients with a temporary probe mod, since removed, that pressed the keys (server at 20 ticks a second), in the pack on `Carcass Test` (a copy of a world):
   - **Drops:** 103 adult pigs, one at a time: 20 killed by the player, 20 with a Farmer's Delight knife, 10 with that knife while on fire, 10 each with Looting III, with a cleaver, on fire, by `/kill` and by falling, and 3 with a saddle. 1 carcass each, no pork, cooked pork or Butchery carcass. The saddles dropped, and the knife gave ham from 6 of 20 and smoked ham from 4 of 10. 10 piglets, and 5 pigs with `doMobLoot` off: nothing. 5 cows left our carcass, 5 calves nothing, 5 sheep Butchery's. 5 pork and 5 cooked pork on the ground stayed.
   - **From a living pig to the last cut**, in survival, in both poses: a cleaver did nothing to a lying one; hung, it had `Bleed` 660 shortly before the end and was drained after 700 ticks; then head, skin, cuts 1 to 3, one a click, and the block was gone. The drips and sprays came from the wound points of the species file.
@@ -321,4 +355,6 @@ The meat is painted as an unwrapped animal (`skinned_body`), not as repeating ti
 - **Pieces of a box need `ends`:** a face the piece doesn't share with the whole box is still taken from the whole box, so a piece of a leg shows the hoof's sole.
 - **Many carcasses in view cost frame time:** about 3.3 ms for 50 at cut 2, about as much as 50 living cows, while Butchery's block models cost almost nothing. Every vertex is sent again each frame; a vertex buffer for each state would be the fix.
 - **A copied layout is mostly new numbers:** for a pig, nearly every box and all 11 wound points changed. `fit_layout.py` does most of it. The gore tiles and the skinned painting fitted as they are.
+- **Names of looks are final** once a world has carcasses with them: a renamed one counts as the default. Changing `default` only affects carcasses without `Looks`.
+- **A mistyped name in a `carcasses:look` condition gives no error**, it just never holds. Loot tables and species files load independently.
 - **Same maths twice:** `CarcassLayout.java` and `preview_layout.py` must change together.
