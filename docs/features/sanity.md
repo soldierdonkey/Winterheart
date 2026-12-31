@@ -26,10 +26,11 @@ Winterheart's glue around the Sanity Dimension mod (`sanitydim`): a Java API for
 
 ## Changes
 
+- 2026-12-30: `SanityCapMixin` also keeps the saved value of a player who is loaded while sanity is off. See [test-utils](test-utils.md#changes).
 - 2026-12-30: The sanity systems can be turned off for tests. See [test-utils](test-utils.md#changes).
 - 2026-11-22: Ported `sanity_despawn.js` to Java (`SanityDespawn`) and added the shared `Sanity`/`Temperature`/`Cmd`/`Titles`/`Scheduler`/`Rand` API to the core mod, matching `helper_functions.js`. Step 3 of the closed todo `general-kubejs-removal`. Tested: headless run. `Sanity.get` and `Temperature.get/getAmbient` returned the same values as the JS getters on the joined player (100 / 26 / 0), `Sanity.set` and `Temperature.set` took effect (5.0 and 20 read back). The despawn handler's event wiring was confirmed (it received the server tick event), but its despawn path was **not** confirmed: mobs added in a probe at login aren't visible to `getAllEntities()` yet, and the hidden headless client ticks the server only a few times per run (see the run-pack doc).
 
 ## Gotchas
 
-- Sanity reads and writes depend on the capability's NBT layout and the `/sanity set` command of `sanitydim-mc1.20-1.1.0`. A mod update can break them silently. `SanityCapMixin` needs `getSanity()` and `setSanity(float)` of `croissantnova.sanitydim.capability.Sanity`: if one is renamed, the game fails to load the class with a mixin error.
+- Sanity reads and writes depend on the capability's NBT layout and the `/sanity set` command of `sanitydim-mc1.20-1.1.0`. A mod update can break them silently. `SanityCapMixin` needs `getSanity()`, `setSanity(float)`, `deserializeNBT(CompoundTag)` and the field `m_sanityVal` of `croissantnova.sanitydim.capability.Sanity`: if one is renamed, the game fails to load the class with a mixin error.
 - `SanityJS` (a KubeJS addon) was removed from `mods/` together with KubeJS: nothing used it.
