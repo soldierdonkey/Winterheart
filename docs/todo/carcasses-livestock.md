@@ -4,7 +4,7 @@ Add carcasses for the pig, sheep, chicken, rabbit and polar bear, drawn by the [
 
 - **Feature:** `carcasses` ([doc](../features/carcasses.md))
 - **Added:** 2026-12-30
-- **Progress:** 4/13 (keep in sync with the row in [../TODO.md](../TODO.md))
+- **Progress:** 5/13 (keep in sync with the row in [../TODO.md](../TODO.md))
 
 Part of [replacing Butchery](general-in-house-butchering.md), which holds the [decisions](general-in-house-butchering.md#decisions) and the order of the todos.
 
@@ -35,7 +35,7 @@ Settled on 2026-12-30. Change them here if the plan changes.
 - [x] Pig: start from the approved `pig.json` layout ([carcasses](../features/carcasses.md#changes)), and add the species file, loot, tag and name. Turn off its Butchery carcass in `config/Butchery.toml`, here and for each animal below
 - [x] Engine: read the looks named in the species file from the animal when it dies, and save them on the carcass. Let the layout pick a texture by look, and an element use a second texture and a tint. Let loot depend on a look
 - [x] Engine: a cut can be allowed before bleeding
-- [ ] Engine: a species can set the free room it needs under a hook, now fixed at two blocks
+- [x] Engine: a species can set the free room it needs under a hook, now fixed at two blocks
 - [ ] Sheep: dyed wool as a part of its own, cut off with shears for wool in the right colour, and the sheared sheep under it. A sheep sheared alive starts without `wool`, which the engine has to support. Show the user pictures
 - [ ] Rabbit: one species with every coat, the killer bunny's included. Show the user pictures
 - [ ] Chicken: two-legged layout with wings and feathers. Show the user pictures
@@ -123,3 +123,15 @@ Decisions, open questions, dead ends. Newest at the bottom, dated.
   - Inferred: the neck rules are in the style guide's checklist, not in `preview_layout.py --check`, as birds and people need other ones (mirrors the checklist's lines on slack, also measured by hand).
   - Inferred: birds and people get short necks too, in the guide's provisional rules (the user's comment was about every animal drawn from now on).
   - Inferred: no new changelog line (mirrors step 2, which kept one unreleased line for the cow and the pig).
+- 2026-12-31: Step 5, the room under a hook. The format is in the [mod's README](../../mod-src/carcasses/README.md#species-files), what a click does in the [feature doc](../features/carcasses.md#hanging):
+  - Inferred: the key is `hanging_room` and counts blocks from the hook, the carcass's own included (mirrors "Free blocks under the hook" in the decisions above, and `stack_size` in `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/Species.java`).
+  - Inferred: without the key it is 2 (mirrors the value that was fixed in `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/Hanging.java`).
+  - Inferred: the cow and the pig name it although it is the default (mirrors `stack_size` in `mod-src/carcasses/src/main/resources/data/carcasses/carcasses/cow.json`).
+  - Inferred: 3 is the most (mirrors the polar bear in the decisions above, and the box in `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/CarcassBlockEntity.java` within which a carcass is drawn).
+  - Inferred: a number out of range gives a warning and is brought into range (mirrors `stack_size` in `Species.java`).
+  - Inferred: on a species that can't hang, the key gives a warning (mirrors `before_bleeding`, which warns where it can do nothing).
+  - Inferred: a species that can't hang, or has no working file, still gives no message (current behaviour of `Hanging.java` kept).
+  - Inferred: one text in the language file for each number (mirrors the names of looks in `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/CarcassItem.java`, whose keys end in the value).
+  - Inferred: `preview_layout.py --check` finds the species file by the layout's name, and `--room` stands in while there is none (mirrors the mod's README: a layout has the name of its species file).
+  - Inferred: the network version stays `"1"`, and the pack's changelog gets no line, as players see no change until the rabbit (mirrors steps 3 and 4).
+- 2026-12-31: With step 5, `fit_layout.py scale` got two things that the review of the pig's neck asked for. Inferred: it lengthens a neck that would end short of the shoulder, and only warns of a hanging head that is turned too far, as turning it is hand work (mirrors `mod-src/carcasses/STYLE.md`, "Working method").

@@ -38,3 +38,4 @@ Paths this todo is expected to touch (repo-relative, in backticks).
 Decisions, open questions, dead ends. Newest at the bottom, dated.
 
 - 2026-12-30: Split from the overview's side systems. Clean room: [carcass-butchering](../features/carcass-butchering.md) covers bleeding and the grate, but not hook placement, hammers or skulls. Write those from watching the game, not the jar.
+- 2026-12-31: Room under a hook is checked only when hanging, and every block counts as in the way ([carcasses](../features/carcasses.md#hanging)). A blood grate that stays in the second block under a hook would keep the next cow from being hung, so the check in `Hanging.java` has to let it through.

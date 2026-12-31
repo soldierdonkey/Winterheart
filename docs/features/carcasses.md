@@ -72,7 +72,7 @@ Butchery and Gore Edition are All Rights Reserved. The mod is written from [carc
 
 ### Species data
 
-`data/<namespace>/carcasses/<path>.json` holds the rules of species `<namespace>:<path>`: which entity leaves the carcass, what it replaces, stack size, hitbox, bleeding and cuts. The format is in the [mod's README](../../mod-src/carcasses/README.md#species-files). No rule of an animal is in Java.
+`data/<namespace>/carcasses/<path>.json` holds the rules of species `<namespace>:<path>`: which entity leaves the carcass, what it replaces, stack size, hitbox, room to hang, bleeding and cuts. The format is in the [mod's README](../../mod-src/carcasses/README.md#species-files). No rule of an animal is in Java.
 
 1. `SpeciesFiles` reads the files when a world loads and on `/reload`, and logs `[Carcasses] loaded N species`. A file with a mistake is logged and skipped, and only that species is affected.
 2. On `OnDatapackSyncEvent` (joining, `/reload`) `Network` sends the text of the files to each player over the channel `carcasses:main`, and their game parses it the same way. It needs the hitbox, the stack size and the tool tags. In single player both sides share the loaded files, so nothing is sent.
@@ -125,10 +125,10 @@ The animal's switch in `config/Butchery.toml` (`Cow Carcass`, `Pig Carcass`) mus
 ### Hanging
 
 1. `CarcassItem.onItemUseFirst` runs before the clicked block's own `use`, as Butchery's hook may answer every click itself. It acts only on a block in `#carcasses:hanging_supports`, when not sneaking, with either hand.
-2. The two blocks under the support must be air. If they aren't, the action bar says `Needs two free blocks below to hang`. With an entity in the way nothing happens. In both cases the carcass isn't laid against the hook instead.
+2. The species' `hanging_room` says how many blocks under the support must be air, the carcass's own included: two for the cow and the pig. If they aren't, the action bar says `Needs two free blocks below to hang`, with a text for each number. With an entity in the carcass's own block nothing happens. In both cases the carcass isn't laid against the hook instead.
 3. The block below becomes `pose=hanging` with the item's state. It faces as the support does, or towards the player if the support has no direction.
 
-The second block stays ordinary air, and room is checked only when hanging, so a blood grate can go there later. When the support is gone, the carcass breaks and drops itself. That is checked only when the block above changes, so one placed by command without a hook stays.
+The blocks below its own stay ordinary air, and room is checked only when hanging, so a blood grate can go there later. A larger `hanging_room` after `/reload` takes nothing down. When the support is gone, the carcass breaks and drops itself. That is checked only when the block above changes, so one placed by command without a hook stays.
 
 ### Bleeding
 
@@ -187,7 +187,7 @@ Parts: `head`, `skin`, `right_foreleg`, `left_foreleg`, `shoulder`, `middle`, `r
 
 The pig has the same parts and stages.
 
-The hanging cow reaches 15.8 pixels below its block and the pig 9, so both fit in two blocks under a hook.
+The hanging cow reaches 15.8 pixels below its block and the pig 9, so both fit in their two blocks (`hanging_room`). `preview_layout.py --check` holds a layout to the room of its species.
 
 ### Drawing
 
@@ -220,11 +220,13 @@ The meat is painted as an unwrapped animal (`skinned_body`), not as repeating ti
 | `cuts` | same | see file | Order, tools and loot table of each cut |
 | `replaces` | same | beef, cooked beef, leather | What the carcass replaces |
 | `hitbox` | same | see file | Outline and collision when lying and hanging |
+| `hanging_room` | same | 2, also when missing | Free blocks needed under the hook, 1 to 3 |
 | pig: loot tables | `datapacks/winterheart_carcasses/data/carcasses/loot_tables/pig/` | see files | What each cut of the pig gives |
 | pig: `poses`, `elements`, `palette` | `mod-src/carcasses/src/main/resources/assets/carcasses/carcasses/pig.json` | see file; `pink` | How the pig looks |
 | pig: `bleeding.seconds` | `mod-src/carcasses/src/main/resources/data/carcasses/carcasses/pig.json` | 35 | How long it bleeds |
 | pig: `replaces` | same | pork, cooked pork | What the carcass replaces |
 | pig: `hitbox` | same | 16 x 10 lying, 10 x 16 hanging | Outline and collision |
+| pig: `hanging_room` | same | 2 | Free blocks needed under the hook |
 | pig: `stack_size`, `cuts` | same | 16, see file | As for the cow |
 | `looks` | a species file in `data/<namespace>/carcasses/` | none; the cow and the pig have none | Which saved values of the animal the carcass keeps, their names and the default |
 | `starts_without` | same | none | Parts an animal may have lost alive |
@@ -239,11 +241,24 @@ The meat is painted as an unwrapped animal (`skinned_body`), not as repeating ti
 | `NECK_OUT`, `NECK_LEAST` | same | 0.3, 1 | Length of a scaled neck: how far out the head stands |
 | `NECK_WIDTH`, `NECK_DEPTH` | same | see file | Thickness of a scaled neck, from the head and the shoulder |
 | `NECK_REACH` | same | 10 | Largest turn, in degrees, that brings a scaled neck to the floor |
+| `NECK_IN` | same | 2 | Least that a scaled neck reaches into the shoulder |
+| `HEAD_TURN`, `LONG_NECK_TURN`, `LONG_NECK` | same | 16, 35, 2 | Turn of the hanging head, in degrees, above which `scale` warns; the second when the head stands this far out |
 | `OUT` | same | 0.3 | How far the bleeding wound lies in front of the throat |
 | `--tolerance` | same | 1 | How far, in pixels, a wound may be from the computed point |
 
 ## Changes
 
+- 2026-12-31: A species sets how many free blocks it needs under a hook, 1 to 3 (`hanging_room`, [Hanging](#hanging)). The cow and the pig need two, as before, so nothing changes for players until an animal needs another number. Tested in hidden clients with a temporary probe mod, since removed, that pressed the use key (server at 20 ticks a second), in the pack on `Carcass Test` (a copy of a world), with sanity and mob spawns off. The other numbers came from test species in a temporary datapack that is in no repo:
+  - **Each number, in both directions:** a block of stone at 1, 2, 3 and 4 blocks under the hook, and none. A species that needs 1, 2 or 3 blocks, and one without the key (2), hung only with the stone further down than that. Otherwise no block was placed, no item was used, and the message named the right number. For 3 also with cobwebs.
+  - **Cow and pig as before:** the same distances, a cobweb and cave air in the second block, a pig in the carcass's own block (nothing happens) and one below it (it hangs), Butchery's rope, and a species without a file. The probe's log is the same with the old and the new jar.
+  - **Only when hanging:** one that needs 3 stayed when its lower blocks were filled, and one that needs 1 when a reload made it 3; the next one was then refused. With the hook gone it dropped as one item.
+  - **Mistakes:** 0, 4 and 2.5 gave one warning each and worked as 1, 3 and 2. The key on a species that can't hang gave a warning. The text `"2"` skipped that species with one line. A `stack_size` of 3 still warns and becomes 8.
+  - **Species files read again from the text that a server sends**, on one machine: the same for 1 and 3.
+  - **Without the pack:** a game folder with only this mod and the probe, on a chain: cow, pig, 1 and 3 did the same. No ERROR lines.
+  - **`preview_layout.py --check`** takes the room from the species file or `--room`. The sheets of the cow and the pig are the same files as before, and so is what it finds: the cow's four known overlaps, nothing in the pig. With `--room 1` both fail. A scaled draft of the polar bear, 20.3 below its block, fails with 2 and fits with 3.
+  - **`fit_layout.py scale`** lengthens a neck that would end short of the shoulder, and warns of a hanging head that is turned too far for its neck. The cow and the pig at their own size and the style guide's sheep come out the same as before. A body 9 wide with a head 2 off it has no hole at the shoulder any more.
+  - Headless run without the probe, on the committed jar (`--world "Carcass Test"`), passed: joined in 25 s, 2 species, 2 layouts and the effects loaded, 56 ERROR lines, none from `carcasses`.
+  - Not tested: a dedicated server and a second player; how an animal that needs 1 or 3 blocks looks when it hangs, as none is drawn yet.
 - 2026-12-31: The pig has a short, thick neck; before, it was long and thin. Lying, its head no longer sticks out as far; hanging, its snout points down. The [style guide](../../mod-src/carcasses/STYLE.md#the-neck) has rules for necks, and `fit_layout.py scale` follows them (new option `--head-gap`). No code changed, and the cow is as before:
   - **In the previewer**, with vanilla's and Fresh Animations' texture: `--check --floor` finds nothing in the pig, at all stages in both poses. Each part gone alone, with and without the skin, looked at. `wounds --check` finds nothing for the pig and the cow. Lying, the pig ends at x 16.6 (was 18.4); its trunk and `hitbox` didn't move.
   - **`fit_layout.py scale`:** the cow and the pig scaled to their own size come out the same, to one decimal. A sheep from the style guide's command gets a neck of 6.6 x 4.7, with the head 1 out.
@@ -401,4 +416,4 @@ The meat is painted as an unwrapped animal (`skinned_body`), not as repeating ti
 - **A copied layout is mostly new numbers:** for a pig, nearly every box and all 11 wound points changed. `fit_layout.py` does most of it. The gore tiles and the skinned painting fitted as they are.
 - **Names of looks are final** once a world has carcasses with them: a renamed one counts as the default. Changing `default` only affects carcasses without `Looks`.
 - **A mistyped name in a `carcasses:look` condition gives no error**, it just never holds. Loot tables and species files load independently.
-- **Same maths twice:** `CarcassLayout.java` and `preview_layout.py` must change together.
+- **Same maths twice:** `CarcassLayout.java` and `preview_layout.py` must change together. So must the limits of `hanging_room`, which are in `Species.java` and `preview_layout.py`.

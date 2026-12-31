@@ -36,3 +36,4 @@ Paths this todo is expected to touch (repo-relative, in backticks).
 Decisions, open questions, dead ends. Newest at the bottom, dated.
 
 - 2026-12-30: Split from the overview. Committed, but after Butchery is gone; until then hostiles have vanilla drops. Needs [carcasses-humanoids](carcasses-humanoids.md) for the zombie layout.
+- 2026-12-31: `hanging_room` goes up to 3 ([carcasses](../features/carcasses.md#hanging)). An enderman hung by the ankles would reach about 26 pixels below its block with the head and 48 with straight arms (estimated from the model's sizes), so it needs bent arms, a fourth block (`Species.MAX_ROOM` says what else to change) or no hanging.
