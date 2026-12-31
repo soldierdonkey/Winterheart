@@ -64,6 +64,18 @@ Mojang's log config (`<install>/assets/log_configs/client-1.12.xml`) prints each
 5. To stop the game, run-pack first sends `quit` to the command listener (below), which closes the game through `Minecraft.stop()`, the window close button's path, and waits up to 60 s. If no world is loaded (no listener) or that fails, it sends `SIGTERM`, and the shutdown hook saves the world. If the game is still running after another 60 s, run-pack sends `SIGKILL`. Windows has no `SIGTERM`, so there it is killed right away. Ctrl-C does the same.
 6. At the end, it prints how many `/ERROR]` lines `logs/latest.log` has, plus the newest file in `crash-reports/` if a new one appeared.
 
+#### Turn off sanity and mob spawns first
+
+Before a test that involves neither sanity nor mob spawns, turn both off with `/winterheart sanity off` and `/winterheart mob_spawns off` ([test-utils](test-utils.md)). Low sanity bleaches the picture and sends stalkers that block clicks, and stray mobs disturb counts. If the test involves one of the two, turn off only the other. Both are on again after every world load, so run the commands after each launch:
+
+```sh
+./run-pack.sh --headless --world "Smoke Test" --keep-running --run "winterheart sanity off" --run "winterheart mob_spawns off"
+```
+
+A plain load test that only joins the world doesn't need them.
+
+#### Exit codes
+
 | Outcome | Exit code | Game |
 | --- | --- | --- |
 | Pattern seen | 0 | Stopped (left running with `--keep-running`) |

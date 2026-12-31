@@ -2,6 +2,7 @@ package io.github.soldierdonkey2.winterheart_spawning;
 
 import io.github.soldierdonkey2.winterheart.api.Cmd;
 import io.github.soldierdonkey2.winterheart.api.TestMode;
+import io.github.soldierdonkey2.winterheart.api.TestSwitches;
 import io.github.soldierdonkey2.winterheart.api.Ticks;
 import io.github.soldierdonkey2.winterheart.world.WorldState;
 import net.minecraft.nbt.CompoundTag;
@@ -180,7 +181,7 @@ public final class Spawner {
     public static void onLevelTick(TickEvent.LevelTickEvent event) {
         if (event.phase != TickEvent.Phase.END || event.level.isClientSide || event.level.dimension() != Level.OVERWORLD) return;
         long t = Ticks.current();
-        if (t % 20 != 0 || TestMode.enabled()) return;
+        if (t % 20 != 0 || TestMode.enabled() || !TestSwitches.mobSpawns()) return;   // not only blocked: the wendigo would count as spawned
         ServerLevel level = (ServerLevel) event.level;
         hostilePass(level);
         if (t % 80 == 0) livestockPass(level);

@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "io.github.soldierdonkey2.winterheart.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "winterheart.refmap.json",
+  "mixins": [
+    "SanityCapMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

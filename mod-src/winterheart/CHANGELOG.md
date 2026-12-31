@@ -4,6 +4,7 @@
 
 ### Added
 - Single-player command listener for run-pack (`--send`/`--console`/`--run`) on 127.0.0.1. Off unless the game was started with `WINTERHEART_RCON`.
+- `/winterheart sanity on|off|query` and `/winterheart mob_spawns on|off|query`, for testing without sanity effects or mobs the tester didn't spawn. Both are on whenever a world loads.
 
 ### Changed
 - Refuses to load on a dedicated server: the pack is singleplayer only.

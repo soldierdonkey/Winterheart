@@ -5,6 +5,7 @@ import io.github.soldierdonkey2.winterheart.api.DumpIds;
 import io.github.soldierdonkey2.winterheart.api.Scheduler;
 import io.github.soldierdonkey2.winterheart.api.TestItems;
 import io.github.soldierdonkey2.winterheart.api.TestMode;
+import io.github.soldierdonkey2.winterheart.api.TestSwitches;
 import io.github.soldierdonkey2.winterheart.api.Ticks;
 import io.github.soldierdonkey2.winterheart.brewing.BrewingChanges;
 import io.github.soldierdonkey2.winterheart.compat.IdRemap;
@@ -53,6 +54,7 @@ public class Winterheart {
         MinecraftForge.EVENT_BUS.register(Ticks.class);
         MinecraftForge.EVENT_BUS.register(DumpIds.class);
         MinecraftForge.EVENT_BUS.register(TestMode.class);
+        MinecraftForge.EVENT_BUS.register(TestSwitches.class);
         MinecraftForge.EVENT_BUS.register(TestItems.class);
         // run-pack's single-player command listener; off unless run-pack set WINTERHEART_RCON
         MinecraftForge.EVENT_BUS.addListener(DevRcon::onServerStarted);

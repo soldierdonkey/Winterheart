@@ -40,7 +40,7 @@ One row per feature. Name = doc filename = CHANGELOG/commit prefix. Paths and de
 | proximity-effects | [features/proximity-effects.md](features/proximity-effects.md) | `mod-src/winterheart_survival/.../proximity/Proximity.java`, `datapacks/winterheart_survival/data/winterheart/proximity/rules.json` |
 | beacon-base | [features/beacon-base.md](features/beacon-base.md) | `mod-src/winterheart_survival/.../world/BeaconBase.java` |
 | survival-hud | [features/survival-hud.md](features/survival-hud.md) | `mod-src/winterheart_hud/` |
-| test-utils | [features/test-utils.md](features/test-utils.md) | `mod-src/winterheart/.../api/TestMode.java` |
+| test-utils | [features/test-utils.md](features/test-utils.md) | `mod-src/winterheart/.../api/TestMode.java`, `mod-src/winterheart/.../api/TestSwitches.java` |
 | guides | [features/guides.md](features/guides.md) | `mod-src/winterheart_guides/`, `datapacks/winterheart_guides/`, `tools/guide_editor/` |
 | recipes | [features/recipes.md](features/recipes.md) | `datapacks/winterheart_recipes/`, `python/recipes/gen_recipes.py` |
 | tacz-guns | [features/tacz-guns.md](features/tacz-guns.md) | `datapacks/winterheart_tacz/`, `tacz/tacz-pre.toml`, `python/tacz/gen_gunsmith_recipes.py` |
