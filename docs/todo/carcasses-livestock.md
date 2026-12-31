@@ -114,3 +114,12 @@ Decisions, open questions, dead ends. Newest at the bottom, dated.
   - Inferred: a missing effects file gives a warning, and the cut works (mirrors a missing sound in `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/CarcassEffects.java`).
   - Inferred: the effects file for shearing comes with the sheep (mirrors step 3, which added looks that no species uses yet).
   - Inferred: tooltip and creative tab stay (mirrors `appendHoverText` in `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/CarcassItem.java` and `addToTab` in `Carcasses.java`, which name no single cut).
+- 2026-12-31: The pig's neck, between steps 4 and 5 and not a step of its own. After seeing the pig in game and step 3's test sheep, the user said: "with the pig and the provisional sheep, the necks are far too long and skinny". The cow's neck is fine and stays. The user approved the new pig from the previewer's pictures ("the new neck is right"), its snout pointing down when it hangs included. This replaces the earlier approval of the pig's neck and holds for every animal drawn from now on. The rules are in the [style guide](../../mod-src/carcasses/STYLE.md#the-neck):
+  - Inferred: the head stands out by 0.3 of the body's depth plus the gap between head and body of the living mob, at least 1 (mirrors `mod-src/carcasses/src/main/resources/assets/carcasses/carcasses/cow.json`: gap 0, out 2.9, depth 10).
+  - Inferred: the neck's thickness is measured on the head as well as on the shoulder (mirrors the same file: 7.8 x 7.4 behind a head of 8 x 8).
+  - Inferred: 1 pixel of neck stays visible, though the living pig shows none (mirrors `mod-src/carcasses/STYLE.md`: the neck holds the throat wound and the cut face).
+  - Inferred: a short neck has its dried blood on the jaw (mirrors "Wounds and blood" there).
+  - Inferred: `--head-gap` is required in `fit_layout.py scale`, so that nobody forgets it (mirrors `--texture` and `--palette` in the same script).
+  - Inferred: the neck rules are in the style guide's checklist, not in `preview_layout.py --check`, as birds and people need other ones (mirrors the checklist's lines on slack, also measured by hand).
+  - Inferred: birds and people get short necks too, in the guide's provisional rules (the user's comment was about every animal drawn from now on).
+  - Inferred: no new changelog line (mirrors step 2, which kept one unreleased line for the cow and the pig).

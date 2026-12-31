@@ -187,7 +187,7 @@ Parts: `head`, `skin`, `right_foreleg`, `left_foreleg`, `shoulder`, `middle`, `r
 
 The pig has the same parts and stages.
 
-The hanging cow reaches 15.8 pixels below its block and the pig 11, so both fit in two blocks under a hook.
+The hanging cow reaches 15.8 pixels below its block and the pig 9, so both fit in two blocks under a hook.
 
 ### Drawing
 
@@ -236,11 +236,20 @@ The meat is painted as an unwrapped animal (`skinned_body`), not as repeating ti
 | `KEEP` | `mod-src/carcasses/tools/fit_layout.py` | 2.2 | Sides up to this many pixels aren't scaled |
 | `RIB_PITCH` | same | 1.65 | Distance between ribs, and so their number |
 | `NARROW`, `NARROW_STEP`, `NARROW_INSET` | same | 11, 1.05, 0.3 | Below this body width, the largest step between shells and the largest inset |
+| `NECK_OUT`, `NECK_LEAST` | same | 0.3, 1 | Length of a scaled neck: how far out the head stands |
+| `NECK_WIDTH`, `NECK_DEPTH` | same | see file | Thickness of a scaled neck, from the head and the shoulder |
+| `NECK_REACH` | same | 10 | Largest turn, in degrees, that brings a scaled neck to the floor |
 | `OUT` | same | 0.3 | How far the bleeding wound lies in front of the throat |
 | `--tolerance` | same | 1 | How far, in pixels, a wound may be from the computed point |
 
 ## Changes
 
+- 2026-12-31: The pig has a short, thick neck; before, it was long and thin. Lying, its head no longer sticks out as far; hanging, its snout points down. The [style guide](../../mod-src/carcasses/STYLE.md#the-neck) has rules for necks, and `fit_layout.py scale` follows them (new option `--head-gap`). No code changed, and the cow is as before:
+  - **In the previewer**, with vanilla's and Fresh Animations' texture: `--check --floor` finds nothing in the pig, at all stages in both poses. Each part gone alone, with and without the skin, looked at. `wounds --check` finds nothing for the pig and the cow. Lying, the pig ends at x 16.6 (was 18.4); its trunk and `hitbox` didn't move.
+  - **`fit_layout.py scale`:** the cow and the pig scaled to their own size come out the same, to one decimal. A sheep from the style guide's command gets a neck of 6.6 x 4.7, with the head 1 out.
+  - **In hidden clients** with a temporary probe mod, since removed, that pressed the keys (server at 20 ticks a second), in the pack on `Carcass Test` (a copy of a world), with sanity and mob spawns off. Every vertex, colour and texture of the cow, in 32 states, is the same as with the old jar; the pig's differ. One pig went from alive to the last cut, hanging: the drips and the spray of the head came from the new wound points. All six stages in both poses from three sides, and beside the cow, with Fresh Animations' texture: no gaps behind the head, no corner of it in the shoulder, no flickering seen in the still pictures.
+  - Headless run without the probe, on the committed jar (`--world "Carcass Test"`), passed: joined in 25 s, 2 species, 2 layouts and the effects loaded, 56 ERROR lines, none from `carcasses`.
+  - Not tested: other pig textures in the game, shaders.
 - 2026-12-31: A cut can be allowed before bleeding (`before_bleeding`, [Cutting](#cutting)) and can have its own sounds and blood (`effects`, `cut_break`, [Effects](#effects)). No species uses them yet, so nothing changes for players. Tested in hidden clients with a temporary probe mod, since removed, that pressed the keys (server at 20 ticks a second), in the pack on `Carcass Test` (a copy of a world), with sanity and mob spawns off. A test sheep that bleeds in 10 s, from a temporary datapack and resource pack that are in no repo, stood in for `minecraft:sheep`:
   - **Cow and pig as before:** cleaver, skinning knife, shears, Farmer's Delight knife and stick did nothing to a fresh one lying. Hanging, only cleaver and Farmer's Delight knife did anything: they started the bleeding, and then none of the five cut. Drained, head and skin came off in that order in both poses, with the same sounds, sprays and block event as with the old jar. One cow and one pig went from alive to the last cut in each pose, with the loot in the table above. Every vertex, colour and texture of both, in 64 states, is the same with the old and the new jar.
   - **Every state of the table under [Cutting](#cutting), both poses:** shears took the wool off a fresh, a bleeding and a drained sheep; the skin came off only after wool and head. Shorn while it bled (`Bleed` 118), it was drained on time. A cleaver on a fresh hanging one bled it, also when the cleaver could shear; the next click cut. On a drained one that cleaver took wool and head in two clicks. A Farmer's Delight knife bled it and never sheared. Without `bleeding` in the file everything worked at once.
