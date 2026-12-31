@@ -189,6 +189,7 @@ The meat is painted as an unwrapped animal (`skinned_body`), not as repeating ti
 
 ## Changes
 
+- 2026-12-30: `fit_layout.py wounds` now also works out the hanging wounds of a species file that has only a `lying` list, which the game uses for both poses. Tested on a copy of the cow's file: 11 wounds instead of 6, and written into an emptied copy they pass `--check`. The cow's own file is unchanged and still passes. No build and no headless run: `tools/` isn't in the jar.
 - 2026-12-30: Added `mod-src/carcasses/tools/fit_layout.py`. `scale` makes a first layout for an animal of another size from the cow's or the pig's, and `wounds` works out the wound points from the pose. How to use them is in the [style guide](../../mod-src/carcasses/STYLE.md#working-method). Nothing changes for players. Measured:
   - The cow and the pig scaled to their own size come out the same, to two decimals.
   - The cow's 11 wounds, set by hand, are 0.10 to 0.74 pixels from the computed ones.
