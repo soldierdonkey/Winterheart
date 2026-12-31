@@ -6,6 +6,8 @@ Our own mod `carcasses`, meant to replace Butchery: animals leave carcasses that
 
 - `mod-src/carcasses/`: git submodule of <https://github.com/soldierdonkey/carcasses> ([submodules](submodules.md)), with its own README, CHANGELOG, LICENSE and `.gitignore`. The paths below that start with it are in that repo.
 - `mod-src/carcasses/README.md`: how to use it, and the species, effects and layout file formats
+- `mod-src/carcasses/STYLE.md`: the style guide: how a species has to look, taken from the cow, with a checklist
+- `mod-src/carcasses/docs/style/`: its example pictures, and the plain cow texture they are drawn with. Generated, not in the jar
 - `mod-src/carcasses/LICENSE`: MIT, also packed into the jar
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/Carcasses.java`: entry point; registers the block, item and block entity
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/CarcassState.java`: the saved data, used by the block entity and the item
@@ -28,11 +30,13 @@ Our own mod `carcasses`, meant to replace Butchery: animals leave carcasses that
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/client/CarcassMesh.java`: the quads, and which of them a state shows
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/client/CarcassRenderer.java`, `CarcassItemRenderer.java`, `ClientSetup.java`: draw the block and the item
 - `mod-src/carcasses/src/main/resources/assets/carcasses/carcasses/cow.json`: the cow: joints, both poses, every element
-- `mod-src/carcasses/src/main/resources/assets/carcasses/textures/entity/gore.png`, `gore.json`: shared meat, fat, bone and blood, and where each tile is. Generated
+- `mod-src/carcasses/src/main/resources/assets/carcasses/carcasses/pig.json`: the same for the pig. Only the look: it has no species file yet, so no pig leaves it
+- `mod-src/carcasses/src/main/resources/assets/carcasses/textures/entity/gore.png`, `gore.json`: shared meat, fat, bone and blood, with one block of tiles for each meat palette, and where each tile is. Generated
 - `mod-src/carcasses/src/main/resources/assets/carcasses/textures/block/carcass.png`: break particles. Generated
 - `mod-src/carcasses/src/main/resources/assets/carcasses/blockstates/carcass.json`, `models/block/carcass.json`, `models/item/carcass.json`, `lang/en_us.json`: particle-only block model, item display, names
 - `mod-src/carcasses/tools/gen_gore_textures.py`: writes the generated textures
-- `mod-src/carcasses/tools/preview_layout.py`: draws a layout without the game
+- `mod-src/carcasses/tools/preview_layout.py`: draws a layout without the game. `--check` measures it against the style guide
+- `mod-src/carcasses/tools/gen_style_pictures.py`: writes the pictures of the style guide
 - `mods/carcasses-1.0.0.jar`: the built jar
 - `datapacks/winterheart_carcasses/`: the pack's loot tables, tool and support tags, and effects
 
@@ -155,6 +159,8 @@ The hanging cow reaches 15.8 pixels below its block, so it fits in two blocks un
 
 The mob's texture is bound by name each frame, so any loaded cow texture shows, at any resolution. A species without a layout isn't drawn, and one warning is logged. One without a `hanging` pose is drawn lying.
 
+A layout's `palette` picks one of the blocks of tiles stacked in `gore.png`: `CarcassLayout` adds that block's place, from `palettes` in `gore.json`, to every tile. So all species share one texture and one draw call for gore. Colours and which animal uses which are in the [style guide](../../mod-src/carcasses/STYLE.md#colours-and-palettes).
+
 The meat is painted as an unwrapped animal (`skinned_body`), not as repeating tiles, so fat and muscle follow the body across its sections. `fat_cap` repeats only the thick fat, drawn just above the body to give its edge depth.
 
 ## Config / tunables
@@ -167,7 +173,8 @@ The meat is painted as an unwrapped animal (`skinned_body`), not as repeating ti
 | tool and support tags | `datapacks/winterheart_carcasses/data/carcasses/tags/` | see files | What cuts it, what it hangs from |
 | sounds and blood | `datapacks/winterheart_carcasses/data/carcasses/carcass_effects/default.json` | see file | Effects of hanging, bleeding and cutting |
 | `Cow Carcass` | `config/Butchery.toml` | false | On: cows drop Butchery's carcass too |
-| colour lists at the top | `mod-src/carcasses/tools/gen_gore_textures.py` | see file | Gore colours; run it after a change |
+| `palette` | `mod-src/carcasses/src/main/resources/assets/carcasses/carcasses/cow.json` | `red` | Colour of the meat. Required in every layout |
+| `PALETTES` and the colour lists at the top | `mod-src/carcasses/tools/gen_gore_textures.py` | see file | Gore colours; run it after a change |
 | `stack_size` | `mod-src/carcasses/src/main/resources/data/carcasses/carcasses/cow.json` | 16 | Carcasses in a stack, 8 to 16 |
 | `bleeding.seconds` | same | 45 | How long it bleeds |
 | `cuts` | same | see file | Order, tools and loot table of each cut |
@@ -176,6 +183,12 @@ The meat is painted as an unwrapped animal (`skinned_body`), not as repeating ti
 
 ## Changes
 
+- 2026-12-30: Added the style guide `mod-src/carcasses/STYLE.md`, a required `palette` key in layout files with the palettes `red` and `pink`, and `--check` in `preview_layout.py`. Added the pig's layout, drawn by a separate agent from the guide alone as its trial, and approved by the user from the previewer's pictures. Nothing changes for players: the cow is `red`, and no animal leaves a pig carcass yet.
+  - In the previewer the cow is pixel for pixel the same as before, at all six stages in five views, with vanilla's and Fresh Animations' texture. The `red` tiles are identical to the old `gore.png`.
+  - Headless run on a jar without the pig (`--world "Carcass Test"`), with three temporary layouts in `resourcepacks/winterheart_assets/`, since removed: joined in 27 s. The one without a palette and the one with an unknown name were each skipped with one clear error; a pink cow loaded. 58 ERROR lines: those two and the usual 56.
+  - Headless run on the committed jar, without temporary layouts, passed: joined in 27 s, 2 layouts and 1 species loaded, 56 ERROR lines, none from `carcasses`.
+  - `--check` finds nothing in the pig. In the cow it finds the four overlaps that the guide lists among its faults.
+  - Not tested: how the pig and `pink` look in the game. Only the previewer has shown them.
 - 2026-12-30: Moved the source to its own public repo, <https://github.com/soldierdonkey/carcasses>, with the history of `mod-src/carcasses/` (9 commits), and mounted it at the same path as a submodule. No change to the mod or its jar. A clone of the split history, outside this pack, built a jar with the same contents as `mods/carcasses-1.0.0.jar`. No load test, as nothing the game loads changed.
 - 2026-12-30: Tested the prototype for the [go/no-go](../todo/general-in-house-butchering.md#gono-go-session). No change to the mod. Everything ran on the committed jar, in hidden clients with a temporary probe mod, since removed, that pressed the keys (server at 20 ticks a second). In the pack, on `Carcass Test` (a copy of a world):
   - **From a living cow to the last cut**, in survival: two cows with AI killed with an iron sword, 1 carcass each, picked up. One was hung, bled (`Bleed` 4, 390, 861, then drained) and cut up; the block was gone. The other was laid down, where a cleaver did nothing, then mined, hung, bled for 45 s, mined (the item stayed drained), laid down and cut up. Both: head, skin, cuts 1 to 3; 6 beef, 1 head, 1 and 2 skins. Wear a cow: cleaver 4, knife 1.

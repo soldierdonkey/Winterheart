@@ -1,6 +1,6 @@
 # carcasses-deer
 
-Add [Deer Mod by ArisuwuMei](https://www.curseforge.com/minecraft/mc-mods/deermod-by-arisuwumei) to the pack, and make its deer a species of `carcasses`: they leave a carcass that is hung, bled and cut up like the cow's. Drawn by the [style guide](carcasses-model-style-guide.md).
+Add [Deer Mod by ArisuwuMei](https://www.curseforge.com/minecraft/mc-mods/deermod-by-arisuwumei) to the pack, and make its deer a species of `carcasses`: they leave a carcass that is hung, bled and cut up like the cow's. Drawn by the [style guide](../../mod-src/carcasses/STYLE.md).
 
 - **Feature:** `carcasses` ([doc](../features/carcasses.md))
 - **Added:** 2026-11-26

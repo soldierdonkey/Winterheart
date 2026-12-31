@@ -15,7 +15,7 @@ Part of [replacing Butchery](general-in-house-butchering.md), which holds the [d
 - [ ] Draw the simple cow at every stage, lying and hanging, and show the user
 - [ ] Add the other species
 - [ ] Measure the frame time of 50 carcasses in both styles. Check the item, the hand and switching in game. Run the headless load test
-- [ ] Update feature doc, the style guide, the mod's README and CHANGELOG.md
+- [ ] Update feature doc, the [style guide](../../mod-src/carcasses/STYLE.md), the mod's README and CHANGELOG.md
 
 ## Files
 

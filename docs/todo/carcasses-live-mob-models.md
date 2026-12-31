@@ -1,6 +1,6 @@
 # carcasses-live-mob-models
 
-Change the living mobs' models to look like their carcasses, following the [style guide](carcasses-model-style-guide.md), so an animal doesn't change shape or style when it dies.
+Change the living mobs' models to look like their carcasses, following the [style guide](../../mod-src/carcasses/STYLE.md), so an animal doesn't change shape or style when it dies.
 
 - **Feature:** `carcasses` ([doc](../features/carcasses.md))
 - **Added:** 2026-12-30

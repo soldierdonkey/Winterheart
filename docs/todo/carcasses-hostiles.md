@@ -1,6 +1,6 @@
 # carcasses-hostiles
 
-Add carcasses for the hostiles that spawn: skeleton, spider, creeper and enderman, then Gore Edition's cordyceps zombie and baby spider. Drawn by the [style guide](carcasses-model-style-guide.md).
+Add carcasses for the hostiles that spawn: skeleton, spider, creeper and enderman, then Gore Edition's cordyceps zombie and baby spider. Drawn by the [style guide](../../mod-src/carcasses/STYLE.md).
 
 - **Feature:** `carcasses` ([doc](../features/carcasses.md))
 - **Added:** 2026-12-30

@@ -1,6 +1,6 @@
 # carcasses-fish
 
-Add carcasses for cod, salmon and pufferfish, cut up lying down with no hanging or bleeding, and have fishing give them. Drawn by the [style guide](carcasses-model-style-guide.md).
+Add carcasses for cod, salmon and pufferfish, cut up lying down with no hanging or bleeding, and have fishing give them. Drawn by the [style guide](../../mod-src/carcasses/STYLE.md).
 
 - **Feature:** `carcasses` ([doc](../features/carcasses.md))
 - **Added:** 2026-12-30

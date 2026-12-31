@@ -1,6 +1,6 @@
 # carcasses-humanoids
 
-Add the player, zombie and villager on one shared body layout, and move the player corpse, its cut rules and the corpse editor from `winterheart_extra_gore` into `carcasses`. Drawn by the [style guide](carcasses-model-style-guide.md).
+Add the player, zombie and villager on one shared body layout, and move the player corpse, its cut rules and the corpse editor from `winterheart_extra_gore` into `carcasses`. Drawn by the [style guide](../../mod-src/carcasses/STYLE.md).
 
 - **Feature:** `carcasses` ([doc](../features/carcasses.md))
 - **Added:** 2026-12-30
@@ -14,7 +14,7 @@ Part of [replacing Butchery](general-in-house-butchering.md), which holds the [d
 - [ ] Player: save the owner, draw their skin, and keep it when picked up. Replace `butchery:playercorpse`
 - [ ] Move the cut rules and effects from `datapacks/winterheart_butchery/`, in the carcass format
 - [ ] Move the corpse editor over, working on any species if that costs little
-- [ ] Zombie: rotten colours (the `rotten` [palette](carcasses-model-style-guide.md#decisions)) and loot
+- [ ] Zombie: rotten colours (the `rotten` [palette](../../mod-src/carcasses/STYLE.md#colours-and-palettes)) and loot
 - [ ] Villager: robe and profession
 - [ ] Switch the gore structures' corpses to ours
 - [ ] Test each one in game, player death included. Run the headless load test

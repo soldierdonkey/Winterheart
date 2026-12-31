@@ -12,7 +12,7 @@ Part of [replacing Butchery](general-in-house-butchering.md), which holds the [d
 
 - [ ] Decide the cuts and rules of each species: which parts come off together, and what must go first
 - [ ] Split the loot over the new cuts, keeping the totals (3 to 7 beef from a cow)
-- [ ] Check that every reachable set of missing parts looks right, and draw what is missing
+- [ ] Check that every reachable set of missing parts looks right by the [style guide](../../mod-src/carcasses/STYLE.md), and draw what is missing
 - [ ] Save the order in `Order` if it has to be fixed when the animal dies
 - [ ] Test the totals over many carcasses in both poses. Run the headless load test
 - [ ] Show the user a few cut-up runs

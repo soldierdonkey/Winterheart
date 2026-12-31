@@ -1,6 +1,6 @@
 # carcasses-livestock
 
-Add carcasses for the pig, sheep, chicken, rabbit and polar bear, drawn by the [style guide](carcasses-model-style-guide.md). The pig needs only data; wool and coats need new code.
+Add carcasses for the pig, sheep, chicken, rabbit and polar bear, drawn by the [style guide](../../mod-src/carcasses/STYLE.md). The pig needs only data; wool and coats need new code.
 
 - **Feature:** `carcasses` ([doc](../features/carcasses.md))
 - **Added:** 2026-12-30

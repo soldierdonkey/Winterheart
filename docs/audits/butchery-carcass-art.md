@@ -1,6 +1,6 @@
 # Butchery's cow, pig and sheep carcasses: how they look
 
-What the models and textures of Butchery's three basic farm animal carcasses look like, stage by stage. A reference for our own carcass art, first for the [style guide](../todo/carcasses-model-style-guide.md). How carcasses behave is in [carcass-butchering](../features/carcass-butchering.md).
+What the models and textures of Butchery's three basic farm animal carcasses look like, stage by stage. A reference for our own carcass art, first for the [style guide](../../mod-src/carcasses/STYLE.md). How carcasses behave is in [carcass-butchering](../features/carcass-butchering.md).
 
 - **Date:** 2026-12-29
 - **Source:** the blockstates, models and textures in `mods/butchery-5.3.1-forge-1.20.1.jar`, drawn with a throwaway offline renderer from several angles. **Not looked at in game**, so light, shaders and particles are not covered. No resource pack in `resourcepacks/` was found to override these files.
