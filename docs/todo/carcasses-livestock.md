@@ -4,7 +4,7 @@ Add carcasses for the pig, sheep, chicken, rabbit and polar bear, drawn by the [
 
 - **Feature:** `carcasses` ([doc](../features/carcasses.md))
 - **Added:** 2026-12-30
-- **Progress:** 8/13 (keep in sync with the row in [../TODO.md](../TODO.md))
+- **Progress:** 9/13 (keep in sync with the row in [../TODO.md](../TODO.md))
 
 Part of [replacing Butchery](general-in-house-butchering.md), which holds the [decisions](general-in-house-butchering.md#decisions) and the order of the todos.
 
@@ -30,6 +30,8 @@ Settled on 2026-12-30. Change them here if the plan changes.
 | Look of the rabbit | As in the pictures the user approved, tail and rope included: "the rabbit is right, keep going" (user, 2026-12-31) |
 | Killer bunny's eyes | Closed, like those of every other coat. The tooltip names it: "keep the eyes closed" (user, 2026-12-31) |
 | Rabbit in an inventory slot | At its true size, so it is small there. No enlarging in the slot (recommended, and the user let it stand, 2026-12-31) |
+| Look of the chicken | As in the pictures the user approved, on a hook and a rope included: "the chicken is right, keep going" (user, 2026-12-31) |
+| Butchery's chicken legs and wings | Not in the loot, so nothing gives them any more. A [gotcha](../features/carcasses.md#gotchas) in the feature doc says so (recommended, and the user let it stand, 2026-12-31) |
 | Hitbox | Each species asks for its own in `hitbox` in its species file, for each pose, smaller or larger than a block. Without one it is one block, as now. The cow keeps its own |
 | Larger than a block | Where the `hitbox` goes beyond the carcass's own block, extra, invisible blocks registered by the mod fill the space, so all of it can be clicked and bumped into. A click on one, or breaking one, counts for the whole carcass. The saved data stays on the main block |
 | Carry On without enough room | The carcass isn't put down: the click does nothing and the player goes on carrying it. Done by cancelling Forge's `BlockEvent.EntityPlaceEvent`, which Carry On 2.1.2.7 posts before placing. If it is ever placed without that check, it drops as an item with its state |
@@ -43,7 +45,7 @@ Settled on 2026-12-30. Change them here if the plan changes.
 - [x] Engine: a species can set the free room it needs under a hook, now fixed at two blocks
 - [x] Sheep: dyed wool as a part of its own, cut off with shears for wool in the right colour, and the sheared sheep under it. A sheep sheared alive starts without `wool`, which the engine has to support. Show the user pictures
 - [x] Rabbit: one species with every coat, the killer bunny's included. Show the user pictures
-- [ ] Chicken: two-legged layout with wings and feathers. Show the user pictures
+- [x] Chicken: two-legged layout with wings and feathers. Show the user pictures
 - [x] Engine: a `hitbox` may be larger than a block, and longer than it is wide. Extra blocks fill the rest: placing, hanging, clicking, breaking, losing the hook, explosions and Carry On treat them and the main block as one
 - [ ] Polar bear: full size, larger than the cow, with extra blocks and bear meat
 - [ ] Test each one in game (kill, hang, bleed, cut, restart), and the frame time of 50 mixed carcasses. Run the headless load test
@@ -186,3 +188,23 @@ Decisions, open questions, dead ends. Newest at the bottom, dated.
   - Inferred: the killer bunny has no loot, shape or eyes of its own (mirrors "Rare looks" above, and vanilla's loot).
   - Inferred: `#carcasses:rabbit` holds only `minecraft:rabbit` (mirrors `mod-src/carcasses/src/main/resources/data/carcasses/tags/entity_types/sheep.json`).
   - Inferred: the unreleased changelog lines now name the rabbit too (mirrors step 6).
+- 2026-12-31: Step 8, the chicken. It is the first bird, so the [style guide](../../mod-src/carcasses/STYLE.md#birds) now has tested rules for those, which replace the provisional ones on half open wings and a limp neck. What it gives is in the [feature doc](../features/carcasses.md#pack-data):
+  - Inferred: it is as large as the living adult (mirrors `mod-src/carcasses/src/main/resources/assets/carcasses/carcasses/cow.json`, `pig.json`, `sheep.json` and `rabbit.json`).
+  - Inferred: one plain box for each section of the feathers (mirrors `rabbit.json` there, and "the wool in the back should be smoother" in step 6 above).
+  - Inferred: the wings are folded in both poses, unlike the style guide's provisional rule (mirrors the living chicken in vanilla's model; an open wing looked like a loose plate).
+  - Inferred: it has a short tail, though vanilla's chicken has none (mirrors `mod-src/carcasses/STYLE.md`: "A tail if a real animal has one").
+  - Inferred: the feathers are the part `skin` (mirrors `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/client/CarcassLayout.java`, which knows only that name for what lies over the meat).
+  - Inferred: the parts are named `right_wing`, `right_leg` and so on (mirrors `mod-src/carcasses/tools/fit_layout.py`, which looks for limbs that end in `leg` or `wing`).
+  - Inferred: it is plucked with the skinning knife, or with shears in the mod's own data (mirrors `mod-src/winterheart_butchery/src/main/resources/assets/winterheart_butchery/jei/carcasses.json`, and the skin in `mod-src/carcasses/src/main/resources/data/carcasses/carcasses/rabbit.json`).
+  - Inferred: plucking takes one click, not Butchery's four (mirrors every other cut of ours, and "Cuts of the chicken and rabbit" above).
+  - Inferred: chicken 1 in the front and 0-1 in the rear (mirrors `mod-src/carcasses/src/main/resources/data/carcasses/loot_tables/rabbit/` the other way round, within the 1 to 2 decided above); the breast has the most meat.
+  - Inferred: in the pack 4 feathers, more with Looting (mirrors the same `jei/carcasses.json`, and the skin in `datapacks/winterheart_carcasses/data/carcasses/loot_tables/cow/skin.json`).
+  - Inferred: in the mod's own data 1-2 feathers, more with Looting (mirrors `mod-src/carcasses/src/main/resources/data/carcasses/loot_tables/cow/skin.json`, where vanilla's 0-2 leather became 1-2).
+  - Inferred: always a wishbone (mirrors the same `jei/carcasses.json`; `Wishbone Chance` in `config/Butchery.toml` is about Butchery's own carcass).
+  - Inferred: the loot of Butchery's three cuts is spread over two, with the same sums (mirrors `datapacks/winterheart_carcasses/data/carcasses/loot_tables/rabbit/`).
+  - Inferred: in the mod's own data the rear gives a bone, so that no click gives nothing (mirrors `mod-src/carcasses/src/main/resources/data/carcasses/loot_tables/rabbit/front.json`).
+  - Inferred: `hitbox` 12 x 7 lying and 8 x 12 hanging, about the trunk and head (mirrors `mod-src/carcasses/src/main/resources/data/carcasses/carcasses/rabbit.json`).
+  - Inferred: `#carcasses:chicken` holds only `minecraft:chicken`, and the name is "Chicken Carcass" (mirrors the rabbit's).
+  - Inferred: a plucked one says `Partly butchered`, not `Plucked`, as its head is always gone too (mirrors the skinned sheep).
+  - Inferred: it has its true size in an inventory slot (mirrors "Rabbit in an inventory slot" above).
+  - Inferred: the unreleased changelog lines now name the chicken too (mirrors step 7).

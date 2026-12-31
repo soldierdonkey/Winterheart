@@ -45,7 +45,7 @@
 	#Enable Cave Spider Carcasses
 	"Cave Spider" = true
 	#Enable Chicken Carcasses
-	"Chicken Carcass" = true
+	"Chicken Carcass" = false
 	#Enable Cod Carcasses
 	Cod = true
 	#Enable Cow Carcasses

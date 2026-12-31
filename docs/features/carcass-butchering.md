@@ -261,7 +261,7 @@ All in `config/Butchery.toml`. "Pack" is the value Winterheart ships.
 
 | Key | Section | Pack | Effect |
 | --- | --- | --- | --- |
-| `Cow Carcass` | `Mobs` | false | Cows drop carcasses. Off because [carcasses](carcasses.md) replaces them. `Pig Carcass`, `Sheep Carcass` and `Rabbit` are off too |
+| `Cow Carcass` | `Mobs` | false | Cows drop carcasses. Off because [carcasses](carcasses.md) replaces them. `Pig Carcass`, `Sheep Carcass`, `Rabbit` and `Chicken Carcass` are off too |
 | `Only Cleavers Drop Carcasses` | `General` | false | Restrict carcass drops to cleaver or Butcher's Touch kills |
 | `Instant Bleeding` | `General` | false | Skip the 45 s bleed |
 | `Farmers Delight Knives Drop Carcasses` | `Farmers Delight Compatibility` | false | Knives count as cleavers for carcass drops |
@@ -273,6 +273,7 @@ All in `config/Butchery.toml`. "Pack" is the value Winterheart ships.
 
 ## Changes
 
+- 2026-12-31: The pack turned `Chicken Carcass` off for [carcasses](carcasses.md).
 - 2026-12-31: The pack turned `Rabbit` off for [carcasses](carcasses.md).
 - 2026-12-31: The pack turned `Sheep Carcass` off for [carcasses](carcasses.md).
 - 2026-12-30: The pack turned `Pig Carcass` off for [carcasses](carcasses.md).

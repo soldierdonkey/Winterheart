@@ -30,10 +30,12 @@ Only settings are tracked. Files that mods write out themselves (docs, examples,
 | `Pig Carcass` | `config/Butchery.toml` | `false` (mod default `true`) | Pigs drop Butchery's carcass. Off: ours replaces it ([carcasses](carcasses.md)) |
 | `Sheep Carcass` | `config/Butchery.toml` | `false` (mod default `true`) | Sheep drop Butchery's carcass. Off: ours replaces it ([carcasses](carcasses.md)) |
 | `Rabbit` | `config/Butchery.toml` | `false` (mod default `true`) | Rabbits drop Butchery's carcass. Off: ours replaces it ([carcasses](carcasses.md)) |
+| `Chicken Carcass` | `config/Butchery.toml` | `false` (mod default `true`) | Chickens drop Butchery's carcass. Off: ours replaces it ([carcasses](carcasses.md)) |
 | `placementStateExceptions` | `config/carryon-common.toml` | adds `carcasses:carcass[pose]` | Carry On lays a hanging carcass down instead of refusing to place it ([carcasses](carcasses.md)). Read at startup |
 
 ## Changes
 
+- 2026-12-31: Turned off Butchery's `Chicken Carcass`, as chickens now drop ours. Tests in [carcasses](carcasses.md).
 - 2026-12-31: Turned off Butchery's `Rabbit`, as rabbits now drop ours. Tests in [carcasses](carcasses.md).
 - 2026-12-31: Turned off Butchery's `Sheep Carcass`, as sheep now drop ours. Tests in [carcasses](carcasses.md).
 - 2026-12-30: Turned off Butchery's `Pig Carcass`, as pigs now drop ours. Tests in [carcasses](carcasses.md).
