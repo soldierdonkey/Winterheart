@@ -2,7 +2,7 @@
 
 ### Features:
 
-- carcasses: cows and pigs now leave a new carcass, drawn in their own hide, in place of Butchery's. Hang it from a hook or rope with two free blocks below, bleed it with a cleaver, then cut off the head, the skin and three cuts of meat. It gives beef or pork instead of Butchery's cuts, works the same hanging or on the ground, and can be picked up again at any stage. A pig bleeds out in 35 seconds and gives 3 to 6 pork. Other animals still leave Butchery's carcasses.
+- carcasses: cows, pigs and sheep now leave a new carcass, drawn in their own hide, in place of Butchery's. Hang it from a hook or rope with two free blocks below, bleed it with a cleaver, then cut off the head, the skin and three cuts of meat. It gives beef, pork or mutton instead of Butchery's cuts, works the same hanging or on the ground, and can be picked up again at any stage. A pig or a sheep bleeds out in 35 seconds; a pig gives 3 to 6 pork and a sheep 2 to 5 mutton. A dead sheep keeps its wool, in its own colour: shear the carcass for 1 to 3 wool, at any time before you skin it, also before it has bled out. The skin comes off only once the wool is gone. Sheep no longer drop wool when killed, and one you sheared alive has none left. Without its wool the item says `Shorn`, and shorn sheep of every colour stack. Other animals still leave Butchery's carcasses.
 
 - packfinder: updated 1.0.0 to 1.4.0 (`packfinder-1.4.0.jar`). The packs and their order stay the same; the order files can now also exclude packs, hide files inside them, match names with wildcards, and place packs below other mods' packs.
 

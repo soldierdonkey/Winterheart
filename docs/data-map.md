@@ -43,7 +43,7 @@ What each body of Winterheart data **does** and what **format** it is in: file t
 | Gun durability | `DP/winterheart_tacz/data/gundb/gundb/tacz/` | `gundb` durability, jamming and stat penalties per gun | new (`springfield1873` overrides) | `/reload` |
 | TACZ workbench tabs | `DP/winterheart_tacz/data/tacz/data/blocks/` | Tabs and tab icons of the three TACZ workbenches | override | `/reload` |
 | Butchery fix tags | `DP/winterheart_butchery/data/{forge,butchery}/tags/blocks/` | Block tags Butchery reads for acid (`forge:horse`, `forge:wolf`) and head breaking (`butchery:iron_heads`) | new | `/reload` |
-| Carcass data | `DP/winterheart_carcasses/data/carcasses/` | Loot tables of the cow's and pig's cuts, tool and hook tags (`"replace": true`), sounds and blood of the `carcasses` mod | override | `/reload` |
+| Carcass data | `DP/winterheart_carcasses/data/carcasses/` | Loot tables of the cow's, pig's and sheep's cuts, tool and hook tags (`"replace": true`), sounds and blood of the `carcasses` mod | override | `/reload` |
 | Fishing tuning | `DP/winterheart_fishing/data/winterheart/fishing/config.json` | How fish react to bobbers, cast charging, what can be caught | new | `/reload` |
 | Time system tuning | `DP/winterheart_time/data/winterheart/time/config.json` | Speeds, phases, wake-up effects, midnight drain, retained capabilities | new | `/reload` |
 | Spawner tuning | `DP/winterheart_spawning/data/winterheart/spawning/config.json` | Mob templates, pools, hostile caps, livestock quotas, wendigo days | new | `/reload` |

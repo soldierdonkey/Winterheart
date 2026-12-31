@@ -4,7 +4,7 @@ Add carcasses for the pig, sheep, chicken, rabbit and polar bear, drawn by the [
 
 - **Feature:** `carcasses` ([doc](../features/carcasses.md))
 - **Added:** 2026-12-30
-- **Progress:** 5/13 (keep in sync with the row in [../TODO.md](../TODO.md))
+- **Progress:** 6/13 (keep in sync with the row in [../TODO.md](../TODO.md))
 
 Part of [replacing Butchery](general-in-house-butchering.md), which holds the [decisions](general-in-house-butchering.md#decisions) and the order of the todos.
 
@@ -17,6 +17,8 @@ Settled on 2026-12-30. Change them here if the plan changes.
 | Looks of the individual | The species file says which saved value (NBT) of the animal to read and what to call each result, such as `coat`: `white`. The carcass saves those names, and the layout and loot use them. No Java for a single animal. Carcasses with different looks don't stack together |
 | Wool | Shearing is a cut of its own, with shears: it takes the part `wool` and gives wool in the sheep's colour. The skin comes off after it, with the skinning knife. A sheep that was sheared alive leaves a carcass with `wool` already gone |
 | When it can be shorn | At any time before the skin, also before bleeding, in both poses. A cut can be marked in the species file as allowed before bleeding; the deer's antlers will likely use the same rule |
+| Shorn sheep | Once the wool is off, the carcass forgets its colour, so shorn sheep of all colours stack, also with one that was sheared alive (user, 2026-12-30) |
+| Tooltip of a shorn sheep | `Shorn`, also for one that was sheared alive, through an optional name in the language file for a missing part. It stands in place of `Partly butchered` as long as nothing else is gone (user, 2026-12-31) |
 | Cuts of the chicken and rabbit | Head, feathers or skin, then two cuts of meat: front and rear |
 | Meat before Looting | Pig 3 to 6, sheep 2 to 5, chicken 1 to 2, rabbit 1 to 2, polar bear 4 to 9 |
 | Other loot | In the pack, Butchery's items for bear meat, skins, hooves, heads and the rest, as for the cow, until [carcasses-processing](carcasses-processing.md) makes our own. The mod's own data uses vanilla items |
@@ -36,7 +38,7 @@ Settled on 2026-12-30. Change them here if the plan changes.
 - [x] Engine: read the looks named in the species file from the animal when it dies, and save them on the carcass. Let the layout pick a texture by look, and an element use a second texture and a tint. Let loot depend on a look
 - [x] Engine: a cut can be allowed before bleeding
 - [x] Engine: a species can set the free room it needs under a hook, now fixed at two blocks
-- [ ] Sheep: dyed wool as a part of its own, cut off with shears for wool in the right colour, and the sheared sheep under it. A sheep sheared alive starts without `wool`, which the engine has to support. Show the user pictures
+- [x] Sheep: dyed wool as a part of its own, cut off with shears for wool in the right colour, and the sheared sheep under it. A sheep sheared alive starts without `wool`, which the engine has to support. Show the user pictures
 - [ ] Rabbit: one species with every coat, the killer bunny's included. Show the user pictures
 - [ ] Chicken: two-legged layout with wings and feathers. Show the user pictures
 - [ ] Engine: a `hitbox` may be larger than a block, and longer than it is wide. Extra blocks fill the rest: placing, hanging, clicking, breaking, losing the hook, explosions and Carry On treat them and the main block as one
@@ -51,8 +53,8 @@ Paths this todo is expected to touch (repo-relative, in backticks).
 
 - `mod-src/carcasses/`, `mods/carcasses-1.0.0.jar`
 - `datapacks/winterheart_carcasses/`
-- `config/Butchery.toml`
-- `docs/features/carcasses.md`, `CHANGELOG.md`, `docs/data-map.md`
+- `config/Butchery.toml`, `docs/features/mod-configs.md`, `docs/features/carcass-butchering.md`
+- `docs/features/carcasses.md`, `CHANGELOG.md`, `docs/data-map.md`, `docs/feature-map.md`
 
 ## Open questions
 
@@ -60,10 +62,6 @@ Paths this todo is expected to touch (repo-relative, in backticks).
   - (a) In step 11, add `carcasses:carcass` to the guide's `match` list in `datapacks/winterheart_guides/data/winterheart/guides/guides.json`, and leave the gore effects for later. Recommended: it is one line, and the guide's text fits our carcasses. The gore effects tell fresh from drained by the block, which our single block can't.
   - (b) Both in step 11. The gore effects would then also show for drained and cut carcasses.
   - (c) Leave both for [carcasses-replace-butchery](carcasses-replace-butchery.md).
-- **The tooltip of a shorn sheep** (affects step 6, the sheep). It now says `Partly butchered`, also for one that was sheared alive and never touched. Options:
-  - (a) `Shorn`, through an optional name in the language file for a missing part, like the names of looks. Recommended: it is true in both cases, and other parts keep `Partly butchered`.
-  - (b) Leave `Partly butchered`.
-  - (c) No line for wool.
 
 ## Notes
 
@@ -135,3 +133,20 @@ Decisions, open questions, dead ends. Newest at the bottom, dated.
   - Inferred: `preview_layout.py --check` finds the species file by the layout's name, and `--room` stands in while there is none (mirrors the mod's README: a layout has the name of its species file).
   - Inferred: the network version stays `"1"`, and the pack's changelog gets no line, as players see no change until the rabbit (mirrors steps 3 and 4).
 - 2026-12-31: With step 5, `fit_layout.py scale` got two things that the review of the pig's neck asked for. Inferred: it lengthens a neck that would end short of the shoulder, and only warns of a hanging head that is turned too far, as turning it is hand work (mirrors `mod-src/carcasses/STYLE.md`, "Working method").
+- 2026-12-31: Step 6, the sheep. The user approved the pictures after one change: two loose clumps of wool on the back are gone, as from behind they looked like plates ("the wool in the back should be smoother"). The [style guide](../../mod-src/carcasses/STYLE.md#a-thick-coat) says so for later animals. What it gives is in the [feature doc](../features/carcasses.md#pack-data):
+  - Inferred: wool 1 to 3, and Looting adds none (mirrors vanilla's shearing).
+  - Inferred: mutton 1-2, 0-1 and 1-2 in the three cuts (mirrors `mod-src/carcasses/src/main/resources/data/carcasses/loot_tables/pig/`, within the 2 to 5 decided above); the ribs give the least.
+  - Inferred: in the mod's own data the bone comes with cut 2, not cut 3 as for the pig, so that no click gives nothing (mirrors `mod-src/carcasses/src/main/resources/data/carcasses/loot_tables/pig/cut_3.json`, otherwise the same amounts).
+  - Inferred: the rest of the pack's loot is what Butchery's sheep gives, with 1-3 bones (mirrors `mod-src/winterheart_butchery/src/main/resources/assets/winterheart_butchery/jei/carcasses.json`).
+  - Inferred: the pack has no wool table of its own, as wool is a vanilla item (mirrors `mod-src/carcasses/src/main/resources/data/carcasses/carcass_effects/shear.json`: what is vanilla stays the mod's).
+  - Inferred: the tool is `#forge:shears` itself (mirrors the mod's README: it has a tag of its own only where a pack may want other tools).
+  - Inferred: wool and head can go in either order, and the skin needs both (mirrors "At any time before the skin" above).
+  - Inferred: one `hitbox` with and without wool, the pig's (mirrors `mod-src/carcasses/src/main/resources/data/carcasses/carcasses/pig.json`: about the trunk; the sheep's lies between its shorn and its woolly size).
+  - Inferred: no spray when shearing, as a spray can't follow the colour (mirrors the example in the mod's README).
+  - Inferred: `#carcasses:sheep` holds only `minecraft:sheep`, and the name is "Sheep Carcass" (mirrors the pig's).
+  - Inferred: the colour lines read `Light blue wool` (mirrors `Red wool` in the mod's README).
+  - Inferred: the nose is painted with the pink of the ears (mirrors `mod-src/carcasses/STYLE.md`: a texture of ours only for what the mob's lacks).
+  - Inferred: the unreleased changelog lines now name the sheep too (mirrors step 2).
+  - Inferred: the key for a missing part is `carcass.<namespace>.<path>.without.<part>` (mirrors `starts_without` in the species file, and the keys of looks in `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/CarcassItem.java`).
+  - Inferred: with several parts gone, their names show only if each has one, and otherwise `Partly butchered` alone, so a skinned sheep isn't `Shorn` (mirrors "instead of `Partly butchered` when nothing else is gone").
+  - Inferred: `Bled out` keeps its own line above it (mirrors `Bled out` and `Partly butchered`, which already show together).

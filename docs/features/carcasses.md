@@ -1,6 +1,6 @@
 # carcasses
 
-Our own mod `carcasses`, meant to replace Butchery: animals leave carcasses that are hung, bled and cut up for their meat. So far there is a playable prototype with the cow and the pig. The user approved it, with the cow alone, on 2026-12-30, so the rest follows ([todo](../todo/general-in-house-butchering.md)). Other animals still leave Butchery's carcasses.
+Our own mod `carcasses`, meant to replace Butchery: animals leave carcasses that are hung, bled and cut up for their meat. So far there is a playable prototype with the cow, the pig and the sheep. The user approved it, with the cow alone, on 2026-12-30, so the rest follows ([todo](../todo/general-in-house-butchering.md)). Other animals still leave Butchery's carcasses.
 
 ## Files
 
@@ -19,14 +19,15 @@ Our own mod `carcasses`, meant to replace Butchery: animals leave carcasses that
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/Hanging.java`: hangs a carcass from a hook, rope or chain
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/CarcassEffects.java`: loads the effects files; plays the sounds and blood
 - `mod-src/carcasses/src/main/resources/data/carcasses/carcass_effects/default.json`: those sounds and blood
+- `mod-src/carcasses/src/main/resources/data/carcasses/carcass_effects/shear.json`: the sound of shearing, without blood
 - `config/carryon-common.toml`: how Carry On puts a carcass down (owned by [mod-configs](mod-configs.md))
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/Butchering.java`: the click that starts the bleeding or makes a cut, and the bleeding itself
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/AnimalDrops.java`: puts the carcass in an animal's drops
-- `config/Butchery.toml`: `Cow Carcass` and `Pig Carcass` are off (owned by [mod-configs](mod-configs.md))
+- `config/Butchery.toml`: `Cow Carcass`, `Pig Carcass` and `Sheep Carcass` are off (owned by [mod-configs](mod-configs.md))
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/Network.java`: sends them to players
-- `mod-src/carcasses/src/main/resources/data/carcasses/carcasses/cow.json`, `mod-src/carcasses/src/main/resources/data/carcasses/carcasses/pig.json`: the rules of the cow and the pig
-- `mod-src/carcasses/src/main/resources/data/carcasses/loot_tables/cow/`, `mod-src/carcasses/src/main/resources/data/carcasses/loot_tables/pig/`: what each cut gives, vanilla items only
-- `mod-src/carcasses/src/main/resources/data/carcasses/tags/`: which animals leave a cow's or a pig's carcass, and what counts as a cleaver, skinning knife or support
+- `mod-src/carcasses/src/main/resources/data/carcasses/carcasses/cow.json`, `mod-src/carcasses/src/main/resources/data/carcasses/carcasses/pig.json`, `mod-src/carcasses/src/main/resources/data/carcasses/carcasses/sheep.json`: the rules of the cow, the pig and the sheep
+- `mod-src/carcasses/src/main/resources/data/carcasses/loot_tables/cow/`, `mod-src/carcasses/src/main/resources/data/carcasses/loot_tables/pig/`, `mod-src/carcasses/src/main/resources/data/carcasses/loot_tables/sheep/`: what each cut gives, vanilla items only
+- `mod-src/carcasses/src/main/resources/data/carcasses/tags/`: which animals leave a cow's, a pig's or a sheep's carcass, and what counts as a cleaver, skinning knife or support
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/client/CarcassLayouts.java`: loads the layout files
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/client/CarcassLayout.java`: reads one layout and turns it into a mesh
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/client/CarcassMesh.java`: the quads, and which of them a state shows
@@ -34,6 +35,7 @@ Our own mod `carcasses`, meant to replace Butchery: animals leave carcasses that
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/client/CarcassRenderer.java`, `CarcassItemRenderer.java`, `ClientSetup.java`: draw the block and the item
 - `mod-src/carcasses/src/main/resources/assets/carcasses/carcasses/cow.json`: the cow: joints, both poses, every element
 - `mod-src/carcasses/src/main/resources/assets/carcasses/carcasses/pig.json`: the same for the pig
+- `mod-src/carcasses/src/main/resources/assets/carcasses/carcasses/sheep.json`: the same for the sheep, with its wool
 - `mod-src/carcasses/src/main/resources/assets/carcasses/textures/entity/gore.png`, `gore.json`: shared meat, fat, bone and blood, with one block of tiles for each meat palette, and where each tile is. Generated
 - `mod-src/carcasses/src/main/resources/assets/carcasses/textures/block/carcass.png`: break particles. Generated
 - `mod-src/carcasses/src/main/resources/assets/carcasses/blockstates/carcass.json`, `models/block/carcass.json`, `models/item/carcass.json`, `lang/en_us.json`: particle-only block model, item display, names
@@ -52,19 +54,22 @@ The mod must work without `winterheart`, Butchery and Gore Edition. It has no de
 
 ### Pack data
 
-The mod's own data uses vanilla items only: axes, shears, chains, beef or pork, leather and bones. `datapacks/winterheart_carcasses/` overrides it so that cows and pigs give what Butchery's do, with beef and pork in place of its cuts. "L" adds 0 to 1 a level of Looting:
+The mod's own data uses vanilla items only: axes, shears, chains, beef, pork or mutton, leather, wool and bones. `datapacks/winterheart_carcasses/` overrides it so that cows, pigs and sheep give what Butchery's do, with beef, pork and mutton in place of its cuts. "L" adds 0 to 1 a level of Looting:
 
-| Cut | Tool | Cow, in the pack | Pig, in the pack |
-| --- | --- | --- | --- |
-| Head | `#forge:cleaver`, `#c:cleaver` | 1 `butchery:cow_head` | 1 `butchery:pig_head` |
-| Skin | `#forge:skinning_knives`, `#c:skinning_knives` | 1-2 `butchery:cow_skin`, L | 1-2 `butchery:pig_skin`, L |
-| Cut 1 | as the head | 1-2 beef, L; 1 `butchery:animal_fat`; 2 `butchery:hoof`; `butchery:heart`; `butchery:lungs` | 1-2 pork, L; the rest as the cow |
-| Cut 2 | as the head | 1-2 beef, L; 1 fat; 2 `butchery:kidney`; `butchery:liver` | 1-2 pork, L; the rest as the cow |
-| Cut 3 | as the head | 1-3 beef, L; 1 fat; 2 hooves; 1-4 bones; `butchery:intestines`; `butchery:stomach` | 1-2 pork, L; 1 bone; the rest as the cow |
+| Cut | Tool | Cow, in the pack | Pig, in the pack | Sheep, in the pack |
+| --- | --- | --- | --- | --- |
+| Wool | `#forge:shears` | | | 1-3 wool in the sheep's colour, also in the mod's own data |
+| Head | `#forge:cleaver`, `#c:cleaver` | 1 `butchery:cow_head` | 1 `butchery:pig_head` | 1 `butchery:sheep_head` |
+| Skin | `#forge:skinning_knives`, `#c:skinning_knives` | 1-2 `butchery:cow_skin`, L | 1-2 `butchery:pig_skin`, L | 1-2 `butchery:sheep_skin`, L |
+| Cut 1 | as the head | 1-2 beef, L; 1 `butchery:animal_fat`; 2 `butchery:hoof`; `butchery:heart`; `butchery:lungs` | 1-2 pork, L; the rest as the cow | 1-2 mutton, L; the rest as the cow |
+| Cut 2 | as the head | 1-2 beef, L; 1 fat; 2 `butchery:kidney`; `butchery:liver` | 1-2 pork, L; the rest as the cow | 0-1 mutton, L; the rest as the cow |
+| Cut 3 | as the head | 1-3 beef, L; 1 fat; 2 hooves; 1-4 bones; `butchery:intestines`; `butchery:stomach` | 1-2 pork, L; 1 bone; the rest as the cow | 1-2 mutton, L; 1-3 bones; the rest as the cow |
 
-Without Looting a cow gives 3 to 7 beef, 5 on average, and a pig 3 to 6 pork, 4.5 on average. In the mod's own data the pig's head gives a bone and its skin 1-2 leather, as the cow's do.
+Without Looting a cow gives 3 to 7 beef, 5 on average, a pig 3 to 6 pork, 4.5 on average, and a sheep 2 to 5 mutton, 3.5 on average. In the mod's own data the head of a pig or a sheep gives a bone and the skin 1-2 leather, as the cow's do. The sheep's bone comes with cut 2, so that this cut always gives something.
 
-Carcasses hang from `butchery:hook` and `butchery:rope` only, and the blood is Gore Edition's. The datapack overrides neither species file, as that would replace all of it.
+Wool is 1 to 3, as from shearing a living sheep, and Looting adds none, as in vanilla. A sheep that is killed no longer drops its 1 wool. The pack has no table of its own for it.
+
+Carcasses hang from `butchery:hook` and `butchery:rope` only, and the blood is Gore Edition's. The datapack overrides no species file, as that would replace all of it.
 
 ### Clean room
 
@@ -82,7 +87,7 @@ A carcass whose species has no working file keeps its data and can still be plac
 
 ### Looks
 
-A look is what differs between animals of one species, such as a rabbit's coat. The species file says in `looks` which NBT value to read, what to call each result, and the default; `starts_without` says which parts an animal may have lost alive. The format is in the [mod's README](../../mod-src/carcasses/README.md#looks). No species uses them yet.
+A look is what differs between animals of one species, such as a rabbit's coat. The species file says in `looks` which NBT value to read, what to call each result, and the default; `starts_without` says which parts an animal may have lost alive. The format is in the [mod's README](../../mod-src/carcasses/README.md#looks). The sheep uses both: the look `wool` is its `Color`, by the names of the 16 dyes, and one with `Sheared` starts without the part `wool`. A sheep named `jeb_` keeps its real colour.
 
 1. When the animal dies, `AnimalDrops` asks `Looks.fresh`, which saves the animal to NBT (`NbtPredicate.getEntityTagToCompare`, plus its `id`), reads the paths and writes the names into the carcass's `Looks`. For a species without looks the animal isn't saved. A value without a name gives the default and one warning.
 2. `Looks.of` says what a look of a carcass is. Drawing, loot and tooltip all ask it, so they agree: the default when the name is missing or unknown, and nothing once the look's `part` is gone.
@@ -107,25 +112,25 @@ These names are final: worlds will hold them. `Order` is reserved for a later st
 
 The item stacks to the species' `stack_size`; carcasses in different states don't stack together. An untouched cow has no tag as an item, so one from pick block stacks with one from a recipe, a loot table or a plain `/give`. `Removed` is written in alphabetical order, so the order of cutting doesn't matter either. Two things can differ: a `/give` that spells out the default values, and creative Ctrl + pick block, which copies all the block's data. Those make their own stack until the carcass is placed and picked.
 
-Carcasses with different looks don't stack. The default is written too, so changing it later doesn't change the carcasses there are; one without `Looks` gets the default when it is broken or picked. A look with a `part` isn't written once that part is gone, so shorn sheep of every colour would stack.
+Carcasses with different looks don't stack. The default is written too, so changing it later doesn't change the carcasses there are; one without `Looks` gets the default when it is broken or picked. A look with a `part` isn't written once that part is gone, so shorn sheep of every colour stack, also with one that was sheared alive.
 
-Placed by hand, a carcass lies, faces the player and keeps the item's state. Pick block copies the state. The tooltip says `Bled out` or `Partly butchered`, and names a look if the language file has `carcass.<namespace>.<path>.<look>.<name>`. A fresh and a drained carcass of each species, with the default looks, are in the creative Food & Drinks tab.
+Placed by hand, a carcass lies, faces the player and keeps the item's state. Pick block copies the state. The tooltip names a look if the language file has `carcass.<namespace>.<path>.<look>.<name>`, and says `Bled out` when drained. With parts gone it says `Partly butchered`, or, if the language file has `carcass.<namespace>.<path>.without.<part>` for every one of them, those names. So a sheep without wool is `Shorn`, also when it was sheared alive, until its head comes off too. A fresh and a drained carcass of each species, with the default looks, are in the creative Food & Drinks tab.
 
 ### Drops of the animal
 
 `AnimalDrops` listens to `LivingDropsEvent` at `LOWEST` priority, after other mods have added their drops. If the entity matches a species, is no baby and `doMobLoot` is on, it takes the species' `replaces` items out of that animal's own drop list and adds one carcass. Items on the ground are never touched, unlike Butchery, which deletes beef and leather within 20 blocks.
 
 - How it died doesn't matter. Looting adds nothing to a kill; it counts when cutting.
-- Extra drops stay: fat from Hardcore Torches, tallow from Immersive Weathering, a pig's saddle, and the ham that Farmer's Delight's knives give half the time. Cooked beef and pork go, so an animal on fire leaves a normal carcass.
-- `#carcasses:cow` holds only `minecraft:cow`, so a mooshroom still leaves Butchery's carcass. `#carcasses:pig` holds only `minecraft:pig`.
+- Extra drops stay: fat from Hardcore Torches, tallow from Immersive Weathering, a pig's saddle, and the ham that Farmer's Delight's knives give half the time. Cooked beef, pork and mutton go, so an animal on fire leaves a normal carcass.
+- `#carcasses:cow` holds only `minecraft:cow`, so a mooshroom still leaves Butchery's carcass. `#carcasses:pig` holds only `minecraft:pig`, and `#carcasses:sheep` only `minecraft:sheep`.
 - If two species match one entity, the first by ID is used, with a warning.
 
-The animal's switch in `config/Butchery.toml` (`Cow Carcass`, `Pig Carcass`) must be off, or it gives both carcasses, and Butchery deletes the beef and leather around a cow.
+The animal's switch in `config/Butchery.toml` (`Cow Carcass`, `Pig Carcass`, `Sheep Carcass`) must be off, or it gives both carcasses, and Butchery deletes the beef and leather around a cow.
 
 ### Hanging
 
 1. `CarcassItem.onItemUseFirst` runs before the clicked block's own `use`, as Butchery's hook may answer every click itself. It acts only on a block in `#carcasses:hanging_supports`, when not sneaking, with either hand.
-2. The species' `hanging_room` says how many blocks under the support must be air, the carcass's own included: two for the cow and the pig. If they aren't, the action bar says `Needs two free blocks below to hang`, with a text for each number. With an entity in the carcass's own block nothing happens. In both cases the carcass isn't laid against the hook instead.
+2. The species' `hanging_room` says how many blocks under the support must be air, the carcass's own included: two for the cow, the pig and the sheep. If they aren't, the action bar says `Needs two free blocks below to hang`, with a text for each number. With an entity in the carcass's own block nothing happens. In both cases the carcass isn't laid against the hook instead.
 3. The block below becomes `pose=hanging` with the item's state. It faces as the support does, or towards the player if the support has no direction.
 
 The blocks below its own stay ordinary air, and room is checked only when hanging, so a blood grate can go there later. A larger `hanging_room` after `/reload` takes nothing down. When the support is gone, the carcass breaks and drops itself. That is checked only when the block above changes, so one placed by command without a hook stays.
@@ -140,7 +145,7 @@ A tool that could also make an [early cut](#cutting) starts the bleeding first; 
 
 ### Cutting
 
-Works on a drained carcass, or at once if the species doesn't bleed, the same in both poses. An **early cut**, one with `before_bleeding` in the species file, also works on a fresh or bleeding carcass, in both poses, and bleeding goes on meanwhile. No species uses it yet.
+Works on a drained carcass, or at once if the species doesn't bleed, the same in both poses. An **early cut**, one with `before_bleeding` in the species file, also works on a fresh or bleeding carcass, in both poses, and bleeding goes on meanwhile. The sheep's wool is one. Its skin needs both head and wool gone.
 
 What a click does, by what the held tool fits, for a species that bleeds. "Nothing" passes the click on:
 
@@ -166,7 +171,7 @@ One click with the main hand makes one cut:
 
 Each cut also plays the event of the block breaking, with its sound and red bits, unless `cut_break` is off.
 
-A cut can name another file with `effects`, for example for shearing without blood. That file's `cut_sounds`, `cut_spray` and `cut_break` then replace those of `default.json`, with nothing taken over. It is a file of its own because the pack replaces `default.json` as a whole. A missing one gives a warning, and the cut has only the event of the block breaking. No species uses this yet.
+A cut can name another file with `effects`, for example for shearing without blood. That file's `cut_sounds`, `cut_spray` and `cut_break` then replace those of `default.json`, with nothing taken over. It is a file of its own because the pack replaces `default.json` as a whole. A missing one gives a warning, and the cut has only the event of the block breaking. The sheep's wool uses `carcasses:shear`: the sound of shearing, no blood and no block event.
 
 ### Breaking
 
@@ -185,9 +190,9 @@ Parts: `head`, `skin`, `right_foreleg`, `left_foreleg`, `shoulder`, `middle`, `r
 | Cut 1 | + `shoulder`, `right_foreleg`, `left_foreleg` | Front ribs, and the hollow of the trunk |
 | Cut 2 | + `middle` | The whole rib cage, up to the rump |
 
-The pig has the same parts and stages.
+The pig has the same parts and stages. The sheep has one part more, `wool`, over the hide. It can go at any time before the skin, so whole, drained and head off exist with and without it. Fresh and shorn, it shows no wound.
 
-The hanging cow reaches 15.8 pixels below its block and the pig 9, so both fit in their two blocks (`hanging_room`). `preview_layout.py --check` holds a layout to the room of its species.
+The hanging cow reaches 15.8 pixels below its block, the sheep 13.4 and the pig 9, so all fit in their two blocks (`hanging_room`). `preview_layout.py --check` holds a layout to the room of its species.
 
 ### Drawing
 
@@ -228,6 +233,18 @@ The meat is painted as an unwrapped animal (`skinned_body`), not as repeating ti
 | pig: `hitbox` | same | 16 x 10 lying, 10 x 16 hanging | Outline and collision |
 | pig: `hanging_room` | same | 2 | Free blocks needed under the hook |
 | pig: `stack_size`, `cuts` | same | 16, see file | As for the cow |
+| sheep: loot tables | `datapacks/winterheart_carcasses/data/carcasses/loot_tables/sheep/` | see files | What each cut of the sheep gives |
+| sheep: wool | `mod-src/carcasses/src/main/resources/data/carcasses/loot_tables/sheep/wool.json` | 1-3 | Wool from shearing the carcass, in the pack too |
+| `Sheep Carcass` | `config/Butchery.toml` | false | On: sheep drop Butchery's carcass too |
+| sheep: `poses`, `elements`, `palette` | `mod-src/carcasses/src/main/resources/assets/carcasses/carcasses/sheep.json` | see file; `red` | How the sheep looks |
+| sheep: `tints` | same | the 16 colours of wool | Colour of the wool |
+| sheep: `bleeding.seconds` | `mod-src/carcasses/src/main/resources/data/carcasses/carcasses/sheep.json` | 35 | How long it bleeds |
+| sheep: `replaces` | same | mutton, cooked mutton, the 16 wools | What the carcass replaces |
+| sheep: `hitbox` | same | 16 x 10 lying, 10 x 16 hanging | Outline and collision |
+| sheep: `hanging_room` | same | 2 | Free blocks needed under the hook |
+| sheep: `looks`, `starts_without` | same | `wool` from `Color`; `wool` gone if `Sheared` | Colour of the wool, and whether it has any |
+| sheep: `stack_size`, `cuts` | same | 16; see file | As for the pig, with the wool as one more cut |
+| shearing sound | `mod-src/carcasses/src/main/resources/data/carcasses/carcass_effects/shear.json` | `minecraft:entity.sheep.shear` | Sound of cutting off the wool |
 | `looks` | a species file in `data/<namespace>/carcasses/` | none; the cow and the pig have none | Which saved values of the animal the carcass keeps, their names and the default |
 | `starts_without` | same | none | Parts an animal may have lost alive |
 | `before_bleeding` | a cut in a species file | `false` | On: the cut can also be made before the animal has bled out |
@@ -248,6 +265,20 @@ The meat is painted as an unwrapped animal (`skinned_body`), not as repeating ti
 
 ## Changes
 
+- 2026-12-31: Sheep leave our carcass, with their wool as a part of its own: shears take it off for wool in its colour, before or after bleeding, and one that was sheared alive has none. The tooltip can name a missing part ([Block, item and saved data](#block-item-and-saved-data)), and says `Shorn`. A cut whose loot comes to zero no longer drops an empty item for a tick. The user approved the look from the previewer's pictures, with a smooth back. Tested in hidden clients with a temporary probe mod, since removed, that pressed the keys (server at 20 ticks a second), in the pack on `Carcass Test` (a copy of a world), with sanity and mob spawns off:
+  - **Drops:** 2 sheep of each of the 16 colours left 2 carcasses with that colour's name, and no wool or mutton; 9 sheared alive had `Removed` `wool` and no `Looks`; two named `jeb_` had their real colour. Another 100, by hand, `/kill`, a fall, fire, Looting III, a Farmer's Delight knife and a cleaver, left one carcass each and none of Butchery's. Nothing from 15 lambs and with `doMobLoot` off. Fat from Hardcore Torches still drops. Mutton and wool on the ground stayed. Goats still leave Butchery's.
+  - **Shearing, both poses:** shears took the wool, and nothing else, off a fresh, a drained and, hanging, a bleeding one, before and after the head. The skin came off only without wool and head. One shorn while it bled was drained on time, after 700 ticks. They did nothing to one sheared alive. Shearing sent only `entity.sheep.shear`: no blood, no block event.
+  - **From alive to the last cut**, once in each pose: the drips and the sprays came from the points in the species file.
+  - **Loot:** 200 cut up without Looting, 100 a pose: 2 to 5 mutton, 3.5 on average, and 1 to 3 wool, 2.1 on average. 100 with Looting III: 4 to 12 mutton, 8.0 on average, and the same wool. 10 of each colour gave only that colour's wool. After the change for loot that comes to zero, 80 more without Looting and 40 with it: the same, and no empty items. The other items as in the table above.
+  - **Stacks:** two reds killed and one broken made a stack of 3, beside 2 whites. A shorn red, a shorn white and a black one sheared alive: one stack of 3.
+  - **Tooltip:** `Red wool`; `Shorn`, also when sheared alive; `Bled out` and `Shorn`; and with the head gone too `Bled out` and `Partly butchered`. With names for two parts it shows both, and with one nameless part gone only `Partly butchered`. The cow's and the pig's are as before.
+  - **Moving a red one:** hung, broken, laid down, lifted and put down with Carry On: still red on both sides. After a restart all states were the same, and a shorn one went on bleeding to the end.
+  - **Room under the hook:** stone and cobweb at 1 to 4 blocks, on a hook and a rope: it hung only with two free blocks.
+  - **Looks:** every state in both poses from the front, the head and behind, with Fresh Animations' texture, beside the cow and, for the 16 colours, beside living sheep: no gaps, no loose plates on the back, no flickering seen in the still pictures. In the previewer, `--check --floor` finds nothing with vanilla's and Fresh Animations' texture, and `wounds --check` nothing either.
+  - **Cow and pig as before:** every vertex, colour and texture, in 64 states, is the same with the old and the new jar, and no tool does anything else to them.
+  - **Without the pack:** a game folder with only this mod and the probe, so with vanilla's textures: an axe bled and cut it on a chain, shears took wool and then the skin. 60 cut up without Looting gave 2 to 5 mutton, leather, bones and red wool, nothing else, and 5 of each colour only that wool. Colours, lambs, shearing, tooltips and room as in the pack. No ERROR lines from `carcasses`.
+  - Headless run without the probe, on the committed jar (`--world "Carcass Test"`), passed: joined in 25 s, 3 species, 3 layouts and the effects loaded (2 files), 56 ERROR lines, none from `carcasses`.
+  - Not tested: a dedicated server and a second player, how shearing sounds, other sheep textures in the game, shaders, frame time (measured with all the animals later).
 - 2026-12-31: A species sets how many free blocks it needs under a hook, 1 to 3 (`hanging_room`, [Hanging](#hanging)). The cow and the pig need two, as before, so nothing changes for players until an animal needs another number. Tested in hidden clients with a temporary probe mod, since removed, that pressed the use key (server at 20 ticks a second), in the pack on `Carcass Test` (a copy of a world), with sanity and mob spawns off. The other numbers came from test species in a temporary datapack that is in no repo:
   - **Each number, in both directions:** a block of stone at 1, 2, 3 and 4 blocks under the hook, and none. A species that needs 1, 2 or 3 blocks, and one without the key (2), hung only with the stone further down than that. Otherwise no block was placed, no item was used, and the message named the right number. For 3 also with cobwebs.
   - **Cow and pig as before:** the same distances, a cobweb and cave air in the second block, a pig in the carcass's own block (nothing happens) and one below it (it hangs), Butchery's rope, and a species without a file. The probe's log is the same with the old and the new jar.
@@ -402,8 +433,10 @@ The meat is painted as an unwrapped animal (`skinned_body`), not as repeating ti
 - **The face is ours.** The Fresh Animations texture has no eyes or muzzle where vanilla has them, as its own model draws them. So the layout draws eyelids, dull eyes, a muzzle and a tongue over the head.
 - **`/give` ignores `stack_size`:** vanilla's command hands out stacks of the item's own 16. They stay as they are, but don't grow.
 - **`forceSolidOn` is needed:** with `dynamicShape` the game no longer works out that the block is solid, and water would wash it away.
-- **Butchery's side still expects its own carcasses:** `#winterheart:gore` ([proximity-effects](proximity-effects.md)) and the Butchering guide's unlock look for `#butchery:carcass`, so our cow and pig don't trigger them, and JEI still shows Butchery's pages for both. They move over later.
+- **Butchery's side still expects its own carcasses:** `#winterheart:gore` ([proximity-effects](proximity-effects.md)) and the Butchering guide's unlock look for `#butchery:carcass`, so our animals don't trigger them, and JEI still shows Butchery's pages for them. They move over later.
 - **With `Pig Carcass` off, pigs no longer give Butchery's pork cuts:** `butchery:raw_pork_belly`, `raw_pork_leg`, `raw_pork_loin`, `raw_pork_shoulder` and `raw_ham`. Only the carcasses of piglins and piglin brutes still do (`Piglin` and `Piglin Brute` in `config/Butchery.toml`, both on), by `mod-src/winterheart_butchery/src/main/resources/assets/winterheart_butchery/jei/carcasses.json`; whether a player can get at piglins wasn't tested. Nothing gives `butchery:pig_skeleton` or Butchery's pig carcasses any more. The recipes that need the cuts, where a porkchop doesn't work: cooking them, cutting them on Farmer's Delight's board (a porkchop still gives bacon there by a recipe of its own), and the pages `butchery:sausagerecipe` and `butchery:bloodsausagerecipe` of the meat grinder. The grinder itself wasn't tried.
+- **With `Sheep Carcass` off, only goats still give Butchery's lamb cuts** (`Goat Carcass` in `config/Butchery.toml`, on): `butchery:raw_leg_of_lamb`, `raw_lamb_shoulder`, `raw_lamb_rib`, `raw_lamb_sirloin` and `raw_lamb_loin`. Nothing gives `butchery:sheep_skeleton` or Butchery's sheep carcasses any more. The recipes that need the cuts, where mutton doesn't work: cooking them, making lamb mince (`butchery:lambmincerecipe`), and cutting them on Farmer's Delight's board (mutton still gives chops there by a recipe of its own).
+- **Wool over skinned meat can't be reached in the game**, only by command: the trunk's meat is then not drawn, as the wool leaves out what it covers. `preview_layout.py` draws its stages by number that way, so name them (`wool+head+skin`).
 - **The creative tab is filled when a world is joined:** a species added with `/reload` shows there after rejoining.
 - **The datapack needs Butchery:** a loot table that names a missing item fails as a whole, and no hook or tool would be left. The mod alone doesn't.
 - **No `type` in the loot tables:** with `minecraft:block`, `looting_enchant` logs a problem, as blocks have no killer.

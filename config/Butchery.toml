@@ -121,7 +121,7 @@
 	#Enable Salmon Carcasses
 	Salmon = true
 	#Enable Sheep Carcasses
-	"Sheep Carcass" = true
+	"Sheep Carcass" = false
 	#Enable Shulker Carcass
 	Shulker = true
 	#Enable Silverfish Carcass
