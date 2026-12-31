@@ -36,6 +36,7 @@ Our own mod `carcasses`, meant to replace Butchery: animals leave carcasses that
 - `mod-src/carcasses/src/main/resources/assets/carcasses/blockstates/carcass.json`, `models/block/carcass.json`, `models/item/carcass.json`, `lang/en_us.json`: particle-only block model, item display, names
 - `mod-src/carcasses/tools/gen_gore_textures.py`: writes the generated textures
 - `mod-src/carcasses/tools/preview_layout.py`: draws a layout without the game. `--check` measures it against the style guide
+- `mod-src/carcasses/tools/fit_layout.py`: scales a layout to another body, and works out a species' wound points from its pose
 - `mod-src/carcasses/tools/gen_style_pictures.py`: writes the pictures of the style guide
 - `mods/carcasses-1.0.0.jar`: the built jar
 - `datapacks/winterheart_carcasses/`: the pack's loot tables, tool and support tags, and effects
@@ -180,9 +181,22 @@ The meat is painted as an unwrapped animal (`skinned_body`), not as repeating ti
 | `cuts` | same | see file | Order, tools and loot table of each cut |
 | `replaces` | same | beef, cooked beef, leather | What the carcass replaces |
 | `hitbox` | same | see file | Outline and collision when lying and hanging |
+| `KEEP` | `mod-src/carcasses/tools/fit_layout.py` | 2.2 | Sides up to this many pixels aren't scaled |
+| `RIB_PITCH` | same | 1.65 | Distance between ribs, and so their number |
+| `NARROW`, `NARROW_STEP`, `NARROW_INSET` | same | 11, 1.05, 0.3 | Below this body width, the largest step between shells and the largest inset |
+| `OUT` | same | 0.3 | How far the bleeding wound lies in front of the throat |
+| `--tolerance` | same | 1 | How far, in pixels, a wound may be from the computed point |
 
 ## Changes
 
+- 2026-12-30: Added `mod-src/carcasses/tools/fit_layout.py`. `scale` makes a first layout for an animal of another size from the cow's or the pig's, and `wounds` works out the wound points from the pose. How to use them is in the [style guide](../../mod-src/carcasses/STYLE.md#working-method). Nothing changes for players. Measured:
+  - The cow and the pig scaled to their own size come out the same, to two decimals.
+  - The cow's 11 wounds, set by hand, are 0.10 to 0.74 pixels from the computed ones.
+  - The cow scaled to the pig's size, with the pig's legs, against the approved pig: joints within 0.36 pixels, body boxes within 0.16 (the belly's sag 0.6), ribs within 0.46, wounds 0.08 to 0.69. With the cow's legs, the upper ones are turned by 53 and 54 degrees; the pig has 50.
+  - `--write` on a copy of the cow's species file changed only the wounds, and `--check` then passed. An existing file, a missing unwrap, an unknown palette and the chicken's size are each refused with one line.
+  - A scaled layout still needs hand work: the head, and a few faces in one plane that `preview_layout.py --check` lists (four pairs in the scaled pig).
+  - No build and no headless run: no layout, species file or jar changed, and `tools/` isn't in the jar.
+  - Not tested: in the game. The points use the same maths as `CarcassBlock.toWorld`.
 - 2026-12-30: Added the style guide `mod-src/carcasses/STYLE.md`, a required `palette` key in layout files with the palettes `red` and `pink`, and `--check` in `preview_layout.py`. Added the pig's layout, drawn by a separate agent from the guide alone as its trial, and approved by the user from the previewer's pictures. Nothing changes for players: the cow is `red`, and no animal leaves a pig carcass yet.
   - In the previewer the cow is pixel for pixel the same as before, at all six stages in five views, with vanilla's and Fresh Animations' texture. The `red` tiles are identical to the old `gore.png`.
   - Headless run on a jar without the pig (`--world "Carcass Test"`), with three temporary layouts in `resourcepacks/winterheart_assets/`, since removed: joined in 27 s. The one without a palette and the one with an unknown name were each skipped with one clear error; a pink cow loaded. 58 ERROR lines: those two and the usual 56.
@@ -277,11 +291,11 @@ The meat is painted as an unwrapped animal (`skinned_body`), not as repeating ti
 - **The creative tab is filled when a world is joined:** a species added with `/reload` shows there after rejoining.
 - **The datapack needs Butchery:** a loot table that names a missing item fails as a whole, and no hook or tool would be left. The mod alone doesn't.
 - **No `type` in the loot tables:** with `minecraft:block`, `looting_enchant` logs a problem, as blocks have no killer.
-- **Wound points repeat the pose:** they are in the species file, the pose in the layout. Move one and the other must be moved by hand.
+- **Wound points repeat the pose:** they are in the species file, the pose in the layout. After moving a pose, run `fit_layout.py wounds --write`.
 - **Carry On** keeps the pose of a block it lifts, and won't put a hanging carcass down where nothing holds it. The setting in `config/carryon-common.toml` lays it down. It is read at startup only.
 - **The lower half of a hanging carcass can't be clicked:** the head and forelegs hang in the block below, outside the hitbox.
 - **Everything reaches outside the block:** the cow is about 2.4 blocks long lying, tail included, but its hitbox is one block.
 - **Pieces of a box need `ends`:** a face the piece doesn't share with the whole box is still taken from the whole box, so a piece of a leg shows the hoof's sole.
 - **Many carcasses in view cost frame time:** about 3.3 ms for 50 at cut 2, about as much as 50 living cows, while Butchery's block models cost almost nothing. Every vertex is sent again each frame; a vertex buffer for each state would be the fix.
-- **A copied layout is mostly new numbers:** for a pig, nearly every box and all 11 wound points changed. The gore tiles and the skinned painting fitted as they are.
+- **A copied layout is mostly new numbers:** for a pig, nearly every box and all 11 wound points changed. `fit_layout.py` does most of it. The gore tiles and the skinned painting fitted as they are.
 - **Same maths twice:** `CarcassLayout.java` and `preview_layout.py` must change together.

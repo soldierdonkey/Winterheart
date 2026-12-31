@@ -4,7 +4,7 @@ Add carcasses for the pig, sheep, chicken, rabbit and polar bear, drawn by the [
 
 - **Feature:** `carcasses` ([doc](../features/carcasses.md))
 - **Added:** 2026-12-30
-- **Progress:** 0/13 (keep in sync with the row in [../TODO.md](../TODO.md))
+- **Progress:** 1/13 (keep in sync with the row in [../TODO.md](../TODO.md))
 
 Part of [replacing Butchery](general-in-house-butchering.md), which holds the [decisions](general-in-house-butchering.md#decisions) and the order of the todos.
 
@@ -31,7 +31,7 @@ Settled on 2026-12-30. Change them here if the plan changes.
 
 ## Steps
 
-- [ ] Add a script that scales the cow's layout to a new body and works out the wound points from the pose. Both were hand work in the pig test
+- [x] Add a script that scales the cow's layout to a new body and works out the wound points from the pose. Both were hand work in the pig test
 - [ ] Pig: start from the approved `pig.json` layout ([carcasses](../features/carcasses.md#changes)), and add the species file, loot, tag and name. Turn off its Butchery carcass in `config/Butchery.toml`, here and for each animal below
 - [ ] Engine: read the looks named in the species file from the animal when it dies, and save them on the carcass. Let the layout pick a texture by look, and an element use a second texture and a tint. Let loot depend on a look
 - [ ] Engine: a cut can be allowed before bleeding
@@ -68,3 +68,11 @@ Decisions, open questions, dead ends. Newest at the bottom, dated.
 - 2026-12-30: Wool: considered giving it with the skin, shearing as a cut of its own, and dropping it at the kill as vanilla does. The user chose the second, against the recommendation of the first: it is the most realistic, and the sheared look has to be drawn anyway.
 - 2026-12-30: Polar bear: considered full size with a one-block hitbox, a smaller bear within two blocks, full size with extra blocks, and lying only. The user chose full size with extra blocks in the registry, for larger mobs in general.
 - 2026-12-30: Hitboxes: considered extra blocks only for species that ask for them, also for hanging cows, sheep and pigs, and for everything longer than a block. The user chose that every species, small or large, asks for the hitbox it needs, with one block as the default.
+- 2026-12-30: Step 1, the script `mod-src/carcasses/tools/fit_layout.py`:
+  - Inferred: one script with two commands, in the mod's `tools/`, that imports `preview_layout.py` (mirrors `mod-src/carcasses/tools/gen_style_pictures.py`).
+  - Inferred: its numbers are constants at the top (mirrors `mod-src/carcasses/tools/gen_gore_textures.py`).
+  - Inferred: the cow's hand-set wounds in `mod-src/carcasses/src/main/resources/data/carcasses/carcasses/cow.json` stay, as they are within a pixel of the computed ones, and so does the approved `pig.json` (current values are kept).
+  - Inferred: the pig can be the base too, and legs can come from another layout, because the pig has short legs and none of the cow's faults (mirrors `mod-src/carcasses/STYLE.md`, "Faults of the cow").
+  - Inferred: merging and splitting boxes and drawing the head stay hand work (mirrors `mod-src/carcasses/STYLE.md`, "Working method").
+  - Inferred: bodies too small for three sections, such as the chicken's and the rabbit's, are refused (mirrors `mod-src/carcasses/STYLE.md`, "Box sizes").
+  - Inferred: wounds are written with one decimal (mirrors `point` in `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/Species.java`, which takes any number).
