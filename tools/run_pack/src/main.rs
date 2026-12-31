@@ -20,15 +20,17 @@ use std::time::{Duration, Instant};
 
 const USAGE: &str = "\
 Usage: ./run-pack.sh [--username NAME] [--world NAME] [--dry-run] [-- extra game args]
-       ./run-pack.sh --headless [--world NAME] [--until REGEX] [--timeout SECS] [--keep-running] [--run CMD]...
+       ./run-pack.sh --headless [--world NAME] [--until REGEX] [--timeout SECS] [--keep-running] [--sound]
+                     [--run CMD]...
        ./run-pack.sh --send CMD [--send CMD]...
        ./run-pack.sh --console
 
   --world NAME     join single-player world NAME (a folder in saves/) on start
-  --headless       run in the background (macOS: with the window hidden); output to logs/run-pack-headless.out
+  --headless       run in the background, silent (macOS: with the window hidden); output to logs/run-pack-headless.out
   --until REGEX    headless: wait for REGEX in logs/latest.log (default: \"<user> joined the game\" with --world)
   --timeout SECS   headless: give up after SECS (default 600 with a REGEX, else no limit)
   --keep-running   headless: leave the game running once REGEX is seen instead of stopping it
+  --sound          headless: play sound (default: silent; the game's volume settings are never changed)
   --run CMD        once a world is loaded, run CMD in it (repeatable; no leading / needed)
   --send CMD       run CMD in the world of a game run-pack started, print its output, then exit (repeatable)
   --console        interactive command prompt to that world; Ctrl-D quits
@@ -49,6 +51,10 @@ macro_rules! die {
 const RCON_PORT: u16 = 25577;
 /// Env var that turns the listener on: `<port>:<password>`.
 const RCON_ENV: &str = "WINTERHEART_RCON";
+/// Env var that picks the audio output of the game's OpenAL library. `null` is its "No Output" device: sounds still
+/// play for their normal length, but no audio device is opened. Muting in options.txt would change the user's own
+/// settings, and a killed game would leave them changed.
+const SOUND_ENV: &str = "ALSOFT_DRIVERS";
 
 /// Paths and settings shared by main and the launch code.
 pub struct Ctx {
@@ -122,6 +128,7 @@ struct Opts {
     until: Option<String>,
     timeout: Option<u64>,
     keep_running: bool,
+    sound: bool,
     console: bool,
     run: Vec<String>,
     send: Vec<String>,
@@ -153,6 +160,7 @@ fn parse_args() -> Opts {
             "--dry-run" => o.dry_run = true,
             "--headless" => o.headless = true,
             "--keep-running" => o.keep_running = true,
+            "--sound" => o.sound = true,
             "--" => {
                 o.extra = args.collect();
                 break;
@@ -164,10 +172,10 @@ fn parse_args() -> Opts {
             _ => die!(2, "Unknown option: {a}"),
         }
     }
-    if !o.headless && (o.until.is_some() || o.timeout.is_some() || o.keep_running) {
+    if !o.headless && (o.until.is_some() || o.timeout.is_some() || o.keep_running || o.sound) {
         die!(
             2,
-            "--until, --timeout and --keep-running only apply with --headless"
+            "--until, --timeout, --keep-running and --sound only apply with --headless"
         );
     }
     if !o.send.is_empty() && o.console {
@@ -452,6 +460,10 @@ fn main() {
         .args(&cmd[1..])
         .current_dir(&ctx.game_dir)
         .env(RCON_ENV, format!("{RCON_PORT}:{pw}"));
+    if o.headless && !o.sound {
+        command.env(SOUND_ENV, "null");
+        println!("Sound is off (--sound turns it on)");
+    }
 
     if !o.headless {
         #[cfg(unix)]

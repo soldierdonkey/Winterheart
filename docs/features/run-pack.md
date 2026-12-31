@@ -28,6 +28,7 @@ Launches the Winterheart instance from the shell in offline mode, without the Cu
 ./run-pack.sh --headless --world "Smoke Test"          # smoke test (rule 7): load the world, then stop
 ./run-pack.sh --headless --until 'Sound engine started' --timeout 300   # mods + resources loaded, no world
 ./run-pack.sh --headless --world "Smoke Test" --keep-running   # leave it running, hidden
+./run-pack.sh --headless --world "Smoke Test" --keep-running --sound   # the same, with sound (silent without it)
 ./run-pack.sh --headless --world "Smoke Test" --run "time set day" --run "gamerule doDaylightCycle false"
 
 ./run-pack.sh --send "give Developer minecraft:diamond 3"   # command in the running world, prints the output
@@ -54,13 +55,14 @@ Mojang's log config (`<install>/assets/log_configs/client-1.12.xml`) prints each
 
 ### Headless mode
 
-`--headless` means a hidden client. The macOS client can't run without a window, so the game runs normally with its app hidden. On Windows the window stays visible.
+`--headless` means a hidden, silent client. The macOS client can't run without a window, so the game runs normally with its app hidden. On Windows the window stays visible.
 
 1. The game runs in the background with stdin from `/dev/null`. Its stdout/stderr go to `logs/run-pack-headless.out`. The readable log is still `logs/latest.log`.
 2. On macOS, once a second, run-pack hides the app with `NSRunningApplication.hide` through `osascript -l JavaScript`. That needs no Accessibility permission.
-3. If there's a pattern (`--until REGEX`, or `<username> joined the game` when `--world` is given), run-pack waits for it in `logs/latest.log`. It ignores the file until its first line (start time and launch arguments) differs from the previous run's, so the old log can't match.
-4. To stop the game, run-pack first sends `quit` to the command listener (below), which closes the game through `Minecraft.stop()`, the window close button's path, and waits up to 60 s. If no world is loaded (no listener) or that fails, it sends `SIGTERM`, and the shutdown hook saves the world. If the game is still running after another 60 s, run-pack sends `SIGKILL`. Windows has no `SIGTERM`, so there it is killed right away. Ctrl-C does the same.
-5. At the end, it prints how many `/ERROR]` lines `logs/latest.log` has, plus the newest file in `crash-reports/` if a new one appeared.
+3. The game is silent unless `--sound` is given. run-pack starts it with `ALSOFT_DRIVERS=null` (`SOUND_ENV`), so the game's OpenAL library opens its "No Output" device and never the computer's. Sounds, music and sound events still play for their normal length, so they can be tested. This holds from the first sound on and through sound engine reloads. The volume settings in `options.txt` are never changed. `logs/latest.log` shows it: `OpenAL initialized on device No Output`.
+4. If there's a pattern (`--until REGEX`, or `<username> joined the game` when `--world` is given), run-pack waits for it in `logs/latest.log`. It ignores the file until its first line (start time and launch arguments) differs from the previous run's, so the old log can't match.
+5. To stop the game, run-pack first sends `quit` to the command listener (below), which closes the game through `Minecraft.stop()`, the window close button's path, and waits up to 60 s. If no world is loaded (no listener) or that fails, it sends `SIGTERM`, and the shutdown hook saves the world. If the game is still running after another 60 s, run-pack sends `SIGKILL`. Windows has no `SIGTERM`, so there it is killed right away. Ctrl-C does the same.
+6. At the end, it prints how many `/ERROR]` lines `logs/latest.log` has, plus the newest file in `crash-reports/` if a new one appeared.
 
 | Outcome | Exit code | Game |
 | --- | --- | --- |
@@ -102,11 +104,18 @@ Replies come in 4096-byte packets, and one shorter than 4096 bytes ends the repl
 | `--username` | arg | `Developer` | Offline player name |
 | `--world` | arg | none | `--quickPlaySingleplayer <name>` (a folder in `saves/`), which also sets the default `--until` |
 | `--until` / `--timeout` / `--keep-running` | arg | `<username> joined the game` / 600 s / off | Headless wait and stop behaviour |
+| `--sound` | arg | off | Headless: play sound, at the volumes in `options.txt`. Refused without `--headless` (exit 2) |
 | `--run` / `--send` / `--console` | arg | — | See [On-demand commands](#on-demand-commands) |
 | `RCON_PORT` | `tools/run_pack/src/main.rs` | 25577 | Listener port (Soulrend uses 25576, so both instances can run at once) |
 
 ## Changes
 
+- 2026-12-30: Headless runs are silent by default (`ALSOFT_DRIVERS=null`), and `--sound` turns the sound on. No jar changed. Tested on macOS on `Carcass Test`:
+  - `cargo test` passes. `--sound` without `--headless` exits 2. `--dry-run --world` prints the same command as before.
+  - Both directions without a sound from the speakers: the shell had `ALSOFT_DRIVERS=wave`, OpenAL's driver that writes a WAV file, and `playsound minecraft:block.anvil.land` was played at the player. By default the log said `No Output`, no file was written, and macOS (`pmset -g assertions`) listed no audio output for the game. With `--sound` the log said `Wave File Writer` and the file had sound in it (peak 0.13).
+  - `options.txt` was byte for byte the same after a normal close and after `kill -9`.
+  - **Client headless (rule 7)**: joined in 35 s, exit 0, 56 ERROR lines, same as before.
+  - **Not tested:** `--sound` on the real speakers, a launch without `--headless`, and Windows, which uses the same variable.
 - 2026-12-29: Ported to Windows from modpack-template, with the window visible in headless mode. Platform code is in `platform.rs`. A new `latest.log` is now recognised by its first line instead of its inode, and the install dir is looked up next to `Instances/` first. Tested on macOS: `--dry-run --world` prints the same command as before, `cargo test` passes, and **client headless (rule 7)** on a copy of `New World` with `--run "time query daytime"` joined in 26 s, replied, and closed through `quit` (exit 0, 56 ERROR lines, same as before). On Windows only type-checked (`cargo check --target x86_64-pc-windows-msvc`), never run.
 - 2026-12-29: Commands sent before the client has joined no longer fail. `DevRcon` read Forge's client command dispatcher while it was still null, so an early `--run` command or `quit` threw a `NullPointerException` and the headless stop fell back to SIGTERM. Ported from modpack-template. Binary: `mods/winterheart-1.0.0.jar`; only the `DevRcon` classes changed. Tested on a copy of `New World`, **client headless** with `--until "Dev RCON listening" --run "time query daytime" --run "difficulty"`: the old jar failed with that exception (exit 1); the new one answered both and closed through `quit` (exit 0, ready after 25 s, 56 ERROR lines, the same count as a normal run with the old jar).
 - 2026-11-26: The default offline name is `Developer`, was `Dev`. `Dev` is on Citadel's supporter list, which drew an orbiting space station around the player. Tested: `cargo test` and `--dry-run`. **Not tested:** a headless launch (a game was already running).
@@ -146,4 +155,6 @@ Replies come in 4096-byte packets, and one shorter than 4096 bytes ends the repl
 - On Windows, a headless game that has no world loaded, or doesn't answer `quit`, is killed without a chance to save.
 - Offline mode: multiplayer servers with `online-mode=true` reject the client.
 - Forge must already be installed by CurseForge. Launch the instance from the app once after changing the Forge version.
+- Headless silence doesn't cover the narrator, which speaks through macOS instead of OpenAL. It is off in this instance (`narrator:0`, and the mod NarrusYeetus removes it). In a new game folder (`RUN_PACK_GAME_DIR`) without that mod, the accessibility screen of a first start can speak: put `onboardAccessibility:false` in its `options.txt`.
+- An `ALSOFT_DRIVERS` set in the shell reaches the game in runs with `--sound` and runs without `--headless`. A silent run overrides it.
 - Headless: the hidden client loses focus, so the pause menu opens and the integrated server stops ticking unless `options.txt` has `pauseOnLostFocus:false`. Loading and joining aren't affected.
