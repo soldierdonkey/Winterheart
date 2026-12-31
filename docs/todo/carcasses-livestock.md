@@ -11,7 +11,7 @@ Part of [replacing Butchery](general-in-house-butchering.md), which holds the [d
 ## Steps
 
 - [ ] Add a script that scales the cow's layout to a new body and works out the wound points from the pose. Both were hand work in the pig test
-- [ ] Pig: layout, species file, loot, tag, name. Turn off its Butchery carcass in `config/Butchery.toml`, here and for each animal below
+- [ ] Pig: start from the `pig.json` layout of the [style guide's trial](carcasses-model-style-guide.md#decisions), and add the species file, loot, tag and name. Turn off its Butchery carcass in `config/Butchery.toml`, here and for each animal below
 - [ ] Engine: save what differs between individuals (texture variant, tint), and let an element of the layout use a second texture and a tint
 - [ ] Engine: a species can set the free room it needs under a hook, now fixed at two blocks
 - [ ] Sheep: dyed wool and sheared sheep, with wool loot in the right colour

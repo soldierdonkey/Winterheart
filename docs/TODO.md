@@ -11,7 +11,7 @@ Progress = done steps / total steps in the todo file (rough).
 | Cutscenes: interactive cutscenes from a free third-person camera, with a first-person option (first use: the dreams) | 2026-11-27 | 0/14 | [todo/cutscenes-third-person-interactive.md](todo/cutscenes-third-person-interactive.md) |
 | Outfits: force Lt. Kaamos's skin and paint tiered uniforms onto it instead of armour models | 2026-11-29 | 0/10 | [todo/outfits-player-skin-uniforms.md](todo/outfits-player-skin-uniforms.md) |
 | Replace Butchery with in-house butchering: overview, decisions and order of the todos below it | 2026-12-30 | 7/23 | [todo/general-in-house-butchering.md](todo/general-in-house-butchering.md) |
-| Carcasses: style guide for the models, so every species looks alike | 2026-12-30 | 0/6 | [todo/carcasses-model-style-guide.md](todo/carcasses-model-style-guide.md) |
+| Carcasses: style guide for the models, so every species looks alike | 2026-12-30 | 0/7 | [todo/carcasses-model-style-guide.md](todo/carcasses-model-style-guide.md) |
 | Carcasses: pig, sheep, chicken, rabbit and polar bear | 2026-12-30 | 0/11 | [todo/carcasses-livestock.md](todo/carcasses-livestock.md) |
 | Carcasses: cod, salmon and pufferfish, given by fishing | 2026-12-30 | 0/7 | [todo/carcasses-fish.md](todo/carcasses-fish.md) |
 | Carcasses: random cutting order for animals | 2026-12-30 | 0/7 | [todo/carcasses-random-cut-order.md](todo/carcasses-random-cut-order.md) |

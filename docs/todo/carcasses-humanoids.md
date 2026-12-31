@@ -14,7 +14,7 @@ Part of [replacing Butchery](general-in-house-butchering.md), which holds the [d
 - [ ] Player: save the owner, draw their skin, and keep it when picked up. Replace `butchery:playercorpse`
 - [ ] Move the cut rules and effects from `datapacks/winterheart_butchery/`, in the carcass format
 - [ ] Move the corpse editor over, working on any species if that costs little
-- [ ] Zombie: rotten colours and loot
+- [ ] Zombie: rotten colours (the `rotten` [palette](carcasses-model-style-guide.md#decisions)) and loot
 - [ ] Villager: robe and profession
 - [ ] Switch the gore structures' corpses to ours
 - [ ] Test each one in game, player death included. Run the headless load test
