@@ -4,7 +4,7 @@ Replace Butchery (`butchery-5.3.1-forge-1.20.1.jar`) with our own butchering, in
 
 - **Feature:** `general` (new feature: `carcasses`)
 - **Added:** 2026-12-30
-- **Progress:** 7/23 (keep in sync with the row in [../TODO.md](../TODO.md))
+- **Progress:** 8/23 (keep in sync with the row in [../TODO.md](../TODO.md))
 
 ## Decisions
 
@@ -56,7 +56,7 @@ Runs beside Butchery, on a copy of a world. It may use Butchery's hook, tools an
 
 In this order. Tick one when its todo is closed.
 
-- [ ] [carcasses-model-style-guide](carcasses-model-style-guide.md): style guide for the models, so every species looks alike.
+- [x] `carcasses-model-style-guide`: [style guide](../../mod-src/carcasses/STYLE.md) for the models, so every species looks alike.
 - [ ] [carcasses-livestock](carcasses-livestock.md): pig, sheep, chicken, rabbit and polar bear.
 - [ ] [carcasses-fish](carcasses-fish.md): cod, salmon and pufferfish, given by fishing.
 - [ ] [carcasses-random-cut-order](carcasses-random-cut-order.md): random cutting order for animals.
