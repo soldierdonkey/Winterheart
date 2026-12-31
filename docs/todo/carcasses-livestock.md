@@ -4,7 +4,7 @@ Add carcasses for the pig, sheep, chicken, rabbit and polar bear, drawn by the [
 
 - **Feature:** `carcasses` ([doc](../features/carcasses.md))
 - **Added:** 2026-12-30
-- **Progress:** 3/13 (keep in sync with the row in [../TODO.md](../TODO.md))
+- **Progress:** 4/13 (keep in sync with the row in [../TODO.md](../TODO.md))
 
 Part of [replacing Butchery](general-in-house-butchering.md), which holds the [decisions](general-in-house-butchering.md#decisions) and the order of the todos.
 
@@ -34,7 +34,7 @@ Settled on 2026-12-30. Change them here if the plan changes.
 - [x] Add a script that scales the cow's layout to a new body and works out the wound points from the pose. Both were hand work in the pig test
 - [x] Pig: start from the approved `pig.json` layout ([carcasses](../features/carcasses.md#changes)), and add the species file, loot, tag and name. Turn off its Butchery carcass in `config/Butchery.toml`, here and for each animal below
 - [x] Engine: read the looks named in the species file from the animal when it dies, and save them on the carcass. Let the layout pick a texture by look, and an element use a second texture and a tint. Let loot depend on a look
-- [ ] Engine: a cut can be allowed before bleeding
+- [x] Engine: a cut can be allowed before bleeding
 - [ ] Engine: a species can set the free room it needs under a hook, now fixed at two blocks
 - [ ] Sheep: dyed wool as a part of its own, cut off with shears for wool in the right colour, and the sheared sheep under it. A sheep sheared alive starts without `wool`, which the engine has to support. Show the user pictures
 - [ ] Rabbit: one species with every coat, the killer bunny's included. Show the user pictures
@@ -60,6 +60,10 @@ Paths this todo is expected to touch (repo-relative, in backticks).
   - (a) In step 11, add `carcasses:carcass` to the guide's `match` list in `datapacks/winterheart_guides/data/winterheart/guides/guides.json`, and leave the gore effects for later. Recommended: it is one line, and the guide's text fits our carcasses. The gore effects tell fresh from drained by the block, which our single block can't.
   - (b) Both in step 11. The gore effects would then also show for drained and cut carcasses.
   - (c) Leave both for [carcasses-replace-butchery](carcasses-replace-butchery.md).
+- **The tooltip of a shorn sheep** (affects step 6, the sheep). It now says `Partly butchered`, also for one that was sheared alive and never touched. Options:
+  - (a) `Shorn`, through an optional name in the language file for a missing part, like the names of looks. Recommended: it is true in both cases, and other parts keep `Partly butchered`.
+  - (b) Leave `Partly butchered`.
+  - (c) No line for wool.
 
 ## Notes
 
@@ -101,3 +105,12 @@ Decisions, open questions, dead ends. Newest at the bottom, dated.
   - Inferred: a layout lists its `looks`, so that mistakes are found (mirrors `parts` in the layouts). A name it doesn't list is drawn as the first one, with one warning (mirrors the warning for a missing layout in `CarcassLayouts.java`).
   - Inferred: the loot condition `carcasses:look` takes several looks at once (mirrors `properties` of vanilla's `block_state_property`).
   - Inferred: the network version stays `"1"`, as the packet has the same form and nothing is released yet.
+- 2026-12-31: Step 4, cuts before bleeding. The format is in the [mod's README](../../mod-src/carcasses/README.md#species-files), what a click does in the [feature doc](../features/carcasses.md#cutting):
+  - Inferred: a tool that fits both bleeding and an early cut starts the bleeding, and the next click cuts (mirrors "Dual-purpose knives" in `docs/features/carcass-butchering.md`, where such a knife acts as a cleaver).
+  - Inferred: the key is `before_bleeding`, `false` when missing (mirrors "allowed before bleeding" in the decisions above).
+  - Inferred: such a cut also works while the animal bleeds (mirrors "At any time before the skin" there).
+  - Inferred: a flag that can do nothing gives a warning, and the file still loads (mirrors `stack_size` in `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/Species.java`).
+  - Inferred: a cut can name its own effects file, by ID, as shearing with blood would look wrong (mirrors `loot_table` in the species file).
+  - Inferred: a missing effects file gives a warning, and the cut works (mirrors a missing sound in `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/CarcassEffects.java`).
+  - Inferred: the effects file for shearing comes with the sheep (mirrors step 3, which added looks that no species uses yet).
+  - Inferred: tooltip and creative tab stay (mirrors `appendHoverText` in `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/CarcassItem.java` and `addToTab` in `Carcasses.java`, which name no single cut).

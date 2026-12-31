@@ -17,7 +17,7 @@ Our own mod `carcasses`, meant to replace Butchery: animals leave carcasses that
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/Looks.java`: the looks that a species file names: read from the animal, kept on the carcass, looked up for drawing and loot
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/LookCondition.java`: the loot condition `carcasses:look`
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/Hanging.java`: hangs a carcass from a hook, rope or chain
-- `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/CarcassEffects.java`: loads the effects file; plays the sounds and blood
+- `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/CarcassEffects.java`: loads the effects files; plays the sounds and blood
 - `mod-src/carcasses/src/main/resources/data/carcasses/carcass_effects/default.json`: those sounds and blood
 - `config/carryon-common.toml`: how Carry On puts a carcass down (owned by [mod-configs](mod-configs.md))
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/Butchering.java`: the click that starts the bleeding or makes a cut, and the bleeding itself
@@ -134,11 +134,26 @@ The second block stays ordinary air, and room is checked only when hanging, so a
 
 A click with one of the species' `bleeding.tool_tags` starts it: main hand, hanging, not drained and not bleeding yet. It costs no durability. `Bleed` then counts ticks while the chunk ticks, so it stops and goes on with the chunk and the world. At `bleeding.seconds` the carcass is `Drained`. Players are only told at the start and the end. The slit throat shows from the start, and blood drips from `bleeding.wound`.
 
-A half-bled carcass that is taken down or laid down is fresh again.
+A half-bled carcass that is taken down or laid down has to bleed again from the start. What was cut off stays off.
+
+A tool that could also make an [early cut](#cutting) starts the bleeding first; the next click cuts.
 
 ### Cutting
 
-Works on a drained carcass, or at once if the species doesn't bleed, the same in both poses. One click with the main hand makes one cut:
+Works on a drained carcass, or at once if the species doesn't bleed, the same in both poses. An **early cut**, one with `before_bleeding` in the species file, also works on a fresh or bleeding carcass, in both poses, and bleeding goes on meanwhile. No species uses it yet.
+
+What a click does, by what the held tool fits, for a species that bleeds. "Nothing" passes the click on:
+
+| State | Only an early cut | Only bleeding | Both | Only a normal cut |
+| --- | --- | --- | --- | --- |
+| Fresh, lying | cuts | nothing | cuts | nothing |
+| Fresh, hanging | cuts | starts bleeding | starts bleeding | nothing |
+| Bleeding | cuts | nothing | cuts | nothing |
+| Drained | cuts | nothing | cuts | cuts |
+
+If an early cut's `after` list needs a normal cut, it waits for that one, and so for the bleeding. A warning says so when the data loads, unless `starts_without` names the part. If early cuts take every part, the block is gone and it never bleeds.
+
+One click with the main hand makes one cut:
 
 1. The possible cuts are those whose `after` parts are gone and whose tool is held; a random one is made. The cow's lists leave one at a time.
 2. Its loot table is rolled once, with the position, block, tool and player, so vanilla's `looting_enchant` works. There is no `this` entity, so loot that other mods add to cows isn't added. The condition `carcasses:look` makes loot depend on a [look](#looks). If the table is missing, an error is logged and nothing is cut.
@@ -148,6 +163,10 @@ Works on a drained carcass, or at once if the species doesn't bleed, the same in
 ### Effects
 
 `data/carcasses/carcass_effects/default.json` has the sounds and blood of hanging, bleeding and cutting for all species ([format](../../mod-src/carcasses/README.md#effects)). Blood sprays from the cut's `wound`. The mod's own file uses vanilla particles.
+
+Each cut also plays the event of the block breaking, with its sound and red bits, unless `cut_break` is off.
+
+A cut can name another file with `effects`, for example for shearing without blood. That file's `cut_sounds`, `cut_spray` and `cut_break` then replace those of `default.json`, with nothing taken over. It is a file of its own because the pack replaces `default.json` as a whole. A missing one gives a warning, and the cut has only the event of the block breaking. No species uses this yet.
 
 ### Breaking
 
@@ -209,6 +228,9 @@ The meat is painted as an unwrapped animal (`skinned_body`), not as repeating ti
 | pig: `stack_size`, `cuts` | same | 16, see file | As for the cow |
 | `looks` | a species file in `data/<namespace>/carcasses/` | none; the cow and the pig have none | Which saved values of the animal the carcass keeps, their names and the default |
 | `starts_without` | same | none | Parts an animal may have lost alive |
+| `before_bleeding` | a cut in a species file | `false` | On: the cut can also be made before the animal has bled out |
+| `effects` | same | `carcasses:default` | Effects file with the sounds and blood of this cut |
+| `cut_break` | an effects file in `data/<namespace>/carcass_effects/` | `true` | Off: cutting doesn't also sound and look like the block breaking |
 | `looks`, `textures`, `tints` | a layout in `assets/<namespace>/carcasses/` | none | Textures and colours by look |
 | `carcasses:look` | a loot table of a cut | none | Loot by look |
 | `KEEP` | `mod-src/carcasses/tools/fit_layout.py` | 2.2 | Sides up to this many pixels aren't scaled |
@@ -219,6 +241,19 @@ The meat is painted as an unwrapped animal (`skinned_body`), not as repeating ti
 
 ## Changes
 
+- 2026-12-31: A cut can be allowed before bleeding (`before_bleeding`, [Cutting](#cutting)) and can have its own sounds and blood (`effects`, `cut_break`, [Effects](#effects)). No species uses them yet, so nothing changes for players. Tested in hidden clients with a temporary probe mod, since removed, that pressed the keys (server at 20 ticks a second), in the pack on `Carcass Test` (a copy of a world), with sanity and mob spawns off. A test sheep that bleeds in 10 s, from a temporary datapack and resource pack that are in no repo, stood in for `minecraft:sheep`:
+  - **Cow and pig as before:** cleaver, skinning knife, shears, Farmer's Delight knife and stick did nothing to a fresh one lying. Hanging, only cleaver and Farmer's Delight knife did anything: they started the bleeding, and then none of the five cut. Drained, head and skin came off in that order in both poses, with the same sounds, sprays and block event as with the old jar. One cow and one pig went from alive to the last cut in each pose, with the loot in the table above. Every vertex, colour and texture of both, in 64 states, is the same with the old and the new jar.
+  - **Every state of the table under [Cutting](#cutting), both poses:** shears took the wool off a fresh, a bleeding and a drained sheep; the skin came off only after wool and head. Shorn while it bled (`Bleed` 118), it was drained on time. A cleaver on a fresh hanging one bled it, also when the cleaver could shear; the next click cut. On a drained one that cleaver took wool and head in two clicks. A Farmer's Delight knife bled it and never sheared. Without `bleeding` in the file everything worked at once.
+  - **The last part cut early:** the block was gone and the loot there, lying and hanging, also while it bled.
+  - **Sounds and blood:** shearing sent only `entity.sheep.shear` and bits of white wool, no blood and no block event. The same cut without `effects` had all of the usual ones.
+  - **Moving:** shorn and broken while it bled, the item had `Removed` `wool` and no `Bleed`. A red and a white one shorn fresh and one sheared alive made one stack of 3; the tooltip is `Partly butchered`. After a restart, `Removed` was the same, and `Bleed` went on to the end.
+  - **Drawing:** fresh, shorn, shorn and bleeding, shorn and drained looked at in both poses: a wound on the last two only.
+  - **Mistakes:** `"yes"` and `1` for `before_bleeding`, and an effects ID with a capital letter, each skipped that species with one line; `"no"` for `cut_break` skipped that effects file. A missing effects file and a key that can do nothing each gave one warning a load, and the cuts worked.
+  - The size of an animal's mesh no longer depends on the cow's species file. With the old jar the test rabbit's changed when the cow got a look named `coat`; with the new one it doesn't.
+  - **Without the pack:** a game folder with only this mod and the probe: an axe bled the cow and cut nothing before it had bled out; the sheep was shorn before bleeding in both poses and cut up to the end. No ERROR lines.
+  - In the previewer, the default sheet and `--check --floor` of the cow and the pig are the same as before, and `wounds --check` finds nothing for either. `--check` finds the cow's four known overlaps and nothing in the pig.
+  - Headless run without the probe, on the committed jar (`--world "Carcass Test"`), passed: joined in 26 s, 2 species, 2 layouts and the effects loaded, 56 ERROR lines, none from `carcasses`.
+  - Not tested: a dedicated server and a second player, how shearing sounds, Carry On with a half-bled carcass.
 - 2026-12-31: Species files can name the looks of an animal ([Looks](#looks)): read when it dies, saved in `Looks`, and used by layouts (texture, tint, `when`) and loot (`carcasses:look`). No species uses them yet, so nothing changes for players. Tested in hidden clients with a temporary probe mod, since removed (server at 20 ticks a second), in the pack on `Carcass Test` (a copy of a world), with sanity and mob spawns off. Two test species stood in for `minecraft:sheep` and `minecraft:rabbit`, from a temporary datapack and resource pack that are in no repo:
   - **Cow and pig as before:** every vertex, colour and texture that their meshes give, in 64 states (fresh, bleeding, drained, each stage and each part gone alone, both poses), is the same with the old and the new jar. So are the creative tab and the data of all stages. Carcasses and a chest of carcass items saved with the old jar loaded the same. A given, a killed and a broken cow made one stack of 3 without a tag. 60 of each cut up, 30 a pose, 10 of those with Looting III: the items and ranges of the table above.
   - **When it dies:** one sheep of each of the 16 colours and one rabbit of each of the 7 types (99 is the killer bunny) left a carcass with the right name. A sheep named `jeb_` and a rabbit named `Toast` kept their real ones. Two red sheep sheared alive had `Removed` `wool` and no `Looks`. 2 lambs and 2 young rabbits left nothing. A type without a name, and a typo in `nbt`, gave the default and one warning for two kills. Paths were read from other animals: `VillagerData.profession` (text), and `id`, `Tame` and a fraction (`FallDistance`) as three looks of one species for a horse and a donkey.
