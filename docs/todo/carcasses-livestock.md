@@ -4,7 +4,7 @@ Add carcasses for the pig, sheep, chicken, rabbit and polar bear, drawn by the [
 
 - **Feature:** `carcasses` ([doc](../features/carcasses.md))
 - **Added:** 2026-12-30
-- **Progress:** 1/13 (keep in sync with the row in [../TODO.md](../TODO.md))
+- **Progress:** 2/13 (keep in sync with the row in [../TODO.md](../TODO.md))
 
 Part of [replacing Butchery](general-in-house-butchering.md), which holds the [decisions](general-in-house-butchering.md#decisions) and the order of the todos.
 
@@ -32,7 +32,7 @@ Settled on 2026-12-30. Change them here if the plan changes.
 ## Steps
 
 - [x] Add a script that scales the cow's layout to a new body and works out the wound points from the pose. Both were hand work in the pig test
-- [ ] Pig: start from the approved `pig.json` layout ([carcasses](../features/carcasses.md#changes)), and add the species file, loot, tag and name. Turn off its Butchery carcass in `config/Butchery.toml`, here and for each animal below
+- [x] Pig: start from the approved `pig.json` layout ([carcasses](../features/carcasses.md#changes)), and add the species file, loot, tag and name. Turn off its Butchery carcass in `config/Butchery.toml`, here and for each animal below
 - [ ] Engine: read the looks named in the species file from the animal when it dies, and save them on the carcass. Let the layout pick a texture by look, and an element use a second texture and a tint. Let loot depend on a look
 - [ ] Engine: a cut can be allowed before bleeding
 - [ ] Engine: a species can set the free room it needs under a hook, now fixed at two blocks
@@ -56,7 +56,10 @@ Paths this todo is expected to touch (repo-relative, in backticks).
 
 ## Open questions
 
-None.
+- **The Butchering guide and gore effects** (affects step 11, the test of all animals). The guide unlocks when the player looks at `#butchery:carcass`, and `#winterheart:gore` uses the same tag. Our carcasses trigger neither, so once all livestock is ours a new player may never get the guide. Options:
+  - (a) In step 11, add `carcasses:carcass` to the guide's `match` list in `datapacks/winterheart_guides/data/winterheart/guides/guides.json`, and leave the gore effects for later. Recommended: it is one line, and the guide's text fits our carcasses. The gore effects tell fresh from drained by the block, which our single block can't.
+  - (b) Both in step 11. The gore effects would then also show for drained and cut carcasses.
+  - (c) Leave both for [carcasses-replace-butchery](carcasses-replace-butchery.md).
 
 ## Notes
 
@@ -76,3 +79,13 @@ Decisions, open questions, dead ends. Newest at the bottom, dated.
   - Inferred: merging and splitting boxes and drawing the head stay hand work (mirrors `mod-src/carcasses/STYLE.md`, "Working method").
   - Inferred: bodies too small for three sections, such as the chicken's and the rabbit's, are refused (mirrors `mod-src/carcasses/STYLE.md`, "Box sizes").
   - Inferred: wounds are written with one decimal (mirrors `point` in `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/Species.java`, which takes any number).
+- 2026-12-30: Step 2, the pig:
+  - Inferred: pork 1-2 in each of the three cuts, so 3 to 6 and 4.5 on average (mirrors `datapacks/winterheart_carcasses/data/carcasses/loot_tables/cow/`, within the 3 to 6 decided above).
+  - Inferred: the rest of the pack's loot is what Butchery's pig gives, with 1 bone (mirrors `mod-src/winterheart_butchery/src/main/resources/assets/winterheart_butchery/jei/carcasses.json`).
+  - Inferred: in the mod's own data a pig's skin gives 1-2 leather, although vanilla pigs give none, and the last cut one bone (mirrors `mod-src/carcasses/src/main/resources/data/carcasses/loot_tables/cow/`).
+  - Inferred: `replaces` is pork and cooked pork only. Farmer's Delight's ham from a knife stays, like fat, as an extra drop (mirrors "Drops of the animal" in `docs/features/carcasses.md`).
+  - Inferred: `hitbox` 16 x 10 lying and 10 x 16 hanging, as close to the pig's trunk as the cow's is to its own (mirrors `mod-src/carcasses/src/main/resources/data/carcasses/carcasses/cow.json`).
+  - Inferred: the same cuts, order, tools and stack size as the cow (mirrors the same file).
+  - Inferred: `#carcasses:pig` holds only `minecraft:pig` (mirrors `mod-src/carcasses/src/main/resources/data/carcasses/tags/entity_types/cow.json`).
+  - Inferred: the name is "Pig Carcass" (mirrors `mod-src/carcasses/src/main/resources/assets/carcasses/lang/en_us.json`).
+  - Inferred: the unreleased changelog lines now name both animals instead of getting new ones (mirrors rule 6 in `AGENTS.md`: one unreleased section, and nothing is released yet).

@@ -2,7 +2,7 @@
 
 ### Features:
 
-- carcasses: cows now leave a new carcass, drawn in their own hide, in place of Butchery's. Hang it from a hook or rope with two free blocks below, bleed it with a cleaver, then cut off the head, the skin and three cuts of meat. It gives beef instead of Butchery's steaks, works the same hanging or on the ground, and can be picked up again at any stage. Other animals still leave Butchery's carcasses.
+- carcasses: cows and pigs now leave a new carcass, drawn in their own hide, in place of Butchery's. Hang it from a hook or rope with two free blocks below, bleed it with a cleaver, then cut off the head, the skin and three cuts of meat. It gives beef or pork instead of Butchery's cuts, works the same hanging or on the ground, and can be picked up again at any stage. A pig bleeds out in 35 seconds and gives 3 to 6 pork. Other animals still leave Butchery's carcasses.
 
 - packfinder: updated 1.0.0 to 1.4.0 (`packfinder-1.4.0.jar`). The packs and their order stay the same; the order files can now also exclude packs, hide files inside them, match names with wildcards, and place packs below other mods' packs.
 

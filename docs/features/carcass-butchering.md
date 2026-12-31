@@ -261,7 +261,7 @@ All in `config/Butchery.toml`. "Pack" is the value Winterheart ships.
 
 | Key | Section | Pack | Effect |
 | --- | --- | --- | --- |
-| `Cow Carcass` | `Mobs` | false | Cows drop carcasses. Off because [carcasses](carcasses.md) replaces them |
+| `Cow Carcass` | `Mobs` | false | Cows drop carcasses. Off because [carcasses](carcasses.md) replaces them. `Pig Carcass` is off too |
 | `Only Cleavers Drop Carcasses` | `General` | false | Restrict carcass drops to cleaver or Butcher's Touch kills |
 | `Instant Bleeding` | `General` | false | Skip the 45 s bleed |
 | `Farmers Delight Knives Drop Carcasses` | `Farmers Delight Compatibility` | false | Knives count as cleavers for carcass drops |
@@ -273,6 +273,7 @@ All in `config/Butchery.toml`. "Pack" is the value Winterheart ships.
 
 ## Changes
 
+- 2026-12-30: The pack turned `Pig Carcass` off for [carcasses](carcasses.md).
 - 2026-12-30: The pack turned `Cow Carcass` off for [carcasses](carcasses.md). Butchery's behaviour is unchanged.
 - 2026-11-30: Added what [each click](#each-click-watched-in-game) on a player corpse does, for [butchery-articulation](butchery-articulation.md). Watched in a running game by clicking 300 corpses per pose, with Looting I-IV and `Organs` off, and by logging the packets; not from the jar.
 - 2026-11-30: Added the player corpse's block data, poses and arm and leg order, for [butchery-articulation](butchery-articulation.md). From watching a running game and reading its saved data, not from the jar.

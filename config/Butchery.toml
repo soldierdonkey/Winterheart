@@ -97,7 +97,7 @@
 	#Enable Panda Carcasses
 	Panda = true
 	#Enable Pig Carcasses
-	"Pig Carcass" = true
+	"Pig Carcass" = false
 	#Enable Piglin Corpses
 	Piglin = true
 	#Enable Piglin Brute Corpses
