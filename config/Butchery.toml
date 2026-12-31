@@ -115,7 +115,7 @@
 	#Enable Ravager Carcass
 	Ravager = true
 	#Enable Rabbit Carcass
-	Rabbit = true
+	Rabbit = false
 	#Enable Red Mooshroom Carcasses
 	"Red Mooshroom" = true
 	#Enable Salmon Carcasses

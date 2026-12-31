@@ -4,7 +4,7 @@ Add carcasses for the pig, sheep, chicken, rabbit and polar bear, drawn by the [
 
 - **Feature:** `carcasses` ([doc](../features/carcasses.md))
 - **Added:** 2026-12-30
-- **Progress:** 7/13 (keep in sync with the row in [../TODO.md](../TODO.md))
+- **Progress:** 8/13 (keep in sync with the row in [../TODO.md](../TODO.md))
 
 Part of [replacing Butchery](general-in-house-butchering.md), which holds the [decisions](general-in-house-butchering.md#decisions) and the order of the todos.
 
@@ -27,6 +27,9 @@ Settled on 2026-12-30. Change them here if the plan changes.
 | Polar bear size | Full size |
 | Review by the user | Pictures of the first of each kind before the next is drawn: the sheep's wool, the rabbit (first small body) and the chicken (first bird). Everything in game at the end |
 | Rare looks | The killer bunny's coat is one of the rabbit's coats. A rabbit named Toast shows its real coat and a sheep named `jeb_` its real wool colour |
+| Look of the rabbit | As in the pictures the user approved, tail and rope included: "the rabbit is right, keep going" (user, 2026-12-31) |
+| Killer bunny's eyes | Closed, like those of every other coat. The tooltip names it: "keep the eyes closed" (user, 2026-12-31) |
+| Rabbit in an inventory slot | At its true size, so it is small there. No enlarging in the slot (recommended, and the user let it stand, 2026-12-31) |
 | Hitbox | Each species asks for its own in `hitbox` in its species file, for each pose, smaller or larger than a block. Without one it is one block, as now. The cow keeps its own |
 | Larger than a block | Where the `hitbox` goes beyond the carcass's own block, extra, invisible blocks registered by the mod fill the space, so all of it can be clicked and bumped into. A click on one, or breaking one, counts for the whole carcass. The saved data stays on the main block |
 | Carry On without enough room | The carcass isn't put down: the click does nothing and the player goes on carrying it. Done by cancelling Forge's `BlockEvent.EntityPlaceEvent`, which Carry On 2.1.2.7 posts before placing. If it is ever placed without that check, it drops as an item with its state |
@@ -39,7 +42,7 @@ Settled on 2026-12-30. Change them here if the plan changes.
 - [x] Engine: a cut can be allowed before bleeding
 - [x] Engine: a species can set the free room it needs under a hook, now fixed at two blocks
 - [x] Sheep: dyed wool as a part of its own, cut off with shears for wool in the right colour, and the sheared sheep under it. A sheep sheared alive starts without `wool`, which the engine has to support. Show the user pictures
-- [ ] Rabbit: one species with every coat, the killer bunny's included. Show the user pictures
+- [x] Rabbit: one species with every coat, the killer bunny's included. Show the user pictures
 - [ ] Chicken: two-legged layout with wings and feathers. Show the user pictures
 - [x] Engine: a `hitbox` may be larger than a block, and longer than it is wide. Extra blocks fill the rest: placing, hanging, clicking, breaking, losing the hook, explosions and Carry On treat them and the main block as one
 - [ ] Polar bear: full size, larger than the cow, with extra blocks and bear meat
@@ -166,3 +169,20 @@ Decisions, open questions, dead ends. Newest at the bottom, dated.
   - Inferred: a carcass that already stands is never taken down for lack of room (mirrors `hanging_room`, which takes nothing down after `/reload`).
   - Inferred: Carry On's classes are used directly, as an optional mod from Modrinth (mirrors the comment in `mod-src/_template/build.gradle`).
   - Inferred: no line in the pack's changelog, as players see no change until the polar bear (mirrors steps 3 to 5).
+- 2026-12-31: Step 7, the rabbit, built after step 9. It is the first body narrower than 6 pixels, so the [style guide](../../mod-src/carcasses/STYLE.md#small-bodies) now has tested rules for those. What it gives is in the [feature doc](../features/carcasses.md#pack-data):
+  - Inferred: it is as large as the living adult, not enlarged (mirrors `mod-src/carcasses/src/main/resources/assets/carcasses/carcasses/cow.json`, `pig.json` and `sheep.json`, all at the living size).
+  - Inferred: its texels are as large as on the living rabbit, for the meat too (mirrors `mod-src/carcasses/STYLE.md`: "The hide is the mob's own texture").
+  - Inferred: one box for each section of the body, and no part `middle` (mirrors `mod-src/carcasses/STYLE.md`, "Small bodies").
+  - Inferred: `hitbox` 12 x 5 lying and 6 x 10 hanging, about the trunk and head, so never an extra block (mirrors `mod-src/carcasses/src/main/resources/data/carcasses/carcasses/pig.json`: about the trunk).
+  - Inferred: rabbit 0-1 in the front and 1 in the rear (mirrors `mod-src/carcasses/src/main/resources/data/carcasses/loot_tables/sheep/`, within the 1 to 2 decided above); the rear has more meat.
+  - Inferred: 1 hide, more with Looting (mirrors `mod-src/winterheart_butchery/src/main/resources/assets/winterheart_butchery/jei/carcasses.json`, and the skin in `mod-src/carcasses/src/main/resources/data/carcasses/loot_tables/cow/skin.json`).
+  - Inferred: in the pack always two feet, as from Butchery's rabbit; in the mod's own data as often as in vanilla (mirrors the same `jei/carcasses.json`, and vanilla's loot table of the rabbit).
+  - Inferred: the loot of Butchery's three cuts is spread over two, with the same sums (mirrors the same `jei/carcasses.json`).
+  - Inferred: in the mod's own data the front gives a bone too, so that no click gives nothing (mirrors `mod-src/carcasses/src/main/resources/data/carcasses/loot_tables/sheep/cut_2.json`).
+  - Inferred: the tables are named `front` and `rear` (mirrors "Cuts of the chicken and rabbit" above).
+  - Inferred: the pack has no table for the hide (mirrors `mod-src/carcasses/src/main/resources/data/carcasses/loot_tables/sheep/wool.json`: what is vanilla stays the mod's).
+  - Inferred: the look `coat` has no `part` and stays to the last cut, as the paws keep their fur (mirrors the mod's README: a `part` only where all that shows the look goes with it).
+  - Inferred: the tooltip lines read `Brown fur`, and `Killer bunny` (mirrors `Red wool` in `mod-src/carcasses/src/main/resources/assets/carcasses/lang/en_us.json`).
+  - Inferred: the killer bunny has no loot, shape or eyes of its own (mirrors "Rare looks" above, and vanilla's loot).
+  - Inferred: `#carcasses:rabbit` holds only `minecraft:rabbit` (mirrors `mod-src/carcasses/src/main/resources/data/carcasses/tags/entity_types/sheep.json`).
+  - Inferred: the unreleased changelog lines now name the rabbit too (mirrors step 6).
