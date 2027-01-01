@@ -33,7 +33,7 @@ Paths this todo is expected to touch (repo-relative, in backticks).
 ## Open questions
 
 - **Where do the deer's files go?** Options: (a) in this pack, as decided for the Gore Edition mobs; (b) in the `carcasses` mod, so anyone with both mods gets them. Recommended: (a). `carcasses` is MIT and Deer Mod GPLv3, and a layout holds the sizes and texture positions of the deer's model. If the license check shows that is no problem, (b) is open too.
-- **Cuts and loot:** Recommended: the cow's cuts, with the deer's own meat and hide in smaller amounts. The antlers likely come off in a cut of their own, allowed before bleeding, by the rule made for [the sheep's wool](carcasses-livestock.md#decisions).
+- **Cuts and loot:** Recommended: the cow's cuts, with the deer's own meat and hide in smaller amounts. The antlers likely come off in a cut of their own, allowed before bleeding, by the rule made for [the sheep's wool](../features/carcasses.md#cutting).
 
 ## Notes
 
@@ -42,5 +42,5 @@ Decisions, open questions, dead ends. Newest at the bottom, dated.
 - 2026-11-26: CurseForge lists Deer Mod as GPLv3, with no separate asset terms on its project or license pages. The source repo (`https://dawn.wine/ArisuwuMei/DeerMod`) returned 403, so it is unchecked. The jar has not been inspected.
 - 2026-11-26: Deer models may be used, traced and modified only in something that is itself GPLv3, with the license text, attribution, change notices and source. Keep such assets out of `resourcepacks/winterheart_assets/` and the MIT `carcasses` repo.
 - 2026-12-30: Rewritten from `butchery-compat-deer-mod`, which planned a separate GPLv3 mod with its own blocks for Butchery. Butchery is being removed, and `carcasses` needs only data files for a new animal, painted from the texture the deer already wears. The user chose this.
-- 2026-12-30: If the deer have variants, this needs the per-individual texture code from [carcasses-livestock](carcasses-livestock.md), so do it after that. The JEI pages come with [carcasses-jei-pages](carcasses-jei-pages.md).
+- 2026-12-30: If the deer have variants, this needs the per-individual texture code from `carcasses-livestock`, which is done ([looks](../features/carcasses.md#looks)). The JEI pages come with [carcasses-jei-pages](carcasses-jei-pages.md).
 - 2026-12-31: The antlers can be a cut with `"before_bleeding": true` ([carcasses](../features/carcasses.md#cutting)). The head then needs `antlers` in its `after`. Otherwise the head can go first, and the antlers could still be cut from a deer that no longer shows them.

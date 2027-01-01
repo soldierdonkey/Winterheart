@@ -40,6 +40,6 @@ Paths this todo is expected to touch (repo-relative, in backticks).
 
 Decisions, open questions, dead ends. Newest at the bottom, dated.
 
-- 2026-12-30: Split from the overview. Needs the per-individual texture code of [carcasses-livestock](carcasses-livestock.md).
+- 2026-12-30: Split from the overview. Needs the per-individual texture code of `carcasses-livestock`, which is done ([looks](../features/carcasses.md#looks)).
 - 2026-12-30: Takes over from the closed todo `butchery-articulation-gore-art-redo`: the player corpse's gore art has to be redone before release. The style guide decides the look. For Butchery's look use only [butchery-carcass-art](../audits/butchery-carcass-art.md), never its jar.
 - 2026-12-31: A sitting corpse can use a `hitbox` higher than a block ([carcasses](../features/carcasses.md#larger-than-a-block)). `Hitbox.java` needs to know only whether a pose hangs.

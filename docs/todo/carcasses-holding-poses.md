@@ -34,7 +34,7 @@ Paths this todo is expected to touch (repo-relative, in backticks).
 Decisions, open questions, dead ends. Newest at the bottom, dated.
 
 - 2026-12-31: Asked for by the user after looking at every animal in game: carcasses "should eventually gain custom holding poses". Not urgent.
-- 2026-12-31: How Carry On holds a carcass now, from step 14 of [carcasses-livestock](carcasses-livestock.md). How we tell it which one to draw is in the [feature doc](../features/carcasses.md#drawing).
+- 2026-12-31: How Carry On holds a carcass now, from step 14 of `carcasses-livestock`. How we tell it which one to draw is in the [feature doc](../features/carcasses.md#drawing).
   - **It draws first person in two ways.** With First-person Model, as in the pack, its third-person code does it: the animal at 0.6 of its size, across the chest. Without that mod it has code of its own, and the animal stays at the bottom of the screen whatever the pitch. A pose has to fit both.
   - **How much of the screen it covers**, and how high its upper edge is, both in % of the screen; the crosshair is at 50. Calculated from the vertices at 16:9 and a field of view of 70, without the player's body:
 

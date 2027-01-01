@@ -4,7 +4,7 @@ Replace Butchery (`butchery-5.3.1-forge-1.20.1.jar`) with our own butchering, in
 
 - **Feature:** `general` (new feature: `carcasses`)
 - **Added:** 2026-12-30
-- **Progress:** 8/24 (keep in sync with the row in [../TODO.md](../TODO.md))
+- **Progress:** 9/24 (keep in sync with the row in [../TODO.md](../TODO.md))
 
 ## Decisions
 
@@ -24,7 +24,7 @@ Settled on 2026-12-30. Change them here if the plan changes.
 | Carcass model | Our own part layout and poses for each species, on the vanilla texture layout, coloured by whichever mob texture is loaded. Not the live model, so Entity Model Features and Fresh Animations don't affect it |
 | Drops | Vanilla meat in varying amounts, plus our own items only where vanilla has none: fat, skins, blood, hooves, heads, human and bear meat, and one organ set shared by all species. The pack can swap in Farmer's Delight cuts through loot data. Distinct cuts per species come later |
 | Carcass stack size | 8 to 16, configurable. The default of 16 is our pick within the user's range. Carcasses in different states don't stack together |
-| Room to hang | Set for each species: two air blocks under the hook for the cow, others in [carcasses-livestock](carcasses-livestock.md#decisions). The hanging model stays within them |
+| Room to hang | Set for each species: two air blocks under the hook for the cow, others in the [feature doc](../features/carcasses.md#hanging). The hanging model stays within them |
 | Beef from a cow | A fully cut cow gives 3 to 7 beef before Looting, about 5 on average |
 | Breaking a carcass | At any stage it gives itself back as it is, with the parts already cut off still missing |
 | Prototype bleeding | A hanging cow bleeds for 45 s with drips, and progress is saved. No blood fluid, grate or puddles until after a go |
@@ -57,7 +57,7 @@ Runs beside Butchery, on a copy of a world. It may use Butchery's hook, tools an
 In this order. Tick one when its todo is closed.
 
 - [x] `carcasses-model-style-guide`: [style guide](../../mod-src/carcasses/STYLE.md) for the models, so every species looks alike.
-- [ ] [carcasses-livestock](carcasses-livestock.md): pig, sheep, chicken, rabbit and polar bear.
+- [x] `carcasses-livestock`: pig, sheep, chicken, rabbit and polar bear.
 - [ ] [carcasses-fish](carcasses-fish.md): cod, salmon and pufferfish, given by fishing.
 - [ ] [carcasses-random-cut-order](carcasses-random-cut-order.md): random cutting order for animals.
 - [ ] [carcasses-humanoids](carcasses-humanoids.md): player, zombie and villager; move the player corpse and its editor over.
