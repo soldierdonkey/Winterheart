@@ -1,6 +1,6 @@
 # carcass-butchering
 
-Clean-room behaviour spec of how Butchery (`butchery-5.3.1-forge-1.20.1.jar`) turns a dead animal into a carcass and then into items. It is written so that someone who has never looked inside that jar can build the same behaviour, as [carcasses](carcasses.md) does. Winterheart does not implement any of it: [butchery-jei](butchery-jei.md) displays it, and [butchery-articulation](butchery-articulation.md) redraws the player corpse and replaces its click.
+Clean-room behaviour spec of how Butchery (`butchery-5.3.1-forge-1.20.1.jar`) turns a dead animal into a carcass and then into items. It is written so that someone who has never looked inside that jar can build the same behaviour, as [carcasses](carcasses.md) does for the animals that have moved over. None of what follows is our code: [butchery-jei](butchery-jei.md) displays it, and [butchery-articulation](butchery-articulation.md) redraws the player corpse and replaces its click.
 
 ## Files
 
@@ -294,5 +294,5 @@ Observed in Butchery, or inferred from its logic where marked. An implementation
 - **Drop cleanup is too broad:** it deletes all raw beef and leather item entities within 20 blocks, including ones players dropped.
 - **Hanging first cut:** on a hanging cow, stage 3 asks for its loot table under an ID that doesn't exist, so only the organ drops appear. A lying cow gives the full stage 3 drops. Confirmed in game on 5.3.1.
 - **Looting I does nothing**, and so do levels above III.
-- **Dual-purpose knives:** Butchery puts `#farmersdelight:tools/knives` in both tool tags. An item in both is treated as a cleaver, so it can never skin. This reaches Winterheart, which ships `FarmersDelight-1.20.1-1.3.4.jar` and does not override those tags.
+- **Dual-purpose knives:** Butchery puts `#farmersdelight:tools/knives` in both tool tags. An item in both is treated as a cleaver, so it can never skin. This reaches Winterheart, which ships `FarmersDelight-1.20.1-1.3.4.jar` and does not override those tags. On [our own carcasses](carcasses.md#cutting) such a knife does both: it bleeds the animal and makes every cut but shearing.
 - **Creative mode** still wears down the tool when butchering.

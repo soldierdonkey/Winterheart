@@ -40,3 +40,4 @@ Decisions, open questions, dead ends. Newest at the bottom, dated.
 
 - 2026-12-30: Split from the overview, with its file list, extended by a search for `butchery:` in tracked files. That search doesn't see inside `.nbt` files.
 - 2026-12-30: Existing worlds lose their Butchery blocks and items, so do this before release. Needs livestock, fish, humanoids, hook and tools, processing, sulfur and the JEI pages first.
+- 2026-12-31: The Butchering guide already names our carcasses, so only `#butchery:carcass` and `#butchery:skeletons` have to go from it. `#winterheart:gore` doesn't yet: our carcass is one block for fresh, drained and cut ones, and a block tag can't tell them apart.

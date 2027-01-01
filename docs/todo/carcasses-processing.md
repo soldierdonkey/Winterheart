@@ -38,3 +38,4 @@ Paths this todo is expected to touch (repo-relative, in backticks).
 Decisions, open questions, dead ends. Newest at the bottom, dated.
 
 - 2026-12-30: Split from the overview's side systems. Clean room: Butchery's tanning, salt and head processing aren't in [carcass-butchering](../features/carcass-butchering.md), so describe them from the game or JEI first.
+- 2026-12-31: The loot of the livestock also has `butchery:wishbone` and `butchery:bird_foot` from the chicken, and a head of each animal. The tables to switch are in `datapacks/winterheart_carcasses/data/carcasses/loot_tables/`. What Butchery no longer gives is in the [gotchas](../features/carcasses.md#gotchas).
