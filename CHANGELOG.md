@@ -14,6 +14,8 @@
 
 - carcasses: Carry On shows the carcass you carry, with its coat and its cuts.
 
+- carcasses: carcasses are larger in the inventory. A polar bear fills its slot, and smaller animals stay somewhat smaller.
+
 - guides: looking at one of the new carcasses also unlocks the Butchering page, which now says that the head comes off before the skin or feathers, and that a sheep has to be shorn first.
 
 - packfinder: updated 1.0.0 to 1.4.0 (`packfinder-1.4.0.jar`). The packs and their order stay the same; the order files can now also exclude packs, hide files inside them, match names with wildcards, and place packs below other mods' packs.

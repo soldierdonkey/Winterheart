@@ -4,7 +4,7 @@ Add carcasses for the pig, sheep, chicken, rabbit and polar bear, drawn by the [
 
 - **Feature:** `carcasses` ([doc](../features/carcasses.md))
 - **Added:** 2026-12-30
-- **Progress:** 14/16 (keep in sync with the row in [../TODO.md](../TODO.md))
+- **Progress:** 15/16 (keep in sync with the row in [../TODO.md](../TODO.md))
 
 Part of [replacing Butchery](general-in-house-butchering.md), which holds the [decisions](general-in-house-butchering.md#decisions) and the order of the todos.
 
@@ -29,7 +29,7 @@ Settled on 2026-12-30. Change them here if the plan changes.
 | Rare looks | The killer bunny's coat is one of the rabbit's coats. A rabbit named Toast shows its real coat and a sheep named `jeb_` its real wool colour |
 | Look of the rabbit | As in the pictures the user approved, tail and rope included: "the rabbit is right, keep going" (user, 2026-12-31). Except the face, after seeing it in game: "fresh rabbit eyes are too small and the nose is too large, and they are on the same vertical level. they do not carry the same feel as the vanilla rabbit does" (user, 2026-12-31) |
 | Killer bunny's eyes | Closed, like those of every other coat. The tooltip names it: "keep the eyes closed" (user, 2026-12-31) |
-| Size in an inventory slot | Every carcass is drawn larger there than now: "carcasses are too small in the inventory" (user, 2026-12-31, after seeing them in game). This replaces the true size in the slot |
+| Size in an inventory slot | Every carcass is drawn larger there than at first: "carcasses are too small in the inventory" (user, 2026-12-31, after seeing them in game). Small animals stay somewhat smaller than large ones: the polar bear fills the slot, a rabbit is 12.5 of its 16 pixels wide. Picked by the user from pictures, as "B", over every animal filling the slot (user, 2026-12-31). This replaces the true size in the slot |
 | Look of the chicken | As in the pictures the user approved, on a hook and a rope included: "the chicken is right, keep going" (user, 2026-12-31) |
 | Butchery's chicken legs and wings | Not in the loot, so nothing gives them any more. A [gotcha](../features/carcasses.md#gotchas) in the feature doc says so (recommended, and the user let it stand, 2026-12-31) |
 | Hitbox | Each species asks for its own in `hitbox` in its species file, for each pose, smaller or larger than a block. Without one it is one block, as now. The cow keeps its own |
@@ -59,7 +59,7 @@ Settled on 2026-12-30. Change them here if the plan changes.
 - [x] Show the user every species and stage in game
 - [x] Update feature doc, data map, the mod's README and CHANGELOG.md
 - [x] From the user's look: Carry On shows the carcass it carries, not always a cow
-- [ ] From the user's look: carcasses are larger in an inventory slot
+- [x] From the user's look: carcasses are larger in an inventory slot
 - [ ] From the user's look: the rabbit's face, with larger eyes above a smaller nose, as on the living one. Show the user pictures
 
 ## Files
@@ -241,3 +241,8 @@ Decisions, open questions, dead ends. Newest at the bottom, dated.
   - Inferred: it is drawn lying, also when lifted from a hook (mirrors `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/client/CarcassItemRenderer.java`, and `carcasses:carcass[pose]` in `config/carryon-common.toml`).
   - Inferred: size and place stay as Carry On gives them (mirrors every other block it carries).
   - Inferred: a line in the pack's changelog, though the fault was never released (mirrors rule 6 in `AGENTS.md`).
+- 2026-12-31: Step 15, the size in an inventory slot. The user chose the size (see Decisions). How it works and the results are in the [feature doc](../features/carcasses.md#drawing):
+  - Inferred: the view turns by 20 degrees, from 215 to 235, as a long animal is foreshortened and so gets larger. It was in the pictures the user picked from (mirrors nothing in the repo; a vanilla block has 225).
+  - Inferred: a slot's 16 pixels are the limit, and nothing reaches over the edge (mirrors vanilla's `assets/minecraft/models/block/block.json`, whose block is 15.7 pixels high in a slot).
+  - Inferred: a cut carcass keeps the size and place of the whole one, so nothing jumps or grows at a cut (mirrors `bounds()` in `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/client/CarcassMesh.java`, by which it was centred before).
+  - Inferred: angle and overall size stay in the item's model (mirrors `mod-src/carcasses/src/main/resources/assets/carcasses/models/item/carcass.json`, which has them for every other way to show the item).

@@ -261,11 +261,11 @@ Parts: `head`, `skin`, `right_foreleg`, `left_foreleg`, `shoulder`, `middle`, `r
 
 The pig has the same parts and stages. The sheep has one part more, `wool`, over the hide. It can go at any time before the skin, so whole, drained and head off exist with and without it. Fresh and shorn, it shows no wound.
 
-The rabbit has no `middle`: its stages end with `shoulder` and the forelegs gone, and the next cut takes the rest. It is as large as the living one, which the game draws at 0.6, so its texels are 0.6 pixels, on the fur and on the meat. Hide and meat are separate elements ([style guide](../../mod-src/carcasses/STYLE.md#small-bodies)). In a slot of the inventory it is small for the same reason.
+The rabbit has no `middle`: its stages end with `shoulder` and the forelegs gone, and the next cut takes the rest. It is as large as the living one, which the game draws at 0.6, so its texels are 0.6 pixels, on the fur and on the meat. Hide and meat are separate elements ([style guide](../../mod-src/carcasses/STYLE.md#small-bodies)).
 
 The chicken has the same stages. Its parts are `head`, `skin`, `right_wing`, `left_wing`, `shoulder`, `right_leg`, `left_leg` and `rump`, and without `skin` it is plucked. It is as large as the living one, with texels of 1 pixel. Feathers and meat are separate elements, with one plain box a section for the feathers, so that the back is smooth, and the wings folded close to it. Its shanks and feet keep their skin. The rules for all this are in the [style guide](../../mod-src/carcasses/STYLE.md#birds). It is the first animal with the palette `pale`.
 
-The polar bear has the parts and stages of the cow. It is as large as the living one, which the game draws at 1.2, so its texels are 1.2 pixels: 3 blocks long lying and 3.4 high hanging. Skinned, it keeps the fur on its paws. Hide and meat are separate elements, as vanilla unwraps its trunk in two halves. The rules are in the [style guide](../../mod-src/carcasses/STYLE.md#large-bodies). It is too long for a slot of the inventory, so `CarcassItemRenderer` draws any animal over 2.4 blocks smaller there, and only there; all others keep their true size.
+The polar bear has the parts and stages of the cow. It is as large as the living one, which the game draws at 1.2, so its texels are 1.2 pixels: 3 blocks long lying and 3.4 high hanging. Skinned, it keeps the fur on its paws. Hide and meat are separate elements, as vanilla unwraps its trunk in two halves. The rules are in the [style guide](../../mod-src/carcasses/STYLE.md#large-bodies).
 
 The hanging cow reaches 15.8 pixels below its block, the sheep 13.4 and the pig 9, so all fit in their two blocks (`hanging_room`), and the polar bear 31.4, so it fits in three. The rabbit ends 6 above the bottom of its own, the chicken 3.4. `preview_layout.py --check` holds a layout to the room of its species.
 
@@ -279,6 +279,8 @@ The hanging cow reaches 15.8 pixels below its block, the sheep 13.4 and the pig 
 The mob's texture is bound by name each frame, so whichever texture of the animal is loaded shows, at any resolution. A species without a layout isn't drawn, and one warning is logged. One without a `hanging` pose is drawn lying.
 
 A layout's `palette` picks one of the blocks of tiles stacked in `gore.png`: `CarcassLayout` adds that block's place, from `palettes` in `gore.json`, to every tile. So all species share one texture and one draw call for gore. Colours and which animal uses which are in the [style guide](../../mod-src/carcasses/STYLE.md#colours-and-palettes).
+
+**In an inventory slot** (also the hotbar, the creative inventory and JEI), `CarcassItemRenderer` scales the lying animal by how large it looks at the angle that `display.gui` in `models/item/carcass.json` gives: its width or its height there, whichever is larger. From `SLOT_FULL_SIZE` up, about the polar bear, it fills the 16 pixels of the slot. A smaller one fills `(size / SLOT_FULL_SIZE) ^ SLOT_SIZE_DIFFERENCE` of it, so it stays somewhat smaller, but far less so than in truth: a rabbit takes 12.5 pixels. What is seen is centred. Size and place are those of the whole, fresh animal at every stage: what is cut off leaves a gap, and the rest doesn't jump or grow. `CarcassMesh.seen` measures each mesh once, and again after a resource reload. Held, dropped, framed and carried ones are not fitted: they show how large each animal is.
 
 **Carried with Carry On**, a carcass is drawn by that mod, as an item. The item is new and has no data, which would be a whole cow. But first Carry On asks the game for the item's model and says for which player. `ClientSetup` wraps that model in `CarryOnModel` if Carry On is installed: it looks up what this player carries (`CarryOnSupport.carried`) and hands the state to `CarcassItemRenderer`, which uses it for the next item only, and only without a display context, as Carry On draws. So slots, hands, item frames and items on the ground show their own data. What a player carries is in Carry On's synced data, block entity included, so other players see it too; Carry On also saves it with the player. A half-bled carcass is drawn as not bled, as its item is, since it has to start again once laid down.
 
@@ -348,7 +350,10 @@ The meat is painted as an unwrapped animal (`skinned_body`), not as repeating ti
 | polar bear: `hitbox` | same | 16 x 16 x 40 lying, 16 x 32 hanging | Outline and collision: two extra blocks lying, one hanging |
 | polar bear: `hanging_room` | same | 3 | Free blocks needed under the hook |
 | polar bear: `stack_size`, `cuts` | same | 16; see file | As for the cow |
-| `SLOT` | `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/client/CarcassItemRenderer.java` | 2.4 | Length in blocks above which an animal is drawn smaller in a slot |
+| `display.gui.rotation` | `mod-src/carcasses/src/main/resources/assets/carcasses/models/item/carcass.json` | `[30, 235, 0]` | Angle at which a slot shows the animal |
+| `display.gui.scale` | same | `[1, 1, 1]` | Size of all animals in a slot: at 1 the largest fill its 16 pixels; above 1 they stick out |
+| `SLOT_FULL_SIZE` | `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/client/CarcassItemRenderer.java` | 2.21 | How large an animal has to look in a slot, in blocks, to fill it |
+| `SLOT_SIZE_DIFFERENCE` | same | 0.25 | How much smaller the others are: 0 fills the slot with every animal, 1 keeps their true sizes to each other |
 | `looks` | a species file in `data/<namespace>/carcasses/` | none; the cow, the pig, the chicken and the polar bear have none | Which saved values of the animal the carcass keeps, their names and the default |
 | `starts_without` | same | none | Parts an animal may have lost alive |
 | `before_bleeding` | a cut in a species file | `false` | On: the cut can also be made before the animal has bled out |
@@ -372,6 +377,24 @@ The meat is painted as an unwrapped animal (`skinned_body`), not as repeating ti
 
 ## Changes
 
+- 2026-12-31: Carcasses are larger in an inventory slot; the user had found them too small. The view there turned from 215 to 235 degrees, as a long animal looks shorter from there and so can be larger, and what is seen is centred ([Drawing](#drawing)). Small animals stay somewhat smaller than large ones, which the user picked from pictures over every animal filling its slot. `SLOT` is gone. Tested in hidden clients on `Carcass Test` (a copy of a world, server at 20 ticks a second) with a temporary probe mod, since removed, sanity and mob spawns off:
+  - **Size**, width x height in the 16 x 16 pixels of a slot, from the game's own vertices, and how much of the slot the whole animal covers, calculated from the layouts:
+
+    | | Before | After |
+    | --- | --- | --- |
+    | Cow | 14.6 x 9.6, 36% | 15.3 x 11.9, 45% |
+    | Pig | 12.4 x 8.7, 26% | 14.4 x 13.0, 45% |
+    | Sheep | 13.6 x 9.0, 30% | 15.1 x 11.8, 41% |
+    | Rabbit | 6.7 x 3.8, 5% | 12.5 x 8.5, 23% |
+    | Chicken | 8.2 x 5.1, 9% | 13.1 x 10.0, 26% |
+    | Polar bear | 14.8 x 11.4, 39% | 15.7 x 16.0, 59% |
+
+  - **Nothing outside a slot:** in pictures of the inventory at GUI scale 2, 3, 4 and 5, with 27 carcasses and 9 other items, no pixel changed outside the slots. No whole animal is off centre, and none of the 30 states that were drawn reaches past the edge. By calculation none of 195 states does (each stage, and each part gone alone).
+  - **Pictures** before and after: inventory and hotbar at the four scales, the creative inventory and JEI at scale 3. In the inventory six whole, six bled out with head and skin off, red, light blue and shorn sheep, two rabbit coats, the last stage of four, and stacks of 16, whose number is as readable as on white wool. JEI lists all carcasses as one entry, so only the chicken was seen there.
+  - **Only the slot changed:** with the jar before and after, all six in five states have the same vertices held in both hands, in first and third person, dropped, in an item frame, on a head and as Carry On draws them, and so have 188 states in the world. Carry On still draws what it carries.
+  - **Other species:** a test animal larger than the bear filled the slot and stayed inside it, and one much smaller than the rabbit was 9.6 pixels high. After a resource reload all were the same as before it.
+  - Headless run without the probe (`--world "Carcass Test"`) passed: joined in 28 s, 6 species, 6 layouts, 56 ERROR lines, none from `carcasses`.
+  - Not tested: a resource pack that turns the item otherwise, and the screens of other mods, such as backpacks. They should follow, as they draw items in the same way.
 - 2026-12-31: Carry On shows the carcass that is carried; before, it always showed a whole cow, in every view. Only the picture was wrong, what was put down was right. Cause: Carry On draws a new item without data, which for us is a cow ([Drawing](#drawing)). New class `CarryOnModel`; size and place stay as Carry On gives them. Tested in hidden clients on `Carcass Test` (a copy of a world, server at 20 ticks a second) with a temporary probe mod, since removed, sanity and mob spawns off:
   - **What is drawn:** Carry On's own functions give the same vertices as the item with that data, in 188 checks: every stage and look of all six, a half-bled one (drawn as not bled) and one without data (a cow). With the old jar 185 of them failed.
   - **Pictures** of 12 carcasses, before and after: first person looking level and 30 and 60 degrees down, third person from both sides. Once in the pack, with First-person Model, and once with only Carry On, which then draws first person in another way.
