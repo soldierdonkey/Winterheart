@@ -117,7 +117,7 @@
       "id": "butchering",
       "title": "Butchering",
       "book": "field_notebook",
-      "content": "To butcher a carcass, hang it on a hook. Use a §ncleaver§r to drain it of blood, then skin it with a §nskinning knife§r. Finally, carve it with a cleaver.",
+      "content": "To butcher a carcass, hang it on a hook and drain it of blood with a §ncleaver§r. Cut off the head, then skin or pluck it with a §nskinning§r §nknife§r. Finally, carve it with the cleaver.\n\nA sheep has to be shorn first.",
       "unlock": [
         {
           "sweep": "looking_at_block",
