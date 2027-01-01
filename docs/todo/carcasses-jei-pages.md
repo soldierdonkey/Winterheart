@@ -32,3 +32,4 @@ Decisions, open questions, dead ends. Newest at the bottom, dated.
 
 - 2026-12-30: Split from the overview. Start from the existing pages: [butchery-jei](../features/butchery-jei.md). Best done once [carcasses-hook-and-tools](carcasses-hook-and-tools.md) and [carcasses-processing](carcasses-processing.md) are in.
 - 2026-12-31: A page also has to show what the livestock brought: looks (16 wools and 7 coats), a cut that is allowed before bleeding, loot that depends on a look, and how many blocks must be free under the hook ([carcasses](../features/carcasses.md#looks)).
+- 2026-12-31: JEI lists all our carcasses as one entry, drawn as a chicken, as they are one item that differs only in its data. Each species needs an entry of its own there (a JEI subtype by species), best with the first step.
