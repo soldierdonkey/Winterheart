@@ -4,7 +4,7 @@ Add carcasses for the pig, sheep, chicken, rabbit and polar bear, drawn by the [
 
 - **Feature:** `carcasses` ([doc](../features/carcasses.md))
 - **Added:** 2026-12-30
-- **Progress:** 15/16 (keep in sync with the row in [../TODO.md](../TODO.md))
+- **Progress:** 16/16 (keep in sync with the row in [../TODO.md](../TODO.md))
 
 Part of [replacing Butchery](general-in-house-butchering.md), which holds the [decisions](general-in-house-butchering.md#decisions) and the order of the todos.
 
@@ -28,6 +28,8 @@ Settled on 2026-12-30. Change them here if the plan changes.
 | Review by the user | Pictures of the first of each kind before the next is drawn: the sheep's wool, the rabbit (first small body) and the chicken (first bird). Everything in game at the end |
 | Rare looks | The killer bunny's coat is one of the rabbit's coats. A rabbit named Toast shows its real coat and a sheep named `jeb_` its real wool colour |
 | Look of the rabbit | As in the pictures the user approved, tail and rope included: "the rabbit is right, keep going" (user, 2026-12-31). Except the face, after seeing it in game: "fresh rabbit eyes are too small and the nose is too large, and they are on the same vertical level. they do not carry the same feel as the vanilla rabbit does" (user, 2026-12-31) |
+| The rabbit's face | Nose and eyes as large as on the living rabbit and in the same places, and the eyes shut tight: "shut tight for the rabbit" (user, 2026-12-31). Picked from pictures, as "B", over a dull slit as on the other animals |
+| The chicken's face | Stays, though its eyes have a milder form of the same fault: "leave the chicken as it is" (user, 2026-12-31). The [style guide](../../mod-src/carcasses/STYLE.md#small-bodies) names it as an approved exception |
 | Killer bunny's eyes | Closed, like those of every other coat. The tooltip names it: "keep the eyes closed" (user, 2026-12-31) |
 | Size in an inventory slot | Every carcass is drawn larger there than at first: "carcasses are too small in the inventory" (user, 2026-12-31, after seeing them in game). Small animals stay somewhat smaller than large ones: the polar bear fills the slot, a rabbit is 12.5 of its 16 pixels wide. Picked by the user from pictures, as "B", over every animal filling the slot (user, 2026-12-31). This replaces the true size in the slot |
 | Look of the chicken | As in the pictures the user approved, on a hook and a rope included: "the chicken is right, keep going" (user, 2026-12-31) |
@@ -60,7 +62,7 @@ Settled on 2026-12-30. Change them here if the plan changes.
 - [x] Update feature doc, data map, the mod's README and CHANGELOG.md
 - [x] From the user's look: Carry On shows the carcass it carries, not always a cow
 - [x] From the user's look: carcasses are larger in an inventory slot
-- [ ] From the user's look: the rabbit's face, with larger eyes above a smaller nose, as on the living one. Show the user pictures
+- [x] From the user's look: the rabbit's face, with larger eyes above a smaller nose, as on the living one. Show the user pictures
 
 ## Files
 
@@ -246,3 +248,10 @@ Decisions, open questions, dead ends. Newest at the bottom, dated.
   - Inferred: a slot's 16 pixels are the limit, and nothing reaches over the edge (mirrors vanilla's `assets/minecraft/models/block/block.json`, whose block is 15.7 pixels high in a slot).
   - Inferred: a cut carcass keeps the size and place of the whole one, so nothing jumps or grows at a cut (mirrors `bounds()` in `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/client/CarcassMesh.java`, by which it was centred before).
   - Inferred: angle and overall size stay in the item's model (mirrors `mod-src/carcasses/src/main/resources/assets/carcasses/models/item/carcass.json`, which has them for every other way to show the item).
+- 2027-01-01: Step 16, the rabbit's face. The user chose the version (see Decisions). Cause, measures and results are in the [feature doc](../features/carcasses.md#changes):
+  - Inferred: nose and eyes have the living rabbit's size in texels (mirrors `mod-src/carcasses/STYLE.md`: "The hide is the mob's own texture, with texels as large as on the living mob").
+  - Inferred: the nose sits 0.14 lower than on the living one, so that no part of a shut eye is beside it (mirrors the user's "on the same vertical level" above).
+  - Inferred: the lids have the coat's darkest plain texel, not a colour of ours (mirrors the sheep's nose in `mod-src/carcasses/STYLE.md`: a colour "that every pack keeps in one place").
+  - Inferred: the killer bunny has wider lids and slits of its own, by its coat (mirrors `when` with `coat=black` in `mod-src/carcasses/README.md`). Its eyes stay closed, as decided.
+  - Inferred: `--check` allows hide of 0.6 by the size of the layout's own texels (mostly under 0.8 pixels) and by whole texels, not by species (mirrors `hide` and `slice`, which it already reads in `mod-src/carcasses/tools/preview_layout.py`).
+  - Inferred: no changelog line, as no line says anything about the face and the rabbit isn't released (mirrors the pig's shorter neck).

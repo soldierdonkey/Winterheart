@@ -261,7 +261,7 @@ Parts: `head`, `skin`, `right_foreleg`, `left_foreleg`, `shoulder`, `middle`, `r
 
 The pig has the same parts and stages. The sheep has one part more, `wool`, over the hide. It can go at any time before the skin, so whole, drained and head off exist with and without it. Fresh and shorn, it shows no wound.
 
-The rabbit has no `middle`: its stages end with `shoulder` and the forelegs gone, and the next cut takes the rest. It is as large as the living one, which the game draws at 0.6, so its texels are 0.6 pixels, on the fur and on the meat. Hide and meat are separate elements ([style guide](../../mod-src/carcasses/STYLE.md#small-bodies)).
+The rabbit has no `middle`: its stages end with `shoulder` and the forelegs gone, and the next cut takes the rest. It is as large as the living one, which the game draws at 0.6, so its texels are 0.6 pixels, on the fur and on the meat. Hide and meat are separate elements ([style guide](../../mod-src/carcasses/STYLE.md#small-bodies)). Its face has the living rabbit's measures: the nose is as large, and the eyes, shut tight, are as large and in the same place, with lids in the coat's own shadow. The killer bunny has wider lids of its own, as its eyes are twice as wide.
 
 The chicken has the same stages. Its parts are `head`, `skin`, `right_wing`, `left_wing`, `shoulder`, `right_leg`, `left_leg` and `rump`, and without `skin` it is plucked. It is as large as the living one, with texels of 1 pixel. Feathers and meat are separate elements, with one plain box a section for the feathers, so that the back is smooth, and the wings folded close to it. Its shanks and feet keep their skin. The rules for all this are in the [style guide](../../mod-src/carcasses/STYLE.md#birds). It is the first animal with the palette `pale`.
 
@@ -377,6 +377,24 @@ The meat is painted as an unwrapped animal (`skinned_body`), not as repeating ti
 
 ## Changes
 
+- 2027-01-01: The rabbit has the face of the living one, with its eyes shut tight. The user had seen it in the game: "fresh rabbit eyes are too small and the nose is too large, and they are on the same vertical level. they do not carry the same feel as the vanilla rabbit does". Only its layout changed, and the style guide with its checker. From two versions in pictures they picked the one with shut eyes over a dull slit as on the other animals, and left the chicken's face as it is. Three rules of the style guide were the cause: hide had to be 0.8 thick, which made the nose too large; the eye was a slit under the lid, which on a rabbit is beside the nose; and one pair of lids served all coats, so wide that it read as a plate. The guide now has rules for the [face of a small animal](../../mod-src/carcasses/STYLE.md#small-bodies), with the chicken as an approved exception. `preview_layout.py --check` allows hide of 0.6 where a side shows a whole texel, only in a layout whose texels are mostly under 0.8 pixels, so of these six only in the rabbit's. Tested in hidden clients on `Carcass Test` (a copy of a world, server at 20 ticks a second) with a temporary probe mod, since removed, sanity and mob spawns off:
+  - **Measures**, calculated from the layouts, in pixels, seen straight from the front (all coats but the killer bunny):
+
+    | | Living | Before | Now |
+    | --- | --- | --- | --- |
+    | Nose | 0.6 x 0.6 | 0.9 x 0.85 | 0.6 x 0.6 |
+    | Area of both eyes, lids included | 1.44 | 0.39, only the slits read as eyes | 1.68, of which the slits 0.40 |
+    | Middle of the eyes above the middle of the nose | 0.60 | 0.23 | 0.44 |
+
+  - **Pictures** before and after, all seven coats beside the living rabbit from the same angles: straight into the face, from above, from low down, from below when hanging, fresh and bled, and from a player's eyes 1.6, 3 and 6 blocks away. In all of them the eyes are above the nose, and nothing of the lids looks loose from the side.
+  - **Killer bunny:** in the first build it had a second lid beside the usual one, and the edge between them showed as a dotted bright line, while the slit closed only half of the eye. It now has one wide pair of lids and slits.
+  - **No living eye shows:** with the eyes painted in a loud colour, the previewer finds none of it from 108 directions, on the head alone and on the whole animal in both poses, fresh and bled, in any coat.
+  - **No flicker** in pictures from three places a little apart, 16 and 40 blocks away.
+  - **Only the face changed:** in 20 of the rabbit's 28 states, for every coat, the 42 quads of the old nose, lids and eyes are gone and 30 new ones are there; all others are the same, and so are the 8 states without the head. The other five species have the same vertices in all 160 states, and as items in 450 drawings. In the jar only `rabbit.json` differs.
+  - **Cuts:** bled, all cuts in their order, lying and hanging, with some wrong tools tried before each. The head comes off in one cut, face and all.
+  - **Inventory slot** at GUI scale 2 to 5: 12.5 pixels wide as before, nothing outside the slot. **Carry On** draws three coats and one without its head as they are.
+  - Headless run without the probe (`--world "Carcass Test"`) passed: joined in 27 s, 6 species, 6 layouts, 56 ERROR lines, none from `carcasses`.
+  - Not tested: a resource pack with its own rabbit (none in the instance has one) and shaders.
 - 2026-12-31: Carcasses are larger in an inventory slot; the user had found them too small. The view there turned from 215 to 235 degrees, as a long animal looks shorter from there and so can be larger, and what is seen is centred ([Drawing](#drawing)). Small animals stay somewhat smaller than large ones, which the user picked from pictures over every animal filling its slot. `SLOT` is gone. Tested in hidden clients on `Carcass Test` (a copy of a world, server at 20 ticks a second) with a temporary probe mod, since removed, sanity and mob spawns off:
   - **Size**, width x height in the 16 x 16 pixels of a slot, from the game's own vertices, and how much of the slot the whole animal covers, calculated from the layouts:
 
