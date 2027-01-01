@@ -4,7 +4,7 @@ Add carcasses for the pig, sheep, chicken, rabbit and polar bear, drawn by the [
 
 - **Feature:** `carcasses` ([doc](../features/carcasses.md))
 - **Added:** 2026-12-30
-- **Progress:** 9/13 (keep in sync with the row in [../TODO.md](../TODO.md))
+- **Progress:** 10/13 (keep in sync with the row in [../TODO.md](../TODO.md))
 
 Part of [replacing Butchery](general-in-house-butchering.md), which holds the [decisions](general-in-house-butchering.md#decisions) and the order of the todos.
 
@@ -35,6 +35,12 @@ Settled on 2026-12-30. Change them here if the plan changes.
 | Hitbox | Each species asks for its own in `hitbox` in its species file, for each pose, smaller or larger than a block. Without one it is one block, as now. The cow keeps its own |
 | Larger than a block | Where the `hitbox` goes beyond the carcass's own block, extra, invisible blocks registered by the mod fill the space, so all of it can be clicked and bumped into. A click on one, or breaking one, counts for the whole carcass. The saved data stays on the main block |
 | Carry On without enough room | The carcass isn't put down: the click does nothing and the player goes on carrying it. Done by cancelling Forge's `BlockEvent.EntityPlaceEvent`, which Carry On 2.1.2.7 posts before placing. If it is ever placed without that check, it drops as an item with its state |
+| Look of the polar bear | As in the pictures the user approved, on a hook and a rope included: "the bear is right, keep going" (user, 2026-12-31) |
+| A dead bear's fish | Its cod or salmon comes out with the last cut, at vanilla's chances, not at the kill (recommended, and the user let it stand, 2026-12-31) |
+| Bear meat without the pack | 4 to 9 beef in the mod's own data, as vanilla has no bear meat (recommended, and the user let it stand, 2026-12-31) |
+| Polar bear in an inventory slot | Drawn smaller there, just enough to fit, and nowhere else (recommended, and the user let it stand, 2026-12-31) |
+| Carry On and a hanging polar bear | It can't be lifted from the floor, as its own block is over 2.5 blocks from the player's feet. Left so: "leaving it is fine" (user, 2026-12-31). `maxDistance` in `config/carryon-common.toml` stays. A [gotcha](../features/carcasses.md#gotchas) in the feature doc says so |
+| The Butchering guide | Looking at one of our carcasses unlocks it too: `carcasses:carcass` goes into the guide's `match` in `datapacks/winterheart_guides/data/winterheart/guides/guides.json`, together with the test of all animals. The gore effects (`#winterheart:gore`), which tell fresh from drained by the block, come later (recommended, and the user let it stand, 2026-12-31) |
 
 ## Steps
 
@@ -47,7 +53,7 @@ Settled on 2026-12-30. Change them here if the plan changes.
 - [x] Rabbit: one species with every coat, the killer bunny's included. Show the user pictures
 - [x] Chicken: two-legged layout with wings and feathers. Show the user pictures
 - [x] Engine: a `hitbox` may be larger than a block, and longer than it is wide. Extra blocks fill the rest: placing, hanging, clicking, breaking, losing the hook, explosions and Carry On treat them and the main block as one
-- [ ] Polar bear: full size, larger than the cow, with extra blocks and bear meat
+- [x] Polar bear: full size, larger than the cow, with extra blocks and bear meat
 - [ ] Test each one in game (kill, hang, bleed, cut, restart), and the frame time of 50 mixed carcasses. Run the headless load test
 - [ ] Show the user every species and stage in game
 - [ ] Update feature doc, data map, the mod's README and CHANGELOG.md
@@ -60,13 +66,6 @@ Paths this todo is expected to touch (repo-relative, in backticks).
 - `datapacks/winterheart_carcasses/`
 - `config/Butchery.toml`, `docs/features/mod-configs.md`, `docs/features/carcass-butchering.md`
 - `docs/features/carcasses.md`, `CHANGELOG.md`, `docs/data-map.md`, `docs/feature-map.md`
-
-## Open questions
-
-- **The Butchering guide and gore effects** (affects step 11, the test of all animals). The guide unlocks when the player looks at `#butchery:carcass`, and `#winterheart:gore` uses the same tag. Our carcasses trigger neither, so once all livestock is ours a new player may never get the guide. Options:
-  - (a) In step 11, add `carcasses:carcass` to the guide's `match` list in `datapacks/winterheart_guides/data/winterheart/guides/guides.json`, and leave the gore effects for later. Recommended: it is one line, and the guide's text fits our carcasses. The gore effects tell fresh from drained by the block, which our single block can't.
-  - (b) Both in step 11. The gore effects would then also show for drained and cut carcasses.
-  - (c) Leave both for [carcasses-replace-butchery](carcasses-replace-butchery.md).
 
 ## Notes
 
@@ -208,3 +207,17 @@ Decisions, open questions, dead ends. Newest at the bottom, dated.
   - Inferred: a plucked one says `Partly butchered`, not `Plucked`, as its head is always gone too (mirrors the skinned sheep).
   - Inferred: it has its true size in an inventory slot (mirrors "Rabbit in an inventory slot" above).
   - Inferred: the unreleased changelog lines now name the chicken too (mirrors step 7).
+- 2026-12-31: Step 10, the polar bear. It is the first species with extra blocks and the first body wider than 13 pixels, so the [style guide](../../mod-src/carcasses/STYLE.md#large-bodies) now has tested rules for those. What it gives is in the [feature doc](../features/carcasses.md#pack-data):
+  - Inferred: it is as large as the living adult, which the game draws at 1.2 (mirrors `mod-src/carcasses/src/main/resources/assets/carcasses/carcasses/cow.json` and the others there, and "Full size" above).
+  - Inferred: `hitbox` 16 x 16 x 40 lying and 16 x 32 hanging, about the trunk (mirrors `mod-src/carcasses/src/main/resources/data/carcasses/carcasses/cow.json`).
+  - Inferred: the parts, cuts, order, tools and stack size of the cow (mirrors the same file).
+  - Inferred: bear meat 1-3, 1-3 and 2-3 in the three cuts (mirrors Butchery's bear in `mod-src/winterheart_butchery/src/main/resources/assets/winterheart_butchery/jei/carcasses.json`, raised to the 4 decided above; the last cut has the most, as in `mod-src/carcasses/src/main/resources/data/carcasses/loot_tables/cow/cut_3.json`).
+  - Inferred: the rest of the pack's loot is what Butchery's bear gives, with more skins by Looting (mirrors the same `jei/carcasses.json`, and `datapacks/winterheart_carcasses/data/carcasses/loot_tables/cow/skin.json`). It has no hooves.
+  - Inferred: `replaces` is cod, salmon and their cooked forms (mirrors `mod-src/carcasses/src/main/resources/data/carcasses/carcasses/rabbit.json`, which replaces all that vanilla's rabbit drops).
+  - Inferred: in the mod's own data the skin gives 1-3 leather and the head a bone (mirrors `mod-src/carcasses/src/main/resources/data/carcasses/loot_tables/cow/`, with the number of Butchery's bear skins).
+  - Inferred: `#carcasses:polar_bear` holds only `minecraft:polar_bear`, and the name is "Polar Bear Carcass" (mirrors the chicken's).
+  - Inferred: hide and meat are separate elements (mirrors `mod-src/carcasses/src/main/resources/assets/carcasses/carcasses/rabbit.json`).
+  - Inferred: three sections and no ridge on the back (mirrors "the wool in the back should be smoother" in step 6 above).
+  - Inferred: a stub of a tail (mirrors the one vanilla paints on the living bear).
+  - Inferred: `preview_layout.py` refuses `ends` other than `top` and `bottom` (mirrors `ends()` in `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/client/CarcassLayout.java`).
+  - Inferred: the unreleased changelog lines now name the polar bear too (mirrors step 8).

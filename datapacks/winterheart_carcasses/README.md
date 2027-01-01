@@ -6,7 +6,7 @@ Minecraft 1.20.1 datapack by soldierdonkey2, made for the Winterheart modpack.
 
 ## What it does
 
-- Cutting up a cow, pig, sheep, rabbit or chicken carcass gives a head, skins, fat, hooves and organs from Butchery, and beef, pork, mutton, rabbit or chicken and bones. A rabbit gives rabbit hide and its two hind feet instead of a skin and hooves, a chicken feathers, its feet and a wishbone. The sheep's wool and the rabbit's hide are the mod's own loot.
+- Cutting up a cow, pig, sheep, rabbit, chicken or polar bear carcass gives a head, skins, fat, hooves and organs from Butchery, and beef, pork, mutton, rabbit, chicken or Butchery's polar bear meat and bones. A rabbit gives rabbit hide and its two hind feet instead of a skin and hooves, a chicken feathers, its feet and a wishbone. A polar bear has no hooves, and gives the fish that it drops in vanilla. The sheep's wool and the rabbit's hide are the mod's own loot.
 - Only cleavers and skinning knives work, not axes and shears.
 - Carcasses hang from Butchery's hook and rope, not from chains.
 - Bleeding and cutting use Gore Edition's blood, and wetter sounds.
@@ -24,7 +24,7 @@ It only overrides loot tables, tags and the effects file of the mod. The rules o
 
 The Winterheart modpack already includes it. To install it by hand, put the folder or zip in the world's `datapacks/` folder, or in the instance's `datapacks/` folder when the PackFinder mod is installed.
 
-Turn off `Cow Carcass`, `Pig Carcass`, `Sheep Carcass`, `Rabbit` and `Chicken Carcass` in `config/Butchery.toml`, or these animals leave both mods' carcasses.
+Turn off `Cow Carcass`, `Pig Carcass`, `Sheep Carcass`, `Rabbit`, `Chicken Carcass` and `Polar Bear` in `config/Butchery.toml`, or these animals leave both mods' carcasses.
 
 ## Credits and license
 

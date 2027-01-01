@@ -105,7 +105,7 @@
 	#Enable Pillager Corpses
 	Pillager = true
 	#Enable Polar Bear Carcass
-	"Polar Bear" = true
+	"Polar Bear" = false
 	#Enable Player Corpses
 	Player = true
 	#Enable Pufferfish Carcass
