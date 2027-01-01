@@ -37,10 +37,11 @@ Settled on 2026-12-30. Change them here if the plan changes.
 | Carry On without enough room | The carcass isn't put down: the click does nothing and the player goes on carrying it. Done by cancelling Forge's `BlockEvent.EntityPlaceEvent`, which Carry On 2.1.2.7 posts before placing. If it is ever placed without that check, it drops as an item with its state |
 | Look of the polar bear | As in the pictures the user approved, on a hook and a rope included: "the bear is right, keep going" (user, 2026-12-31) |
 | A dead bear's fish | Its cod or salmon comes out with the last cut, at vanilla's chances, not at the kill (recommended, and the user let it stand, 2026-12-31) |
+| Text of the Butchering page | It is to say that the head comes off before the skin, and that a sheep has to be shorn first: "update the guide text too, keep going" (user, 2026-12-31). We proposed a wording and the user approved it: "the guide text is right, keep going" (user, 2026-12-31). It is one line too long for the page, so the old text stays until the user has picked a version that fits |
 | Bear meat without the pack | 4 to 9 beef in the mod's own data, as vanilla has no bear meat (recommended, and the user let it stand, 2026-12-31) |
 | Polar bear in an inventory slot | Drawn smaller there, just enough to fit, and nowhere else (recommended, and the user let it stand, 2026-12-31) |
 | Carry On and a hanging polar bear | It can't be lifted from the floor, as its own block is over 2.5 blocks from the player's feet. Left so: "leaving it is fine" (user, 2026-12-31). `maxDistance` in `config/carryon-common.toml` stays. A [gotcha](../features/carcasses.md#gotchas) in the feature doc says so |
-| The Butchering guide | Looking at one of our carcasses unlocks it too: `carcasses:carcass` goes into the guide's `match` in `datapacks/winterheart_guides/data/winterheart/guides/guides.json`, together with the test of all animals. The gore effects (`#winterheart:gore`), which tell fresh from drained by the block, come later (recommended, and the user let it stand, 2026-12-31) |
+| The Butchering guide | Looking at one of our carcasses unlocks it too: `carcasses:carcass` and, for the ends of a polar bear, `carcasses:carcass_extra` are in the guide's `match` in `datapacks/winterheart_guides/data/winterheart/guides/guides.json`. The gore effects (`#winterheart:gore`), which tell fresh from drained by the block, come later (recommended, and the user let it stand, 2026-12-31) |
 
 ## Steps
 
@@ -66,6 +67,7 @@ Paths this todo is expected to touch (repo-relative, in backticks).
 - `datapacks/winterheart_carcasses/`
 - `config/Butchery.toml`, `docs/features/mod-configs.md`, `docs/features/carcass-butchering.md`
 - `docs/features/carcasses.md`, `CHANGELOG.md`, `docs/data-map.md`, `docs/feature-map.md`
+- `datapacks/winterheart_guides/data/winterheart/guides/guides.json`, `tools/guide_editor/registry_ids.json`, `docs/features/guides.md`
 
 ## Notes
 

@@ -123,7 +123,9 @@
           "sweep": "looking_at_block",
           "match": [
             "#butchery:carcass",
-            "#butchery:skeletons"
+            "#butchery:skeletons",
+            "carcasses:carcass",
+            "carcasses:carcass_extra"
           ],
           "distance": 6.0
         }
