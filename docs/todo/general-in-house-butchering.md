@@ -4,7 +4,7 @@ Replace Butchery (`butchery-5.3.1-forge-1.20.1.jar`) with our own butchering, in
 
 - **Feature:** `general` (new feature: `carcasses`)
 - **Added:** 2026-12-30
-- **Progress:** 8/23 (keep in sync with the row in [../TODO.md](../TODO.md))
+- **Progress:** 8/24 (keep in sync with the row in [../TODO.md](../TODO.md))
 
 ## Decisions
 
@@ -70,6 +70,7 @@ In this order. Tick one when its todo is closed.
 - [ ] [carcasses-meat-cuts](carcasses-meat-cuts.md): distinct meat cuts per species. After the first release.
 - [ ] [carcasses-deer](carcasses-deer.md): add Deer Mod and make its deer a species. Any time after livestock.
 - [ ] [carcasses-live-mob-models](carcasses-live-mob-models.md): restyle the living mobs to match their carcasses.
+- [ ] [carcasses-holding-poses](carcasses-holding-poses.md): poses for holding and carrying a carcass.
 - [ ] [carcasses-simple-graphics](carcasses-simple-graphics.md): setting for simple, boxy graphics. Optional.
 - [ ] Close this todo: move the decisions that still matter into [carcasses](../features/carcasses.md)
 

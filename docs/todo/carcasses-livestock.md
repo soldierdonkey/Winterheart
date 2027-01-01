@@ -4,7 +4,7 @@ Add carcasses for the pig, sheep, chicken, rabbit and polar bear, drawn by the [
 
 - **Feature:** `carcasses` ([doc](../features/carcasses.md))
 - **Added:** 2026-12-30
-- **Progress:** 12/13 (keep in sync with the row in [../TODO.md](../TODO.md))
+- **Progress:** 13/16 (keep in sync with the row in [../TODO.md](../TODO.md))
 
 Part of [replacing Butchery](general-in-house-butchering.md), which holds the [decisions](general-in-house-butchering.md#decisions) and the order of the todos.
 
@@ -27,9 +27,9 @@ Settled on 2026-12-30. Change them here if the plan changes.
 | Polar bear size | Full size |
 | Review by the user | Pictures of the first of each kind before the next is drawn: the sheep's wool, the rabbit (first small body) and the chicken (first bird). Everything in game at the end |
 | Rare looks | The killer bunny's coat is one of the rabbit's coats. A rabbit named Toast shows its real coat and a sheep named `jeb_` its real wool colour |
-| Look of the rabbit | As in the pictures the user approved, tail and rope included: "the rabbit is right, keep going" (user, 2026-12-31) |
+| Look of the rabbit | As in the pictures the user approved, tail and rope included: "the rabbit is right, keep going" (user, 2026-12-31). Except the face, after seeing it in game: "fresh rabbit eyes are too small and the nose is too large, and they are on the same vertical level. they do not carry the same feel as the vanilla rabbit does" (user, 2026-12-31) |
 | Killer bunny's eyes | Closed, like those of every other coat. The tooltip names it: "keep the eyes closed" (user, 2026-12-31) |
-| Rabbit in an inventory slot | At its true size, so it is small there. No enlarging in the slot (recommended, and the user let it stand, 2026-12-31) |
+| Size in an inventory slot | Every carcass is drawn larger there than now: "carcasses are too small in the inventory" (user, 2026-12-31, after seeing them in game). This replaces the true size in the slot |
 | Look of the chicken | As in the pictures the user approved, on a hook and a rope included: "the chicken is right, keep going" (user, 2026-12-31) |
 | Butchery's chicken legs and wings | Not in the loot, so nothing gives them any more. A [gotcha](../features/carcasses.md#gotchas) in the feature doc says so (recommended, and the user let it stand, 2026-12-31) |
 | Hitbox | Each species asks for its own in `hitbox` in its species file, for each pose, smaller or larger than a block. Without one it is one block, as now. The cow keeps its own |
@@ -40,7 +40,6 @@ Settled on 2026-12-30. Change them here if the plan changes.
 | Text of the Butchering page | It is to say that the head comes off before the skin, and that a sheep has to be shorn first: "update the guide text too, keep going" (user, 2026-12-31). We proposed a wording and the user approved it: "the guide text is right, keep going" (user, 2026-12-31). It was one line too long for the page, so the user picked a shorter version from pictures: "right, with the underline corrected" (user, 2026-12-31) |
 | Cracks on a large carcass | They may not show if the attack button stays held while a carcass is put back in the same place. "leaving the cracks is fine" (user, 2026-12-31). A [gotcha](../features/carcasses.md#gotchas) in the feature doc says so |
 | Bear meat without the pack | 4 to 9 beef in the mod's own data, as vanilla has no bear meat (recommended, and the user let it stand, 2026-12-31) |
-| Polar bear in an inventory slot | Drawn smaller there, just enough to fit, and nowhere else (recommended, and the user let it stand, 2026-12-31) |
 | Carry On and a hanging polar bear | It can't be lifted from the floor, as its own block is over 2.5 blocks from the player's feet. Left so: "leaving it is fine" (user, 2026-12-31). `maxDistance` in `config/carryon-common.toml` stays. A [gotcha](../features/carcasses.md#gotchas) in the feature doc says so |
 | The Butchering guide | Looking at one of our carcasses unlocks it too: `carcasses:carcass` and, for the ends of a polar bear, `carcasses:carcass_extra` are in the guide's `match` in `datapacks/winterheart_guides/data/winterheart/guides/guides.json`. The gore effects (`#winterheart:gore`), which tell fresh from drained by the block, come later (recommended, and the user let it stand, 2026-12-31) |
 
@@ -57,8 +56,11 @@ Settled on 2026-12-30. Change them here if the plan changes.
 - [x] Engine: a `hitbox` may be larger than a block, and longer than it is wide. Extra blocks fill the rest: placing, hanging, clicking, breaking, losing the hook, explosions and Carry On treat them and the main block as one
 - [x] Polar bear: full size, larger than the cow, with extra blocks and bear meat
 - [x] Test each one in game (kill, hang, bleed, cut, restart), and the frame time of 50 mixed carcasses. Run the headless load test
-- [ ] Show the user every species and stage in game
+- [x] Show the user every species and stage in game
 - [x] Update feature doc, data map, the mod's README and CHANGELOG.md
+- [ ] From the user's look: Carry On shows the carcass it carries, not always a cow
+- [ ] From the user's look: carcasses are larger in an inventory slot
+- [ ] From the user's look: the rabbit's face, with larger eyes above a smaller nose, as on the living one. Show the user pictures
 
 ## Files
 
@@ -208,7 +210,7 @@ Decisions, open questions, dead ends. Newest at the bottom, dated.
   - Inferred: `hitbox` 12 x 7 lying and 8 x 12 hanging, about the trunk and head (mirrors `mod-src/carcasses/src/main/resources/data/carcasses/carcasses/rabbit.json`).
   - Inferred: `#carcasses:chicken` holds only `minecraft:chicken`, and the name is "Chicken Carcass" (mirrors the rabbit's).
   - Inferred: a plucked one says `Partly butchered`, not `Plucked`, as its head is always gone too (mirrors the skinned sheep).
-  - Inferred: it has its true size in an inventory slot (mirrors "Rabbit in an inventory slot" above).
+  - Inferred: it has its true size in an inventory slot (mirrors the decision of that time on the rabbit in a slot, since replaced).
   - Inferred: the unreleased changelog lines now name the chicken too (mirrors step 7).
 - 2026-12-31: Step 10, the polar bear. It is the first species with extra blocks and the first body wider than 13 pixels, so the [style guide](../../mod-src/carcasses/STYLE.md#large-bodies) now has tested rules for those. What it gives is in the [feature doc](../features/carcasses.md#pack-data):
   - Inferred: it is as large as the living adult, which the game draws at 1.2 (mirrors `mod-src/carcasses/src/main/resources/assets/carcasses/carcasses/cow.json` and the others there, and "Full size" above).
@@ -232,3 +234,4 @@ Decisions, open questions, dead ends. Newest at the bottom, dated.
   - Inferred: the graphics chip gets constant work between the measured frames, as its clock otherwise probably spoils the comparison (nothing to mirror; the first run without it is in the feature doc too).
   - Inferred: the pack's changelog has one line for each thing a player notices, in place of one long line (mirrors rule 6 in `AGENTS.md`).
   - Inferred: the user's look happens in `saves/Carcass Test`, in creative mode, with functions from a datapack that only that throwaway world has (mirrors the go/no-go session, which used ready-made rows).
+- 2026-12-31: The user went through all 31 checks in game. Three things were wrong and are now steps of their own: Carry On always shows a cow, carcasses are too small in the inventory, and the rabbit's face. "everything else works". Holding poses, which the user wants later, are in [carcasses-holding-poses](carcasses-holding-poses.md).
