@@ -14,7 +14,7 @@ Our own mod `carcasses`, meant to replace Butchery: animals leave carcasses that
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/CarcassBlock.java`, `CarcassBlockEntity.java`, `CarcassItem.java`, `CarcassPose.java`: the block, its data and its item
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/Hitbox.java`: the space a carcass fills, and each block's share of it
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/CarcassExtraBlock.java`: the invisible block that fills a hitbox larger than a block
-- `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/CarryOnSupport.java`: lets Carry On lift and put down such a carcass; only loaded with that mod
+- `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/CarryOnSupport.java`: lets Carry On lift and put down such a carcass, and looks up which one a player carries; only loaded with that mod
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/Species.java`: the rules of a species, read and checked from its data file
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/SpeciesFiles.java`: loads those files
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/Looks.java`: the looks that a species file names: read from the animal, kept on the carcass, looked up for drawing and loot
@@ -36,6 +36,7 @@ Our own mod `carcasses`, meant to replace Butchery: animals leave carcasses that
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/client/CarcassMesh.java`: the quads, and which of them a state shows
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/client/LayoutLook.java`: a look as a layout draws it: conditions, textures and tints by name
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/client/CarcassRenderer.java`, `CarcassItemRenderer.java`, `ClientSetup.java`: draw the block and the item
+- `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/client/CarryOnModel.java`: tells the item's renderer which carcass a player carries; only used with Carry On
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/client/LargeCarcasses.java`: outline, cracks and break particles of a carcass of several blocks
 - `mod-src/carcasses/src/main/resources/data/carryon/tags/blocks/block_blacklist.json`, `mod-src/carcasses/src/main/resources/data/forge/tags/blocks/relocation_not_supported.json`: other mods never move an extra block alone
 - `mod-src/carcasses/src/main/resources/assets/carcasses/carcasses/cow.json`: the cow: joints, both poses, every element
@@ -279,6 +280,8 @@ The mob's texture is bound by name each frame, so whichever texture of the anima
 
 A layout's `palette` picks one of the blocks of tiles stacked in `gore.png`: `CarcassLayout` adds that block's place, from `palettes` in `gore.json`, to every tile. So all species share one texture and one draw call for gore. Colours and which animal uses which are in the [style guide](../../mod-src/carcasses/STYLE.md#colours-and-palettes).
 
+**Carried with Carry On**, a carcass is drawn by that mod, as an item. The item is new and has no data, which would be a whole cow. But first Carry On asks the game for the item's model and says for which player. `ClientSetup` wraps that model in `CarryOnModel` if Carry On is installed: it looks up what this player carries (`CarryOnSupport.carried`) and hands the state to `CarcassItemRenderer`, which uses it for the next item only, and only without a display context, as Carry On draws. So slots, hands, item frames and items on the ground show their own data. What a player carries is in Carry On's synced data, block entity included, so other players see it too; Carry On also saves it with the player. A half-bled carcass is drawn as not bled, as its item is, since it has to start again once laid down.
+
 The meat is painted as an unwrapped animal (`skinned_body`), not as repeating tiles, so fat and muscle follow the body across its sections. `fat_cap` repeats only the thick fat, drawn just above the body to give its edge depth.
 
 ## Config / tunables
@@ -369,6 +372,16 @@ The meat is painted as an unwrapped animal (`skinned_body`), not as repeating ti
 
 ## Changes
 
+- 2026-12-31: Carry On shows the carcass that is carried; before, it always showed a whole cow, in every view. Only the picture was wrong, what was put down was right. Cause: Carry On draws a new item without data, which for us is a cow ([Drawing](#drawing)). New class `CarryOnModel`; size and place stay as Carry On gives them. Tested in hidden clients on `Carcass Test` (a copy of a world, server at 20 ticks a second) with a temporary probe mod, since removed, sanity and mob spawns off:
+  - **What is drawn:** Carry On's own functions give the same vertices as the item with that data, in 188 checks: every stage and look of all six, a half-bled one (drawn as not bled) and one without data (a cow). With the old jar 185 of them failed.
+  - **Pictures** of 12 carcasses, before and after: first person looking level and 30 and 60 degrees down, third person from both sides. Once in the pack, with First-person Model, and once with only Carry On, which then draws first person in another way.
+  - **Lifted and put down by key**, one of each species: right in the hands, and with its data once down. Test species of several blocks too, lifted by each block, with and without room, as when extra blocks were added.
+  - **Other players:** three at once, with a red sheep, a skinned bear and a killer bunny, while the player carried a chicken. Each had its own, and a plain cow in the hotbar and one on the ground stayed cows. They existed only in the client, with the data that a server would send.
+  - **After a restart** the red sheep was still in the hands, and after a trip to the Nether and back.
+  - **Polar bear:** looking level it leaves the crosshair free. Its back reaches 25% of the screen's height in the middle in the pack and 47% with only Carry On; the crosshair is at 50%. Looking down to put it down, it hides the spot in the pack, as the cow and the sheep do.
+  - **Without Carry On** and the pack: bears killed, hung, bled and cut as before, no ERROR lines.
+  - Headless run without the probe (`--world "Carcass Test"`) passed: joined in 27 s, 6 species, 6 layouts, 56 ERROR lines, none from `carcasses`.
+  - Not tested: a real second player, a dedicated server, and carrying while walking, sneaking or swimming.
 - 2026-12-31: Tested all six animals together. No change to the mod but two sentences in its README and CHANGELOG, so its jar is the same. Corrected this doc where it spoke only of the cow or was out of date. Everything ran on the committed jar, in hidden clients with a temporary probe mod, since removed, that pressed the keys (server at 20 ticks a second), in the pack on `Carcass Test` (a copy of a world), with sanity and mob spawns off:
   - **Killed in the same tick:** two of each and a young one of each, among beef, red wool, cod, feathers and rabbit's feet lying there: two carcasses of each, nothing from the young ones, none of Butchery's, and the items stayed. Picked up, they made six stacks of 2.
   - **Side by side on six hooks without a gap**, the bear between the cow and the rabbit: all hung, and all six bled at once, each for its own time: 301 ticks for the rabbit and the chicken, 701 for the pig and the sheep, 901 for the cow and 1201 for the bear. The sheep was shorn meanwhile.
@@ -635,6 +648,7 @@ The meat is painted as an unwrapped animal (`skinned_body`), not as repeating ti
 - **No `type` in the loot tables:** with `minecraft:block`, `looting_enchant` logs a problem, as blocks have no killer.
 - **Wound points repeat the pose:** they are in the species file, the pose in the layout. After moving a pose, run `fit_layout.py wounds --write`.
 - **Carry On** keeps the pose of a block it lifts, and won't put a hanging carcass down where nothing holds it. The setting in `config/carryon-common.toml` lays it down. It is read at startup only.
+- **Carry On draws a carried block from an item without data.** If a later version no longer asks for the item's model with the player, every carried carcass is a cow again. It draws first person in two ways: with First-person Model, as in the pack, through its third-person code, and without that mod through code of its own. Test both after a change.
 - **Carry On's reach is measured to the carcass's own block:** 2.5 blocks from the player's feet to its middle. So a carcass that hangs three blocks above the floor can't be lifted from there, whichever block is clicked. It can still be broken and carried as an item. A hanging polar bear always is that high. It was left so on purpose ([todo](../todo/carcasses-livestock.md#decisions)).
 - **Overwriting a carcass's own block by command gives no item**, large or small, as with any block. Overwriting one of its extra blocks does.
 - **A missing extra block only comes back when the carcass is loaded again** or after `/reload`, not when what stood in its place goes.

@@ -12,6 +12,8 @@
 
 - carcasses: a polar bear is as large dead as alive. On the ground it takes three blocks in a row, and any of them can be clicked. It gives 1 to 3 skins, a lot of fat, and the fish it had eaten, which it no longer drops when killed.
 
+- carcasses: Carry On shows the carcass you carry, with its coat and its cuts.
+
 - guides: looking at one of the new carcasses also unlocks the Butchering page, which now says that the head comes off before the skin or feathers, and that a sheep has to be shorn first.
 
 - packfinder: updated 1.0.0 to 1.4.0 (`packfinder-1.4.0.jar`). The packs and their order stay the same; the order files can now also exclude packs, hide files inside them, match names with wildcards, and place packs below other mods' packs.

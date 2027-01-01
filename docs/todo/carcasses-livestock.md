@@ -4,7 +4,7 @@ Add carcasses for the pig, sheep, chicken, rabbit and polar bear, drawn by the [
 
 - **Feature:** `carcasses` ([doc](../features/carcasses.md))
 - **Added:** 2026-12-30
-- **Progress:** 13/16 (keep in sync with the row in [../TODO.md](../TODO.md))
+- **Progress:** 14/16 (keep in sync with the row in [../TODO.md](../TODO.md))
 
 Part of [replacing Butchery](general-in-house-butchering.md), which holds the [decisions](general-in-house-butchering.md#decisions) and the order of the todos.
 
@@ -58,7 +58,7 @@ Settled on 2026-12-30. Change them here if the plan changes.
 - [x] Test each one in game (kill, hang, bleed, cut, restart), and the frame time of 50 mixed carcasses. Run the headless load test
 - [x] Show the user every species and stage in game
 - [x] Update feature doc, data map, the mod's README and CHANGELOG.md
-- [ ] From the user's look: Carry On shows the carcass it carries, not always a cow
+- [x] From the user's look: Carry On shows the carcass it carries, not always a cow
 - [ ] From the user's look: carcasses are larger in an inventory slot
 - [ ] From the user's look: the rabbit's face, with larger eyes above a smaller nose, as on the living one. Show the user pictures
 
@@ -235,3 +235,9 @@ Decisions, open questions, dead ends. Newest at the bottom, dated.
   - Inferred: the pack's changelog has one line for each thing a player notices, in place of one long line (mirrors rule 6 in `AGENTS.md`).
   - Inferred: the user's look happens in `saves/Carcass Test`, in creative mode, with functions from a datapack that only that throwaway world has (mirrors the go/no-go session, which used ready-made rows).
 - 2026-12-31: The user went through all 31 checks in game. Three things were wrong and are now steps of their own: Carry On always shows a cow, carcasses are too small in the inventory, and the rabbit's face. "everything else works". Holding poses, which the user wants later, are in [carcasses-holding-poses](carcasses-holding-poses.md).
+- 2026-12-31: Step 14, the carcass in Carry On's hands. Cause, fix and results are in the [feature doc](../features/carcasses.md#drawing). Size and place stayed; they belong to [carcasses-holding-poses](carcasses-holding-poses.md):
+  - Inferred: Carry On's classes are used directly, and only if the mod is loaded (mirrors `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/CarryOnSupport.java`, and `Carcasses.java` there).
+  - Inferred: a half-bled carcass is shown as not bled while carried (mirrors `toItem` in `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/CarcassState.java`).
+  - Inferred: it is drawn lying, also when lifted from a hook (mirrors `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/client/CarcassItemRenderer.java`, and `carcasses:carcass[pose]` in `config/carryon-common.toml`).
+  - Inferred: size and place stay as Carry On gives them (mirrors every other block it carries).
+  - Inferred: a line in the pack's changelog, though the fault was never released (mirrors rule 6 in `AGENTS.md`).
