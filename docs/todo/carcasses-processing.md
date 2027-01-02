@@ -32,6 +32,7 @@ Paths this todo is expected to touch (repo-relative, in backticks).
 ## Open questions
 
 - **Use of each organ, hoof and head:** undecided. Recommended: list what Butchery's are used for in this pack, and leave out any with no use.
+- **Fish barrels of our own?** Deferred, blocks no step. An analogue of Butchery's cod and salmon barrels may be added. Options: (a) none; (b) decoration only, as Butchery's are; (c) with a use, such as storing or salting fish. Recommended: (a), unless salting fish gets a place among the processes here.
 
 ## Notes
 
@@ -39,4 +40,4 @@ Decisions, open questions, dead ends. Newest at the bottom, dated.
 
 - 2026-12-30: Split from the overview's side systems. Clean room: Butchery's tanning, salt and head processing aren't in [carcass-butchering](../features/carcass-butchering.md), so describe them from the game or JEI first.
 - 2026-12-31: The loot of the livestock also has `butchery:wishbone` and `butchery:bird_foot` from the chicken, and a head of each animal. The tables to switch are in `datapacks/winterheart_carcasses/data/carcasses/loot_tables/`. What Butchery no longer gives is in the [gotchas](../features/carcasses.md#gotchas).
-- 2027-01-01: Butchery's fish barrels (`butchery:cod_barrel`, `butchery:salmon_barrel`) can't be crafted any more, as they take its own fish carcasses ([gotchas](../features/carcasses.md#gotchas)). Decide whether we want our own.
+- 2027-01-01: Butchery's fish barrels (`butchery:cod_barrel`, `butchery:salmon_barrel`) can't be crafted any more, as they take its own fish carcasses ([gotchas](../features/carcasses.md#gotchas)). The user looked at them in the game: they do nothing, so they aren't kept and get no recipe for our fish. An analogue is an [open question](#open-questions).
