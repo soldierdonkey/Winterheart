@@ -4,7 +4,7 @@ Add carcasses for cod, salmon and pufferfish, cut up lying down with no hanging 
 
 - **Feature:** `carcasses` ([doc](../features/carcasses.md))
 - **Added:** 2026-12-30
-- **Progress:** 2/7 (keep in sync with the row in [../TODO.md](../TODO.md))
+- **Progress:** 3/7 (keep in sync with the row in [../TODO.md](../TODO.md))
 
 Part of [replacing Butchery](general-in-house-butchering.md), which holds the [decisions](general-in-house-butchering.md#decisions) and the order of the todos.
 
@@ -18,11 +18,15 @@ Settled on 2027-01-01. Change them here if the plan changes.
 | Loot of cod and salmon, in the pack | Head: 1 bone meal. Upper fillet: 1 `butchery:raw_cod_fillet` or `butchery:raw_salmon`. Lower fillet: 0-1 cod fillet or 0-2 raw salmon, and 1 bone. In all 1-2 and 1-3, as Butchery gives |
 | Loot of the pufferfish, in the pack | Skin: 1-10 `butchery:pufferfish_spike`. Meat: 1-3 `butchery:raw_pufferfish` and 1 bone, as Butchery gives |
 | Loot in the mod's own data | The same amounts in vanilla items: `minecraft:cod`, `minecraft:salmon` and `minecraft:pufferfish`, and 1 bone meal in place of the spikes |
+| Looting | Adds 0 to 1 a level to the fish meat and the spikes, not to bones and bone meal. The amounts above are without it |
 | Tools | `#carcasses:cleavers` for the heads and the pufferfish's meat, `#carcasses:skinning_knives` for the fillets and the pufferfish's skin |
 | Pufferfish shape | Fully puffed, lying on its side |
 | Drawings | Approved by the user from pictures of every stage, with one change: the cod without its upper fillet has 3 ribs above and 3 below the spine (the draft had 2 below). Fins and bones stay as thick as drawn |
-| A fish clicked onto a hook or chain | It isn't hung or laid down, and the action bar says `This is too small to be hung`. The same for any species that can't hang |
-| `catchItems` format | An item ID with optional NBT, as in `/give`: `"minecraft:cod": "carcasses:carcass{BlockEntityTag:{Species:'carcasses:cod'}}"`. Plain IDs keep working. An entry that can't be read logs a warning and gives the fish's loot table, as an unknown item does now |
+| Tooltip | `Headless` for a cod or a salmon without its head, and `Partly butchered` without its upper fillet too. `Skinned` for a pufferfish without its skin |
+| Stacks | 16, for fish in the same state |
+| Size of the item | True size in the hand, on the ground and in an item frame. Poses are in [carcasses-holding-poses](carcasses-holding-poses.md) |
+| A fish clicked onto a hook or chain | It isn't hung or laid down, and the action bar says `This is too small to be hung`. The same for any species that can't hang. Sneaking lays it down beside the hook, as every carcass |
+| `catchItems` format | An item ID with optional NBT, as in `/give`: `"minecraft:cod": "carcasses:carcass{BlockEntityTag:{Species:'carcasses:cod',id:'carcasses:carcass'}}"`. With the `id` they stack with other carcasses. Plain IDs keep working. An entry that can't be read logs a warning and gives the fish's loot table, as an unknown item does now |
 | Killed fish | `datapacks/winterheart_carcasses/` empties the entity tags `#carcasses:cod`, `#carcasses:salmon` and `#carcasses:pufferfish`, so they leave no carcass. In the mod alone they do. `fishDropNoCarcass` and `ButcheryCarcassMixin` are removed from `winterheart_fishing`; `fishDropNoLoot` stays |
 | After Butchery | Our own items replace its fillets, raw salmon, pufferfish meat and spike, made in [carcasses-processing](carcasses-processing.md) |
 
@@ -30,7 +34,7 @@ Settled on 2027-01-01. Change them here if the plan changes.
 
 - [x] Draw the three layouts, lying only, with the stages of the [cuts](#decisions): cod and salmon whole, head off, and upper fillet off with the spine showing; pufferfish whole and skinned. Correct the stages in the style guide's Fish section to match
 - [x] Add their species files, loot (vanilla items in the mod, Butchery's in `datapacks/winterheart_carcasses/`), names, and the item's look in the hand
-- [ ] Let `catchItems` in `winterheart_fishing` take an item with NBT (`FishingLoot.fish`, [format](#decisions)), and switch the three fish to ours
+- [x] Let `catchItems` in `winterheart_fishing` take an item with NBT (`FishingLoot.fish`, [format](#decisions)), and switch the three fish to ours
 - [ ] Turn off Butchery's fish carcasses in `config/Butchery.toml` (`Cod`, `Salmon`, `Pufferfish`)
 - [ ] Keep killed fish dropping no carcass: empty the three entity tags in the pack, and remove `fishDropNoCarcass` and `ButcheryCarcassMixin`
 - [ ] Test catching, placing and cutting each fish in game, and that killed ones leave no carcass, also with `fishDropNoLoot` off. Run the headless load test
@@ -59,12 +63,12 @@ Decisions, open questions, dead ends. Newest at the bottom, dated.
 - 2027-01-01: Inferred: the skeleton, tail fin and back fins belong to no part (mirrors the ribs in `cow.json`).
 - 2027-01-01: Inferred: the pufferfish has a short tail with a fin, though vanilla's puffed one has none (mirrors the chicken's tail and STYLE.md, "Proportions").
 - 2027-01-01: Inferred: two new shared tiles, `cut_fillet` and `fish_eye`, as no tile shows a fish's inside or an open eye (mirrors `cut_torso` and `eye` in `gen_gore_textures.py`).
-- 2027-01-01: Inferred: Looting adds 0 to 1 a level to the fish meat and the spikes, not to bones and bone meal, on top of the amounts in Decisions (mirrors `datapacks/winterheart_carcasses/data/carcasses/loot_tables/chicken/`, whose settled 1 to 2 chicken is also before Looting; vanilla's own fish ignore Looting).
 - 2027-01-01: Inferred: the carcass also replaces cooked fish and bone meal (mirrors `chicken.json`, and vanilla's loot tables `minecraft:entities/cod`, `salmon` and `pufferfish`).
 - 2027-01-01: Inferred: a carcass takes one block, also the salmon's, whose head and tail stand out (mirrors the cow's `hitbox`).
 - 2027-01-01: Inferred: the cuts use the sounds and blood of all others (mirrors `chicken.json`, which names no `effects`).
-- 2027-01-01: Inferred: the tooltip says `Headless` for a cod or a salmon without its head and `Skinned` for a pufferfish without its skin (mirrors the sheep's `Shorn`).
-- 2027-01-01: Inferred: fish are drawn at true size in the hand, on the ground and in an item frame (mirrors the rabbit; poses are in [carcasses-holding-poses](carcasses-holding-poses.md)).
 - 2027-01-01: Inferred: the pack has no table of its own for the heads, as they are the same (mirrors the rabbit's `skin.json`).
-- 2027-01-01: Inferred: sneaking still lays a fish down beside a hook (mirrors `Hanging.java`, where it does so for every carcass).
-- 2027-01-01: Found in step 2: an item made from the example in the `catchItems` decision works, but doesn't stack with a carcass that was laid and broken, killed or taken from the creative tab. Those also have the `id` that the game writes. With `{BlockEntityTag:{Species:'carcasses:cod',id:'carcasses:carcass'}}` they stack, so step 3 should write that.
+- 2027-01-01: Found in step 2: an item made from the first example of the `catchItems` decision, which had no `id`, works, but doesn't stack with a carcass that was laid and broken, killed or taken from the creative tab. Those also have the `id` that the game writes. With `{BlockEntityTag:{Species:'carcasses:cod',id:'carcasses:carcass'}}` they stack, so the example now has it.
+- 2027-01-01: Inferred: `catchItems` is read once per load, and a bad entry warns then, not at each catch (mirrors the reload listener in `Config.java`, where every other key is read).
+- 2027-01-01: Inferred: an entry with anything after the item, such as a count, counts as unreadable (mirrors `/give`, which takes the count as a separate argument).
+- 2027-01-01: Inferred: the docs say why the `id` is in the entries, as the JSON can't hold a comment (mirrors the `id` in `docs/features/carcasses.md`, "Block, item and saved data").
+- 2027-01-01: The user approved Looting, the tooltips, stacks of 16, the true size and sneaking at a hook ("those are fine, keep going"). They moved from here to the Decisions.

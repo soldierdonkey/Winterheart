@@ -7,11 +7,13 @@ Minecraft 1.20.1 datapack by soldierdonkey2, made for the Winterheart modpack.
 ## What it does
 
 - Sets how fish react to a bobber, how casts charge, and what can be caught (`data/winterheart/fishing/config.json`).
+- Cod, salmon and pufferfish give a carcass to cut up.
 
 ## Requirements
 
 - Minecraft **1.20.1**
 - **Winterheart: Fishing** (mod), which reads the file.
+- **Carcasses** (mod), for the carcasses. Without it those fish give their normal loot, and the log has a warning for each.
 
 ## Installation
 

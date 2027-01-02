@@ -20,9 +20,9 @@
   "fishDropNoLoot": true,
   "fishDropNoCarcass": true,
   "catchItems": {
-    "minecraft:cod": "butchery:cod_carcass",
-    "minecraft:salmon": "butchery:salmon_carcass",
-    "minecraft:pufferfish": "butchery:pufferfish"
+    "minecraft:cod": "carcasses:carcass{BlockEntityTag:{Species:'carcasses:cod',id:'carcasses:carcass'}}",
+    "minecraft:salmon": "carcasses:carcass{BlockEntityTag:{Species:'carcasses:salmon',id:'carcasses:carcass'}}",
+    "minecraft:pufferfish": "carcasses:carcass{BlockEntityTag:{Species:'carcasses:pufferfish',id:'carcasses:carcass'}}"
   },
   "junkAndTreasure": false,
   "allowFishingWithoutFish": false,

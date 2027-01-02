@@ -135,7 +135,7 @@ Behaviour of Butchery 5.3.1 that [butchery-fixes](butchery-fixes.md) doesn't cha
 | Pillager | Hanging gives less fat and meat, and no bones |
 | Piglin brute | Hanging gives 1 bone instead of 1-3 |
 | Villager | Hanging gives one fewer intestines and stomach |
-| Pufferfish | The drop on death asks for `butchery:blocks/pufferfish_carcass_loot`, which doesn't exist. The page shows no kill step; [fishing](fishing.md) gives the item |
+| Pufferfish | The drop on death asks for `butchery:blocks/pufferfish_carcass_loot`, which doesn't exist. The page shows no kill step. Nothing gives the item any more: [fishing](fishing.md) gives our own carcass |
 | Wetting on a cauldron | The cauldron appears to keep all its water |
 | Cleaning butcher's tables | Only `butchery:blood_puddle` was found to be cleanable |
 | `butchery:black_cat_carcass` | Black cats drop `butchery:all_black_cat_carcass`; no mob was found that drops this one |

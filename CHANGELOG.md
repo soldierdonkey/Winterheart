@@ -12,7 +12,7 @@
 
 - carcasses: a polar bear is as large dead as alive. On the ground it takes three blocks in a row, and any of them can be clicked. It gives 1 to 3 skins, a lot of fat, and the fish it had eaten, which it no longer drops when killed.
 
-- carcasses: cod, salmon and pufferfish have new carcasses too. Lay one on the ground and cut it up at once: they aren't hung or bled. A cleaver takes the head of a cod or a salmon, and a skinning knife its two fillets. A pufferfish loses its spiny skin to the skinning knife and its meat to the cleaver. So far only creative mode has them.
+- carcasses: cod, salmon and pufferfish have new carcasses too. Lay one on the ground and cut it up at once: they aren't hung or bled. A cleaver takes the head of a cod or a salmon, and a skinning knife its two fillets. A pufferfish loses its spiny skin to the skinning knife and its meat to the cleaver. Catch them with a rod.
 
 - carcasses: Carry On shows the carcass you carry, with its coat and its cuts.
 
@@ -54,7 +54,7 @@
 
 - fishing: rods now catch the real fish in the water (`winterheart_fishing` 1.0.0, a port of Simple Fishing Overhaul). Hold right-click to cast farther. Killed fish drop no raw fish.
 
-- fishing: catching a cod, salmon or pufferfish now gives its Butchery carcass, and killing a fish no longer drops one.
+- fishing: catching a cod, salmon or pufferfish now gives its new carcass, and killing a fish leaves none.
 
 - fishing: fishing no longer gives junk or treasure.
 
