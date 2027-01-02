@@ -45,6 +45,9 @@ Our own mod `carcasses`, meant to replace Butchery: animals leave carcasses that
 - `mod-src/carcasses/src/main/resources/assets/carcasses/carcasses/rabbit.json`: the same for the rabbit, with a texture for each of its seven coats
 - `mod-src/carcasses/src/main/resources/assets/carcasses/carcasses/chicken.json`: the same for the chicken, with its feathers
 - `mod-src/carcasses/src/main/resources/assets/carcasses/carcasses/polar_bear.json`: the same for the polar bear, over three blocks
+- `mod-src/carcasses/src/main/resources/assets/carcasses/carcasses/cod.json`: the same for the cod, lying only, as the other fish
+- `mod-src/carcasses/src/main/resources/assets/carcasses/carcasses/salmon.json`: the same for the salmon
+- `mod-src/carcasses/src/main/resources/assets/carcasses/carcasses/pufferfish.json`: the same for the pufferfish, fully puffed
 - `mod-src/carcasses/src/main/resources/assets/carcasses/textures/entity/gore.png`, `gore.json`: shared meat, fat, bone and blood, with one block of tiles for each meat palette, and where each tile is. Generated
 - `mod-src/carcasses/src/main/resources/assets/carcasses/textures/block/carcass.png`: break particles. Generated
 - `mod-src/carcasses/src/main/resources/assets/carcasses/blockstates/carcass.json`, `blockstates/carcass_extra.json`, `models/block/carcass.json`, `models/item/carcass.json`, `lang/en_us.json`: particle-only block model, item display, names
@@ -267,6 +270,13 @@ The chicken has the same stages. Its parts are `head`, `skin`, `right_wing`, `le
 
 The polar bear has the parts and stages of the cow. It is as large as the living one, which the game draws at 1.2, so its texels are 1.2 pixels: 3 blocks long lying and 3.4 high hanging. Skinned, it keeps the fur on its paws. Hide and meat are separate elements, as vanilla unwraps its trunk in two halves. The rules are in the [style guide](../../mod-src/carcasses/STYLE.md#large-bodies).
 
+Three fish are drawn, lying only, but have no species file yet, so no fish leaves our carcass and only commands give one ([todo](../todo/carcasses-fish.md)). They neither hang nor bleed. They are as large as the living ones, with texels of 1 pixel; the rules are in the [style guide](../../mod-src/carcasses/STYLE.md#fish).
+
+| Fish | Parts | Stages |
+| --- | --- | --- |
+| Cod (palette `pale`), salmon (`orange`) | `head`, `upper_fillet`, `lower_fillet` | Whole, eyes open and mouth open; head off; upper fillet off, with the spine on the lower one. The spine, the tail fin and the fins on the back belong to no part |
+| Pufferfish (`pale`) | `skin`, `meat` | Whole, fully puffed; skinned, slimmer, with its beak, eyes and tail fin |
+
 The hanging cow reaches 15.8 pixels below its block, the sheep 13.4 and the pig 9, so all fit in their two blocks (`hanging_room`), and the polar bear 31.4, so it fits in three. The rabbit ends 6 above the bottom of its own, the chicken 3.4. `preview_layout.py --check` holds a layout to the room of its species.
 
 ### Drawing
@@ -276,7 +286,7 @@ The hanging cow reaches 15.8 pixels below its block, the sheep 13.4 and the pig 
 3. The renderer turns the mesh to `facing` and draws the quads whose condition holds: first those with the mob's texture, then those with each of the layout's further `textures`, then those with `gore.png`. Each texture that shows is one draw call for each carcass.
 4. A texture can depend on a [look](#looks), and so can a `tint`, which is multiplied into the vertex colours, and whether an element shows (`when`). A name that the layout doesn't list is drawn as its first one, with one warning until the next reload.
 
-The mob's texture is bound by name each frame, so whichever texture of the animal is loaded shows, at any resolution. A species without a layout isn't drawn, and one warning is logged. One without a `hanging` pose is drawn lying.
+The mob's texture is bound by name each frame, so whichever texture of the animal is loaded shows, at any resolution. A species without a layout isn't drawn, and one warning is logged. One without a `hanging` pose, such as a fish, is drawn lying if it hangs all the same, by command, and one warning is logged then.
 
 A layout's `palette` picks one of the blocks of tiles stacked in `gore.png`: `CarcassLayout` adds that block's place, from `palettes` in `gore.json`, to every tile. So all species share one texture and one draw call for gore. Colours and which animal uses which are in the [style guide](../../mod-src/carcasses/STYLE.md#colours-and-palettes).
 
@@ -345,6 +355,7 @@ The meat is painted as an unwrapped animal (`skinned_body`), not as repeating ti
 | polar bear: loot tables | `datapacks/winterheart_carcasses/data/carcasses/loot_tables/polar_bear/` | see files | What each cut of the polar bear gives |
 | `Polar Bear` | `config/Butchery.toml` | false | On: polar bears drop Butchery's carcass too |
 | polar bear: `poses`, `elements`, `palette` | `mod-src/carcasses/src/main/resources/assets/carcasses/carcasses/polar_bear.json` | see file; `red` | How the polar bear looks |
+| cod, salmon, pufferfish: `poses`, `elements`, `palette` | `mod-src/carcasses/src/main/resources/assets/carcasses/carcasses/cod.json`, `salmon.json`, `pufferfish.json` | see files; `pale`, `orange`, `pale` | How the fish look |
 | polar bear: `bleeding.seconds` | `mod-src/carcasses/src/main/resources/data/carcasses/carcasses/polar_bear.json` | 60 | How long it bleeds |
 | polar bear: `replaces` | same | cod, cooked cod, salmon, cooked salmon | What the carcass replaces |
 | polar bear: `hitbox` | same | 16 x 16 x 40 lying, 16 x 32 hanging | Outline and collision: two extra blocks lying, one hanging |
@@ -377,6 +388,12 @@ The meat is painted as an unwrapped animal (`skinned_body`), not as repeating ti
 
 ## Changes
 
+- 2027-01-01: Drew the cod, the salmon and the pufferfish. Nothing changes for players yet: they have no species files. The gore texture got the palette `orange` for the salmon and two tiles, `cut_fillet` and `fish_eye`; all older tiles keep their places and pixels. A layout without a hanging pose no longer logs a warning at every load, only when such a carcass hangs, and `preview_layout.py` draws and checks it. The style guide's rules for [fish](../../mod-src/carcasses/STYLE.md#fish) are now tested, with the stages of the [cuts](../todo/carcasses-fish.md#decisions). The user looked at pictures of every stage before anything was committed: "they look good. the fins are fine", with one change, a third rib below the cod's spine, so that it has 3 above and 3 below. Tested with a temporary probe mod, since removed, in a hidden client on `Carcass Test` (sanity and mob spawns off):
+  - **Pictures:** every stage of the three, placed with `/setblock`, from the front, from behind and from above. They look like the approved ones, rib included, with no faces fighting for the same place and no gaps. These are stills: nobody has walked around them yet.
+  - **Other animals:** every vertex, colour and texture place of cow, pig, sheep, rabbit, chicken and polar bear, in 188 states, is the same with the old and the new jar, allowing for the taller texture.
+  - **Under a chain,** set by command: drawn lying, with the one warning. None at loading.
+  - **Tools:** `preview_layout.py --floor --check` finds nothing in the three layouts, and `gen_gore_textures.py` writes the committed texture again.
+  - **Headless load test** with the final jar (`--world "Carcass Test"`), passed: joined in 26 s, 6 species, 9 layouts and the effects loaded (2 files), 56 ERROR lines, the same ones as with the jar before, none from `carcasses`.
 - 2027-01-01: Closed the todo `carcasses-livestock`: pigs, sheep, chickens, rabbits and polar bears leave our carcass. The user looked at every animal and stage in the game and found three faults, since fixed: the cow in Carry On's hands, the size in inventory slots and the rabbit's face. "everything else works". The reasons for each decision are in the todo file in git history. Not tested: a second player, shaders, mobs walking around carcasses, and the final version on a dedicated server. What is still wanted has todos of its own: [holding poses](../todo/carcasses-holding-poses.md), and [living animals that match their carcasses](../todo/carcasses-live-mob-models.md), dyed wool included.
 - 2027-01-01: The rabbit has the face of the living one, with its eyes shut tight. The user had seen it in the game: "fresh rabbit eyes are too small and the nose is too large, and they are on the same vertical level. they do not carry the same feel as the vanilla rabbit does". Only its layout changed, and the style guide with its checker. From two versions in pictures they picked the one with shut eyes over a dull slit as on the other animals, and left the chicken's face as it is. Three rules of the style guide were the cause: hide had to be 0.8 thick, which made the nose too large; the eye was a slit under the lid, which on a rabbit is beside the nose; and one pair of lids served all coats, so wide that it read as a plate. The guide now has rules for the [face of a small animal](../../mod-src/carcasses/STYLE.md#small-bodies), with the chicken as an approved exception. `preview_layout.py --check` allows hide of 0.6 where a side shows a whole texel, only in a layout whose texels are mostly under 0.8 pixels, so of these six only in the rabbit's. Tested in hidden clients on `Carcass Test` (a copy of a world, server at 20 ticks a second) with a temporary probe mod, since removed, sanity and mob spawns off:
   - **Measures**, calculated from the layouts, in pixels, seen straight from the front (all coats but the killer bunny):
