@@ -10,7 +10,7 @@ Part of [replacing Butchery](general-in-house-butchering.md), which holds the [d
 
 ## Steps
 
-- [ ] Items: a skin per species, animal fat, hooves, heads, the shared organ set, human and bear meat, raw and cooked, and the [fish items](carcasses-fish.md#decisions) that replace Butchery's: cod fillet, salmon, pufferfish meat and spike
+- [ ] Items: a skin per species, animal fat, hooves, heads, the shared organ set, human and bear meat, raw and cooked, and the fish items that replace Butchery's in the [loot of the fish](../features/carcasses.md#pack-data): cod fillet, raw salmon, pufferfish meat and spike
 - [ ] Tanning rack: skin to leather with salt and water
 - [ ] Salt: the basin and the salt formations, with their worldgen
 - [ ] Recipes: cooking the meats and every recipe that uses fat, skins or salt
