@@ -23,6 +23,15 @@ Forge 1.20.1 mod by soldierdonkey2, ported from Simple Fishing Overhaul by pajic
 
 Edit `data/winterheart/fishing/config.json`, then `/reload`. It is made for single-player: the client reads the same values as the game's built-in server.
 
+`catchItems` says what a fish gives: an item ID with optional NBT, as in `/give`. An entry that can't be read logs a warning, and the fish gives its normal loot, as does a fish without an entry.
+
+```json
+"catchItems": {
+  "minecraft:cod": "minecraft:cooked_cod",
+  "minecraft:salmon": "minecraft:salmon{display:{Name:'\"Fresh salmon\"'}}"
+}
+```
+
 ## For developers
 
 ### Building

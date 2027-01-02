@@ -7,10 +7,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.animal.AbstractFish;
 import io.github.soldierdonkey2.winterheart_fishing.Config;
-import io.github.soldierdonkey2.winterheart_fishing.WinterheartFishing;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.FishingHook;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootParams;
@@ -23,13 +21,8 @@ final class FishingLoot {
     /** The fish's entry in catchItems, else what its loot table gives a player who kills it. */
     static List<ItemStack> fish(ServerLevel level, AbstractFish fish, Player player) {
         ResourceLocation type = ForgeRegistries.ENTITY_TYPES.getKey(fish.getType());
-        String id = Config.get().catchItems.get(String.valueOf(type));
-        if (id != null) {
-            ResourceLocation key = ResourceLocation.tryParse(id);
-            Item item = key != null && ForgeRegistries.ITEMS.containsKey(key) ? ForgeRegistries.ITEMS.getValue(key) : null;
-            if (item != null) return List.of(new ItemStack(item));
-            WinterheartFishing.LOGGER.warn("[Fishing] catchItems: unknown item {} for {}", id, type);
-        }
+        ItemStack item = type == null ? null : Config.get().catchItem(type);
+        if (item != null) return List.of(item);
         LootParams params = new LootParams.Builder(level)
                 .withParameter(LootContextParams.THIS_ENTITY, fish)
                 .withParameter(LootContextParams.ORIGIN, fish.position())
