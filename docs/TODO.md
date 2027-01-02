@@ -25,6 +25,7 @@ Progress = done steps / total steps in the todo file (rough).
 | Carcasses: poses for holding and carrying a carcass | 2026-12-31 | 0/6 | [todo/carcasses-holding-poses.md](todo/carcasses-holding-poses.md) |
 | Carcasses (optional): setting for simple, boxy graphics | 2026-12-30 | 0/6 | [todo/carcasses-simple-graphics.md](todo/carcasses-simple-graphics.md) |
 | Dev-only probe mod for in-game tests: screenshots, clicks and drop counts from the shell | 2026-12-30 | 0/9 | [todo/general-dev-probe-mod.md](todo/general-dev-probe-mod.md) |
+| Regression tests: unit tests for pure rules now, and kept probe scripts once the probe mod exists | 2027-01-02 | 0/8 | [todo/general-regression-tests.md](todo/general-regression-tests.md) |
 
 <!--
 Row template (copy below the header row):
