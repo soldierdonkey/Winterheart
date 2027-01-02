@@ -54,7 +54,7 @@ Paths this todo is expected to touch (repo-relative, in backticks).
 
 ## Open questions
 
-- **Should a catch get past ice?** Blocks no step. Reeled in through a hole in the ice, it stays in the hole until the player stands at the edge ([gotcha](../features/fishing.md#gotchas)). Options: (a) leave it, as in vanilla; (b) `winterheart_fishing` throws it higher when there is ice beside the bobber; (c) it goes straight into the inventory. Recommended: (a), as nothing is lost and two steps are enough.
+- **Should a catch get past ice?** Blocks no step. Reeled in through a hole in the ice, it stays in the hole until the player stands at the edge ([gotcha](../features/fishing.md#gotchas)). Options: (a) leave it, as in vanilla; (b) `winterheart_fishing` throws it higher when there is ice beside the bobber; (c) it goes straight into the inventory. Recommended: (a), as the catch isn't destroyed, and stepping to the edge was enough in all 8 tests, in water 3 blocks deep. By calculation, deeper water takes longer, and the item can come up under the ice, which then has to be broken.
 
 ## Notes
 
