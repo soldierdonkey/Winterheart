@@ -35,3 +35,4 @@ Paths this todo is expected to touch (repo-relative, in backticks).
 Decisions, open questions, dead ends. Newest at the bottom, dated.
 
 - 2026-12-30: Split from the overview. The species format already supports it, and `Order` is a reserved key.
+- 2027-01-01: The fish have two or three cuts, and each needs the one before: the lower fillet lies under the upper one, and a pufferfish's meat under its skin. Only the head of a cod or a salmon could come later ([stages](../features/carcasses.md#stages-of-the-cow)).

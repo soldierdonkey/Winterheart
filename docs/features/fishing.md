@@ -28,7 +28,7 @@ Fish with an empty loot table, a custom name or (with `protectReleasedFish`) fro
 
 ## Config / tunables
 
-All in `datapacks/winterheart_fishing/data/winterheart/fishing/config.json`. Defaults are the original's.
+All in `datapacks/winterheart_fishing/data/winterheart/fishing/config.json`. Defaults are the original's, except for `catchItems` and `junkAndTreasure`, which are ours.
 
 | Key | Default | Effect |
 | --- | --- | --- |

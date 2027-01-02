@@ -24,7 +24,6 @@ Paths this todo is expected to touch (repo-relative, in backticks).
 
 - `mod-src/winterheart_extra_gore/`, `mod-src/winterheart_butchery/`, `mod-src/winterheart_butchery_fixes/`, and their jars in `mods/`
 - `datapacks/winterheart_butchery/`, `datapacks/winterheart_carcasses/`
-- `datapacks/winterheart_fishing/data/winterheart/fishing/config.json`, `mod-src/winterheart_fishing/`
 - `datapacks/winterheart_recipes/`, `python/recipes/gen_recipes.py`
 - `datapacks/winterheart_survival/data/winterheart/tags/blocks/`, `datapacks/winterheart_survival/data/butchery/`
 - `datapacks/winterheart_worldgen/data/butchery/`

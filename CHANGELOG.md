@@ -12,7 +12,7 @@
 
 - carcasses: a polar bear is as large dead as alive. On the ground it takes three blocks in a row, and any of them can be clicked. It gives 1 to 3 skins, a lot of fat, and the fish it had eaten, which it no longer drops when killed.
 
-- carcasses: cod, salmon and pufferfish have new carcasses too. Lay one on the ground and cut it up at once: they aren't hung or bled. A cleaver takes the head of a cod or a salmon, and a skinning knife its two fillets. A pufferfish loses its spiny skin to the skinning knife and its meat to the cleaver. They bleed only a little when cut. Catch them with a rod.
+- carcasses: cod, salmon and pufferfish have new carcasses too. Lay one on the ground and cut it up at once: they aren't hung or bled. A cleaver takes the head of a cod or a salmon, and a skinning knife its two fillets. A pufferfish loses its spiny skin to the skinning knife and its meat to the cleaver. A cod gives 1 to 2 fillets, a salmon 1 to 3 raw salmon and a pufferfish 1 to 3 meat and 1 to 10 spikes, and Looting adds more. They bleed only a little when cut. Catch them with a rod. Butchery's cod and salmon barrels can't be made any more.
 
 - carcasses: Carry On shows the carcass you carry, with its coat and its cuts.
 

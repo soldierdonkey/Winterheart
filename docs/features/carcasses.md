@@ -59,6 +59,7 @@ Our own mod `carcasses`, meant to replace Butchery: animals leave carcasses that
 - `mod-src/carcasses/tools/gen_style_pictures.py`: writes the pictures of the style guide
 - `mods/carcasses-1.0.0.jar`: the built jar
 - `datapacks/winterheart_carcasses/`: the pack's loot tables, tool and support tags, effects, and the emptied entity tags of the three fish
+- `datapacks/winterheart_fishing/data/winterheart/fishing/config.json`: `catchItems` gives the carcasses of the three fish (owned by [fishing](fishing.md))
 
 ## How it works
 
@@ -190,7 +191,7 @@ Placed by hand, a carcass lies, faces the player and keeps the item's state. Pic
 - The chicken of a chicken jockey leaves a carcass as any other. Its rider is an entity of its own with drops of its own, so killing one doesn't touch the other. Eggs aren't drops of a dead chicken and stay as they are.
 - If two species match one entity, the first by ID is used, with a warning.
 
-The animal's switch in `config/Butchery.toml` (`Cow Carcass`, `Pig Carcass`, `Sheep Carcass`, `Rabbit`, `Chicken Carcass`, `Polar Bear`, `Cod`, `Salmon`, `Pufferfish`) must be off, or it gives both carcasses, and Butchery deletes the beef and leather around a cow.
+The animal's switch in `config/Butchery.toml` (`Cow Carcass`, `Pig Carcass`, `Sheep Carcass`, `Rabbit`, `Chicken Carcass`, `Polar Bear`, `Cod`, `Salmon`, `Pufferfish`) must be off, or it gives both carcasses, and Butchery deletes the beef and leather around a cow. Of the fish, whose tags the pack empties, a killed cod or salmon would leave only Butchery's carcass, and a pufferfish none.
 
 ### Hanging
 
@@ -396,7 +397,7 @@ The meat is painted as an unwrapped animal (`skinned_body`), not as repeating ti
 | `looks` | a species file in `data/<namespace>/carcasses/` | none; the cow, the pig, the chicken, the polar bear and the fish have none | Which saved values of the animal the carcass keeps, their names and the default |
 | `starts_without` | same | none | Parts an animal may have lost alive |
 | `before_bleeding` | a cut in a species file | `false` | On: the cut can also be made before the animal has bled out |
-| `effects` | same | `carcasses:default`; the fish: `carcasses:fish` | Effects file with the sounds and blood of this cut |
+| `effects` | same | `carcasses:default`; the fish: `carcasses:fish`; the sheep's wool: `carcasses:shear` | Effects file with the sounds and blood of this cut |
 | `cut_break` | an effects file in `data/<namespace>/carcass_effects/` | `true` | Off: cutting doesn't also sound and look like the block breaking |
 | `MOST`, `SIDE`, `HEIGHT` | `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/Hitbox.java` | 48, 1, 2 | Largest side of a hitbox, and how far extra blocks can be from the carcass. They belong together, and `SIDE` and `HEIGHT` set the saved states of the extra block |
 | `LEFTOVER_TICKS` | `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/CarcassExtraBlock.java` | 20 | When a new extra block looks whether a carcass claims it |
@@ -421,7 +422,7 @@ The meat is painted as an unwrapped animal (`skinned_body`), not as repeating ti
   - **With `fishDropNoLoot` off**, by a test datapack: 20 of each left 20 fish, cooked from a burning cod or salmon, with bone meal from 7 of the 60, and no carcass of ours or Butchery's. The same for 5 of each with the removed `fishDropNoCarcass` still in the file, set to false.
   - **With that setting off and the tags filled again:** 5 of each left 5 of ours, so the test would have noticed one. This is also what the mod's own tags do; the mod without the pack wasn't launched.
   - **Others:** 6 cows and 9 chickens left ours, 3 squid Butchery's.
-  - **Catches:** 44 of each fish, pulled in without the wait for a bite, gave one of ours each. They stacked with one of the creative tab, and could be laid down, broken and cut up with their loot. Caught with a rod, from the cast to the inventory: a cod, a salmon, two pufferfish and a tropical fish. A third pufferfish was reeled in but didn't reach the inventory, most likely held by ice: the test's water, used for the third fish in a row, starts to freeze over within a minute. In fresh water all came.
+  - **Catches:** 44 of each fish, pulled in without the wait for a bite, gave one of ours each. They stacked with one of the creative tab, and could be laid down, broken and cut up with their loot. Caught with a rod, from the cast to the inventory: a cod, a salmon, two pufferfish and a tropical fish. A third pufferfish was reeled in but didn't reach the inventory, most likely held by ice: the test's water, used for the third fish in a row, starts to freeze over within a minute. The next cast there, for a tropical fish, landed on ice and caught nothing. In fresh water all came.
   - **What the tags hold**, by `/forge tags`: `forge:cod`, `forge:salmon`, `forge:pufferfish` and the same three of `c:` hold only vanilla's fish, so no other mob of the pack counts as one of them. Ours are known and empty.
   - **Load test** without the probe, `./run-pack.sh --headless --world "Carcass Test"`: pass, joined in 26 s, `loaded 9 species`, `[Fishing] config loaded`, and the same 56 ERROR lines as before, none from the change. A first try crashed in GLFW while the game looked for the monitor, as the laptop's lid was opened at that moment.
 - 2027-01-01: Butchery's `Cod`, `Salmon` and `Pufferfish` in `config/Butchery.toml` are off, as fishing gives ours. Killed fish leave nothing, as before. Nothing changed in the mod. Tested in the hidden client with a temporary probe mod, since removed (server at 20 ticks a second, `Carcass Test`), once with the switches on and, after a restart, with them off:
@@ -778,7 +779,7 @@ The meat is painted as an unwrapped animal (`skinned_body`), not as repeating ti
 - **The lower half of a hanging cow, pig or sheep can't be clicked:** the head and forelegs hang in the block below, outside the hitbox. Of a polar bear it is the lowest third.
 - **Everything reaches outside the block:** the cow is about 2.4 blocks long lying, tail included, but its hitbox is one block. The polar bear's snout ends half a block beyond its own, and the salmon's head and tail stand out by 4.6 pixels each.
 - **Pieces of a box need `ends`:** a face the piece doesn't share with the whole box is still taken from the whole box, so a piece of a leg shows the hoof's sole.
-- **Many carcasses in view cost frame time:** about 1.6 ms for 50 mixed ones, 1.9 ms for 50 cows at cut 2 (3.3 when first measured) and 3.0 ms for 50 polar bears at cut 2, the most there is to draw; 50 living cows cost 2.8 ms ([Changes](#changes), 2026-12-31). Butchery's block models cost almost nothing. Every vertex is sent again each frame; a vertex buffer for each state would be the fix.
+- **Many carcasses in view cost frame time:** about 1.6 ms for 50 mixed ones, 1.9 ms for 50 cows at cut 2 (3.3 when first measured) and 3.0 ms for 50 polar bears at cut 2, the most there is to draw; 50 living cows cost 2.8 ms ([Changes](#changes), 2026-12-31). The fish weren't measured, as they have less to draw: 50 salmon without the upper fillet, the most of any fish, are 13,100 quads, and those 50 mixed ones are 14,051. Butchery's block models cost almost nothing. Every vertex is sent again each frame; a vertex buffer for each state would be the fix.
 - **A copied layout is mostly new numbers:** for a pig, nearly every box and all 11 wound points changed. `fit_layout.py` does most of it. The gore tiles and the skinned painting fitted as they are.
 - **Names of looks are final** once a world has carcasses with them: a renamed one counts as the default. Changing `default` only affects carcasses without `Looks`.
 - **A mistyped name in a `carcasses:look` condition gives no error**, it just never holds. Loot tables and species files load independently.
