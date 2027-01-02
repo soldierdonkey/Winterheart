@@ -18,7 +18,6 @@
   "minCastDistanceMultiplier": 0.25,
   "maxCastDistanceMultiplier": 1.75,
   "fishDropNoLoot": true,
-  "fishDropNoCarcass": true,
   "catchItems": {
     "minecraft:cod": "carcasses:carcass{BlockEntityTag:{Species:'carcasses:cod',id:'carcasses:carcass'}}",
     "minecraft:salmon": "carcasses:carcass{BlockEntityTag:{Species:'carcasses:salmon',id:'carcasses:carcass'}}",

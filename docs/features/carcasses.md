@@ -382,7 +382,7 @@ The meat is painted as an unwrapped animal (`skinned_body`), not as repeating ti
 | polar bear: `hitbox` | same | 16 x 16 x 40 lying, 16 x 32 hanging | Outline and collision: two extra blocks lying, one hanging |
 | polar bear: `hanging_room` | same | 3 | Free blocks needed under the hook |
 | polar bear: `stack_size`, `cuts` | same | 16; see file | As for the cow |
-| `Cod`, `Salmon`, `Pufferfish` | `config/Butchery.toml` | false | On: a killed cod or salmon drops Butchery's carcass, unless `fishDropNoCarcass` of [fishing](fishing.md) is on. A pufferfish never does ([why](butchery-jei.md#gotchas)) |
+| `Cod`, `Salmon`, `Pufferfish` | `config/Butchery.toml` | false | On: a killed cod or salmon drops Butchery's carcass. A pufferfish never does ([why](butchery-jei.md#gotchas)) |
 | fish: entity tags | `datapacks/winterheart_carcasses/data/carcasses/tags/entity_types/cod.json`, `salmon.json`, `pufferfish.json` | empty | Which entities leave a fish carcass when killed. Without these files: the living fish of that name |
 | fish: loot tables | `datapacks/winterheart_carcasses/data/carcasses/loot_tables/cod/`, `salmon/`, `pufferfish/` | see files | What the fillets, and the skin and meat of the pufferfish, give |
 | fish: head | `mod-src/carcasses/src/main/resources/data/carcasses/loot_tables/cod/head.json`, `salmon/head.json` | 1 bone meal | What the heads give, in the pack too |

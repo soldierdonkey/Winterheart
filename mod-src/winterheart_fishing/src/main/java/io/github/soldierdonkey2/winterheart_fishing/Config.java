@@ -42,7 +42,6 @@ public final class Config {
         public double minCastDistanceMultiplier = 0.25;
         public double maxCastDistanceMultiplier = 1.75;
         public boolean fishDropNoLoot = true;
-        public boolean fishDropNoCarcass = true;
         /** Entity id to the item reeling that fish in gives: an item id and optional NBT, as in /give. Fish not listed give their loot table. */
         public Map<String, String> catchItems = Map.of();
         public boolean junkAndTreasure = false;

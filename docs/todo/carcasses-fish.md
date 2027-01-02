@@ -4,7 +4,7 @@ Add carcasses for cod, salmon and pufferfish, cut up lying down with no hanging 
 
 - **Feature:** `carcasses` ([doc](../features/carcasses.md))
 - **Added:** 2026-12-30
-- **Progress:** 4/7 (keep in sync with the row in [../TODO.md](../TODO.md))
+- **Progress:** 5/7 (keep in sync with the row in [../TODO.md](../TODO.md))
 
 Part of [replacing Butchery](general-in-house-butchering.md), which holds the [decisions](general-in-house-butchering.md#decisions) and the order of the todos.
 
@@ -38,7 +38,7 @@ Settled on 2027-01-01. Change them here if the plan changes.
 - [x] Add their species files, loot (vanilla items in the mod, Butchery's in `datapacks/winterheart_carcasses/`), names, and the item's look in the hand
 - [x] Let `catchItems` in `winterheart_fishing` take an item with NBT (`FishingLoot.fish`, [format](#decisions)), and switch the three fish to ours
 - [x] Turn off Butchery's fish carcasses in `config/Butchery.toml` (`Cod`, `Salmon`, `Pufferfish`)
-- [ ] Keep killed fish dropping no carcass: empty the three entity tags in the pack, and remove `fishDropNoCarcass` and `ButcheryCarcassMixin`
+- [x] Keep killed fish dropping no carcass: empty the three entity tags in the pack, and remove `fishDropNoCarcass` and `ButcheryCarcassMixin`
 - [ ] Test catching, placing and cutting each fish in game, and that killed ones leave no carcass, also with `fishDropNoLoot` off. Run the headless load test
 - [ ] Update feature docs and CHANGELOG.md
 
@@ -80,3 +80,6 @@ Decisions, open questions, dead ends. Newest at the bottom, dated.
 - 2027-01-01: Inferred: the stain is avoided by not sending the particle that leaves it. The wounds stay where the cuts are (mirrors `wound` in `mod-src/carcasses/README.md`).
 - 2027-01-01: Inferred: the amounts, 3 bursts in the pack and 8 bits in the mod alone. No precedent: the fish stays visible and some blood shows at every cut, while 1 burst could hardly be seen at two cuts and 4 bits showed nothing at one ([tests](../features/carcasses.md#changes)). The user then saw the pack's spray beside the old one: "keep the spray as it is".
 - 2027-01-01: Found in step 4: Butchery's own fish carcasses can still be laid down and cut up with their switches off, so nobody loses any ([gotchas](../features/carcasses.md#gotchas)). `docs/features/fishing.md` had said otherwise. The switches alone stop the drop, so `fishDropNoCarcass` can go.
+- 2027-01-01: Inferred: the emptied tags have `"replace": true` and no entries (mirrors `datapacks/winterheart_carcasses/data/carcasses/tags/items/cleavers.json`).
+- 2027-01-01: Inferred: no line in `CHANGELOG.md` for step 5, as players notice nothing (mirrors step 4).
+- 2027-01-01: Inferred: a `config.json` that still has `fishDropNoCarcass` gives no warning (mirrors every other unknown key in `Config.java`).
