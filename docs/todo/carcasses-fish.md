@@ -4,7 +4,7 @@ Add carcasses for cod, salmon and pufferfish, cut up lying down with no hanging 
 
 - **Feature:** `carcasses` ([doc](../features/carcasses.md))
 - **Added:** 2026-12-30
-- **Progress:** 5/7 (keep in sync with the row in [../TODO.md](../TODO.md))
+- **Progress:** 7/7 (keep in sync with the row in [../TODO.md](../TODO.md))
 
 Part of [replacing Butchery](general-in-house-butchering.md), which holds the [decisions](general-in-house-butchering.md#decisions) and the order of the todos.
 
@@ -39,8 +39,8 @@ Settled on 2027-01-01. Change them here if the plan changes.
 - [x] Let `catchItems` in `winterheart_fishing` take an item with NBT (`FishingLoot.fish`, [format](#decisions)), and switch the three fish to ours
 - [x] Turn off Butchery's fish carcasses in `config/Butchery.toml` (`Cod`, `Salmon`, `Pufferfish`)
 - [x] Keep killed fish dropping no carcass: empty the three entity tags in the pack, and remove `fishDropNoCarcass` and `ButcheryCarcassMixin`
-- [ ] Test catching, placing and cutting each fish in game, and that killed ones leave no carcass, also with `fishDropNoLoot` off. Run the headless load test
-- [ ] Update feature docs and CHANGELOG.md
+- [x] Test catching, placing and cutting each fish in game, and that killed ones leave no carcass, also with `fishDropNoLoot` off. Run the headless load test
+- [x] Update feature docs and CHANGELOG.md
 
 ## Files
 
@@ -51,6 +51,10 @@ Paths this todo is expected to touch (repo-relative, in backticks).
 - `mod-src/winterheart_fishing/`, `datapacks/winterheart_fishing/data/winterheart/fishing/config.json`
 - `config/Butchery.toml`
 - `docs/features/carcasses.md`, `CHANGELOG.md`, `docs/features/fishing.md`
+
+## Open questions
+
+- **Should a catch get past ice?** Blocks no step. Reeled in through a hole in the ice, it stays in the hole until the player stands at the edge ([gotcha](../features/fishing.md#gotchas)). Options: (a) leave it, as in vanilla; (b) `winterheart_fishing` throws it higher when there is ice beside the bobber; (c) it goes straight into the inventory. Recommended: (a), as nothing is lost and two steps are enough.
 
 ## Notes
 
@@ -83,3 +87,5 @@ Decisions, open questions, dead ends. Newest at the bottom, dated.
 - 2027-01-01: Inferred: the emptied tags have `"replace": true` and no entries (mirrors `datapacks/winterheart_carcasses/data/carcasses/tags/items/cleavers.json`).
 - 2027-01-01: Inferred: no line in `CHANGELOG.md` for step 5, as players notice nothing (mirrors step 4).
 - 2027-01-01: Inferred: a `config.json` that still has `fishDropNoCarcass` gives no warning (mirrors every other unknown key in `Config.java`).
+- 2027-01-01: All steps are done. The todo stays open until the user has looked at the fish in the game.
+- 2027-01-01: Inferred: no measurement of the frame time for fish, as they have fewer quads than the mix that was within the limit (mirrors the measure in the [overview](general-in-house-butchering.md#notes), step 4).

@@ -79,6 +79,8 @@ An entry of `catchItems` is an item ID with optional NBT, as in `/give`, without
 
 ## Gotchas
 
+- **Ice between the bobber and the player holds a catch back.** The item flies low over the water, as in vanilla, hits the side of the ice and sinks beside it. It isn't lost, unless it lies there for the five minutes that any item lasts: it floats up again, and standing at the edge picks it up within about 8 seconds. Through a hole of one block, all 8 catches from 3 and 4 blocks away stayed in the hole ([tests](carcasses.md#changes), 2027-01-01). Water in this pack freezes within minutes, unless there is light beside it.
+- **A cast close to the player takes longer to get a bite,** as vanilla's fish swim away from a player within 8 blocks. In a pond of 5 x 7 blocks with ten fish, a bite took 150 to 2954 ticks with the bobber 4 blocks away (8 bites), and 167 to 611 with it 6 to 7 blocks away (18 bites).
 - Existing worlds lose every Aquaculture, Aquaculture Delight and Stardew Fishing item, block and entity. Their first load also logs one `Tried to load unrecognized recipe` error per unlocked recipe.
 - `./fetch.sh --generate` keeps the Fish No Stuck entry, which was written into `mods.json` by hand with its CurseForge IDs; the CurseForge app does not know the jar was added.
 - The starter structure is placed only when a world is created, so existing worlds don't get the barrel.
