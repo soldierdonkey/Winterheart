@@ -32,10 +32,14 @@ Only settings are tracked. Files that mods write out themselves (docs, examples,
 | `Rabbit` | `config/Butchery.toml` | `false` (mod default `true`) | Rabbits drop Butchery's carcass. Off: ours replaces it ([carcasses](carcasses.md)) |
 | `Chicken Carcass` | `config/Butchery.toml` | `false` (mod default `true`) | Chickens drop Butchery's carcass. Off: ours replaces it ([carcasses](carcasses.md)) |
 | `Polar Bear` | `config/Butchery.toml` | `false` (mod default `true`) | Polar bears drop Butchery's carcass. Off: ours replaces it ([carcasses](carcasses.md)) |
+| `Cod` | `config/Butchery.toml` | `false` (mod default `true`) | Killed cod drop Butchery's carcass. Off: [fishing](fishing.md) gives ours |
+| `Salmon` | `config/Butchery.toml` | `false` (mod default `true`) | Killed salmon drop Butchery's carcass. Off: [fishing](fishing.md) gives ours |
+| `Pufferfish` | `config/Butchery.toml` | `false` (mod default `true`) | No effect seen: Butchery's pufferfish [never drops](butchery-jei.md#gotchas). Off: [fishing](fishing.md) gives ours |
 | `placementStateExceptions` | `config/carryon-common.toml` | adds `carcasses:carcass[pose]` | Carry On lays a hanging carcass down instead of refusing to place it ([carcasses](carcasses.md)). Read at startup |
 
 ## Changes
 
+- 2027-01-01: Turned off Butchery's `Cod`, `Salmon` and `Pufferfish`, as fishing gives ours. Tests in [carcasses](carcasses.md).
 - 2026-12-31: Turned off Butchery's `Polar Bear`, as polar bears now drop ours. Tests in [carcasses](carcasses.md).
 - 2026-12-31: Turned off Butchery's `Chicken Carcass`, as chickens now drop ours. Tests in [carcasses](carcasses.md).
 - 2026-12-31: Turned off Butchery's `Rabbit`, as rabbits now drop ours. Tests in [carcasses](carcasses.md).
@@ -51,6 +55,7 @@ Only settings are tracked. Files that mods write out themselves (docs, examples,
 
 ## Gotchas
 
+- The game writes `config/Butchery.toml` again at every start, with the same content as long as all values are valid. So edit it with the game closed, and compare it with git after a run.
 - `Weighted Carcasses` does nothing since Butchery 5.3, which switched carcass weight off "temporarily". Carrying a carcass no longer slows the player. 5.3 also switched off its overlay hints.
 - Butchery's `hunter` enchantment lets bows and crossbows drop carcasses. It does nothing here, because `Only Cleavers Drop Carcasses` is off and every kill already drops them.
 - `butchery:elder_spike_trap` is craftable, like `butchery:spike_trap`. Neither is in `#winterheart:gore`.

@@ -24,7 +24,7 @@ It only overrides loot tables, tags and effects files of the mod. The rules of t
 
 The Winterheart modpack already includes it. To install it by hand, put the folder or zip in the world's `datapacks/` folder, or in the instance's `datapacks/` folder when the PackFinder mod is installed.
 
-Turn off `Cow Carcass`, `Pig Carcass`, `Sheep Carcass`, `Rabbit`, `Chicken Carcass` and `Polar Bear` in `config/Butchery.toml`, or these animals leave both mods' carcasses.
+Turn off `Cow Carcass`, `Pig Carcass`, `Sheep Carcass`, `Rabbit`, `Chicken Carcass`, `Polar Bear`, `Cod`, `Salmon` and `Pufferfish` in `config/Butchery.toml`, or these animals leave both mods' carcasses.
 
 ## Credits and license
 

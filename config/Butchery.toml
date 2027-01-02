@@ -47,7 +47,7 @@
 	#Enable Chicken Carcasses
 	"Chicken Carcass" = false
 	#Enable Cod Carcasses
-	Cod = true
+	Cod = false
 	#Enable Cow Carcasses
 	"Cow Carcass" = false
 	#Enable Creeper Carcasses
@@ -109,7 +109,7 @@
 	#Enable Player Corpses
 	Player = true
 	#Enable Pufferfish Carcass
-	Pufferfish = true
+	Pufferfish = false
 	#Enable Phantom Carcass
 	Phantom = true
 	#Enable Ravager Carcass
@@ -119,7 +119,7 @@
 	#Enable Red Mooshroom Carcasses
 	"Red Mooshroom" = true
 	#Enable Salmon Carcasses
-	Salmon = true
+	Salmon = false
 	#Enable Sheep Carcasses
 	"Sheep Carcass" = false
 	#Enable Shulker Carcass
