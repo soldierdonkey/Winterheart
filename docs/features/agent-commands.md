@@ -31,18 +31,20 @@ The recommended way to fill out a skeleton plan, such as a new `docs/todo/<featu
 
 ### /quick-complete, /detailed-complete and /bulk-todo
 
-All three carry out todos from `docs/todo/` ([workflow](../todo/README.md)). With `/quick-complete`, the main session does the work itself and spawns only a reviewer. With the other two it only orchestrates: it writes a shared brief in its scratchpad, spawns Opus sub-agents, checks their commits and collects questions. All three have the work reviewed with [/review-todo](#review-todo).
+All three carry out todos from `docs/todo/` ([workflow](../todo/README.md)). With `/quick-complete`, the main session does the work itself and spawns only a reviewer. With the other two it only orchestrates: it writes a shared brief in its scratchpad, spawns sub-agents, checks their commits and collects questions. All three have the work reviewed with [/review-todo](#review-todo).
 
 | | `/quick-complete` | `/detailed-complete` | `/bulk-todo` |
 | --- | --- | --- | --- |
 | Takes | One todo | One todo | Several, or `all` |
 | Agents | One reviewer, however many steps | Planner, implementer and reviewer for each step, one at a time | One implementer at a time, then one reviewer for its todo; up to about 3 read-only research agents beside them |
+| Model | The session's own; reviewer Opus | Planner and reviewer Opus, implementer Sonnet | Research agents and reviewer Opus, implementer Sonnet |
 | Effort | The session's own; reviewer medium | High | Medium |
 | Review | Once, after the last step | After each step | After each todo |
 | Fixes | The main session, not reviewed again | A fresh implementer, then a new review; up to two rounds | As `/detailed-complete` |
 | Order | As the todo lists its steps | As the todo lists its steps | Dependencies, readiness, then bugs first and oldest first |
 
 - **One implementer at a time**, because they share the checkout, `mods/` and the one game instance run-pack can start. Read-only agents never build a mod: that replaces its jar in `mods/`.
+- **Opus plans and reviews, Sonnet implements.** A wrong plan or a missed bug costs more than a slow edit, and implementing probably uses the most tokens. Two safeguards: in `/bulk-todo`, a todo without clear steps and settled decisions gets a plan from an Opus research agent before its implementer starts; and if the first fix round (Sonnet) fails its review, the second runs on Opus. The orchestrator runs on the session's own model.
 - **Tests** follow AGENTS.md rule 7. The session picks a throwaway world first, and asks if there is none. What a headless run can't show ends up in one in-game checklist for the user.
 - **Questions:** what existing docs and patterns answer is inferred (logged as `Inferred:` in the todo). The rest goes to the user in `/resolve`'s format: in batches with sub-agents, or as soon as it blocks the work in `/quick-complete`.
 - **Pushing:** nothing is pushed, except commits of a [submodule mod](submodules.md) the user allowed. Publishing and creating repos are left to the user.
@@ -64,6 +66,7 @@ None.
 
 - 2026-11-22: Added `/resolve`, `AGENTS.md`, `CLAUDE.md` (imports AGENTS.md so Claude Code loads it) and `.claude/settings.json` (allows `git add`/`git commit`), ported from the Soulrend development instance.
 - 2026-12-29: ported `/quick-complete`, `/detailed-complete`, `/bulk-todo` and `/review-todo` from modpack-template. `/resolve` moved from `.claude/commands/` to `.claude/skills/`, and now also updates the docs that mention a resolved question. The bare path of a ready todo now runs `/quick-complete`. Not yet run on a real todo.
+- 2027-01-01: implementers in `/detailed-complete` and `/bulk-todo` now run on Sonnet; planners, research agents and reviewers stay on Opus. Added the two safeguards above. Not yet run on a real todo.
 
 ## Gotchas
 

@@ -6,7 +6,7 @@ argument-hint: <todo path or slug>
 
 # /detailed-complete
 
-You are the orchestrator for one todo in this repo. You plan the order, write the briefs, check each agent's work and collect questions. You don't implement steps yourself. You spawn sub-agents with the Agent tool: `subagent_type: "general-purpose"`, `model: "opus"`, `effort: "high"`. Never use `subagent_type: "fork"`: a fork copies your whole context and ignores the effort setting.
+You are the orchestrator for one todo in this repo. You plan the order, write the briefs, check each agent's work and collect questions. You don't implement steps yourself. You spawn sub-agents with the Agent tool: `subagent_type: "general-purpose"`, `effort: "high"`, and `model: "opus"` for planners and reviewers or `model: "sonnet"` for implementers (exception: the second fix round in step 4). Always pass `model`. Never use `subagent_type: "fork"`: a fork copies your whole context and ignores the effort setting.
 
 Todo: `$ARGUMENTS`
 
@@ -103,7 +103,7 @@ Give it the step, the plan file path, and the answers that apply. It must:
 
 Its prompt also says: "Read `.claude/skills/review-todo/SKILL.md` and follow it. You were spawned to review." That file holds what it checks, its read-only rules and its report format. Give it the todo path, the step, the plan file, the commit range the implementer reported (for a submodule mod, the range in that repo too), and the report file `<scratchpad>/detailed-complete/<todo-slug>/reviews/step-<N>.md`.
 
-If the verdict is `fix`, spawn a fresh implementer with the review file to fix exactly its "Must fix" findings, then review again with a fresh reviewer. After two fix rounds, stop and put what's left to the user.
+If the verdict is `fix`, spawn a fresh implementer with the review file to fix exactly its "Must fix" findings, then review again with a fresh reviewer. The first fix round uses `model: "sonnet"`; if its review still says `fix`, the second uses `model: "opus"`. After two fix rounds, stop and put what's left to the user.
 
 ### After each step
 

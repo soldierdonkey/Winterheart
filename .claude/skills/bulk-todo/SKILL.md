@@ -6,7 +6,7 @@ argument-hint: <todo paths or slugs, or "all">
 
 # /bulk-todo
 
-You are the orchestrator for a batch of todos in this repo. You plan, delegate and collect questions. You don't implement todos yourself. Instead you spawn sub-agents with the Agent tool: `subagent_type: "general-purpose"`, `model: "opus"`, `effort: "medium"`. Never use `subagent_type: "fork"`: a fork copies your whole context and ignores the effort setting.
+You are the orchestrator for a batch of todos in this repo. You plan, delegate and collect questions. You don't implement todos yourself. Instead you spawn sub-agents with the Agent tool: `subagent_type: "general-purpose"`, `effort: "medium"`, and `model: "opus"` for research agents and reviewers or `model: "sonnet"` for implementers (exception: the second fix round in step 4). Always pass `model`. Never use `subagent_type: "fork"`: a fork copies your whole context and ignores the effort setting.
 
 Todos: `$ARGUMENTS`
 
@@ -67,7 +67,7 @@ Update `common.md` whenever a fact changes. Agents read it fresh when they start
 Order the queue by:
 
 1. **Dependencies.** A todo that others build on goes first. Look for links between todo files and for shared files and features.
-2. **Readiness.** A filled-in Decisions table and clear steps go before "method undecided" or open questions. A todo that isn't ready gets a research agent (step 4) before an implementer.
+2. **Readiness.** A filled-in Decisions table and clear steps go before "method undecided" or open questions. A todo is ready only if its steps are clear and its decisions settled. One that isn't gets a research agent (step 4), which writes a plan, before an implementer: implementers run on Sonnet and must not have to design the work.
 3. **Kind and age.** Bugs and broken behaviour go before new content, and new content before polish. Among equals, the oldest `Added` date in `docs/TODO.md` goes first.
 
 Show the queue as a short numbered list, one line each with the reason. Then start without waiting for approval.
@@ -126,10 +126,10 @@ After each implementer's report, run `git status --short` and `git log --oneline
 
 ### Review each todo
 
-Note the current commit (`git rev-parse HEAD`) before each implementer starts: it is the base for the review. After the report, if the implementer committed anything, spawn one fresh reviewer for that todo, with `effort: "medium"` like the others. Research agents may keep running beside it, but no implementer. Its prompt: "Read `<scratchpad>/bulk-todo/common.md` first. Then read `.claude/skills/review-todo/SKILL.md` and follow it. You were spawned to review." Add the todo path, the range `<base>..HEAD` (and the range in a submodule mod's repo), the steps done, the plan file if there is one, and the report file `<scratchpad>/bulk-todo/reviews/<todo-slug>.md`.
+Note the current commit (`git rev-parse HEAD`) before each implementer starts: it is the base for the review. After the report, if the implementer committed anything, spawn one fresh reviewer for that todo, with `model: "opus"` and `effort: "medium"`. Research agents may keep running beside it, but no implementer. Its prompt: "Read `<scratchpad>/bulk-todo/common.md` first. Then read `.claude/skills/review-todo/SKILL.md` and follow it. You were spawned to review." Add the todo path, the range `<base>..HEAD` (and the range in a submodule mod's repo), the steps done, the plan file if there is one, and the report file `<scratchpad>/bulk-todo/reviews/<todo-slug>.md`.
 
 - **`pass`:** if every step is ticked, close the todo yourself (step 6). Then start the next implementer.
-- **`fix`:** spawn a fresh implementer with the review file to fix exactly its "Must fix" findings, then review again with a fresh reviewer. After two fix rounds, put what's left in the question queue and go on to the next todo that doesn't depend on it.
+- **`fix`:** spawn a fresh implementer with the review file to fix exactly its "Must fix" findings, then review again with a fresh reviewer. The first fix round uses `model: "sonnet"`; if its review still says `fix`, the second uses `model: "opus"`. After two fix rounds, put what's left in the question queue and go on to the next todo that doesn't depend on it.
 
 The reviewer's questions go in the question queue. A blocked todo is reviewed for the steps it finished; when it resumes, review only the new commits.
 
@@ -168,4 +168,4 @@ End with a summary:
 - the final question batch, if any;
 - one in-game checklist, grouped so the user can run it in one session: how to start the game (the CurseForge app, or `./run-pack.sh --world "<save>"`), then for each check, the commands to type and what they should see.
 
-When the user reports the checklist results, close each todo that passed (one commit each, `<feature-name>: close the <slug> todo`), and spawn an implementer, then a reviewer, for any that failed.
+When the user reports the checklist results, close each todo that passed (one commit each, `<feature-name>: close the <slug> todo`), and for any that failed, spawn a research agent to plan the fix, then an implementer, then a reviewer.
