@@ -1,6 +1,6 @@
 # carcasses
 
-Our own mod `carcasses`, meant to replace Butchery: animals leave carcasses that are hung, bled and cut up for their meat. So far it has the cow, the pig, the sheep, the rabbit, the chicken and the polar bear. The user approved the prototype, which had only the cow, on 2026-12-30. What is still to come is in the [overview](../todo/general-in-house-butchering.md). Other animals still leave Butchery's carcasses.
+Our own mod `carcasses`, meant to replace Butchery: animals leave carcasses that are hung, bled and cut up for their meat. So far it has the cow, the pig, the sheep, the rabbit, the chicken, the polar bear, the cod, the salmon and the pufferfish. Only creative mode and commands give the three fish yet ([todo](../todo/carcasses-fish.md)). The user approved the prototype, which had only the cow, on 2026-12-30. What is still to come is in the [overview](../todo/general-in-house-butchering.md). Other animals still leave Butchery's carcasses.
 
 ## Files
 
@@ -19,7 +19,7 @@ Our own mod `carcasses`, meant to replace Butchery: animals leave carcasses that
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/SpeciesFiles.java`: loads those files
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/Looks.java`: the looks that a species file names: read from the animal, kept on the carcass, looked up for drawing and loot
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/LookCondition.java`: the loot condition `carcasses:look`
-- `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/Hanging.java`: hangs a carcass from a hook, rope or chain
+- `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/Hanging.java`: hangs a carcass from a hook, rope or chain, or says why it can't
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/CarcassEffects.java`: loads the effects files; plays the sounds and blood
 - `mod-src/carcasses/src/main/resources/data/carcasses/carcass_effects/default.json`: those sounds and blood
 - `mod-src/carcasses/src/main/resources/data/carcasses/carcass_effects/shear.json`: the sound of shearing, without blood
@@ -29,8 +29,9 @@ Our own mod `carcasses`, meant to replace Butchery: animals leave carcasses that
 - `config/Butchery.toml`: `Cow Carcass`, `Pig Carcass`, `Sheep Carcass`, `Rabbit`, `Chicken Carcass` and `Polar Bear` are off (owned by [mod-configs](mod-configs.md))
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/Network.java`: sends the species files to players
 - `mod-src/carcasses/src/main/resources/data/carcasses/carcasses/cow.json`, `mod-src/carcasses/src/main/resources/data/carcasses/carcasses/pig.json`, `mod-src/carcasses/src/main/resources/data/carcasses/carcasses/sheep.json`, `mod-src/carcasses/src/main/resources/data/carcasses/carcasses/rabbit.json`, `mod-src/carcasses/src/main/resources/data/carcasses/carcasses/chicken.json`, `mod-src/carcasses/src/main/resources/data/carcasses/carcasses/polar_bear.json`: the rules of the cow, the pig, the sheep, the rabbit, the chicken and the polar bear
-- `mod-src/carcasses/src/main/resources/data/carcasses/loot_tables/cow/`, `mod-src/carcasses/src/main/resources/data/carcasses/loot_tables/pig/`, `mod-src/carcasses/src/main/resources/data/carcasses/loot_tables/sheep/`, `mod-src/carcasses/src/main/resources/data/carcasses/loot_tables/rabbit/`, `mod-src/carcasses/src/main/resources/data/carcasses/loot_tables/chicken/`, `mod-src/carcasses/src/main/resources/data/carcasses/loot_tables/polar_bear/`: what each cut gives, vanilla items only
-- `mod-src/carcasses/src/main/resources/data/carcasses/tags/`: which animals leave a cow's, a pig's, a sheep's, a rabbit's, a chicken's or a polar bear's carcass, and what counts as a cleaver, skinning knife or support
+- `mod-src/carcasses/src/main/resources/data/carcasses/carcasses/cod.json`, `mod-src/carcasses/src/main/resources/data/carcasses/carcasses/salmon.json`, `mod-src/carcasses/src/main/resources/data/carcasses/carcasses/pufferfish.json`: the rules of the three fish
+- `mod-src/carcasses/src/main/resources/data/carcasses/loot_tables/cow/`, `mod-src/carcasses/src/main/resources/data/carcasses/loot_tables/pig/`, `mod-src/carcasses/src/main/resources/data/carcasses/loot_tables/sheep/`, `mod-src/carcasses/src/main/resources/data/carcasses/loot_tables/rabbit/`, `mod-src/carcasses/src/main/resources/data/carcasses/loot_tables/chicken/`, `mod-src/carcasses/src/main/resources/data/carcasses/loot_tables/polar_bear/`, `mod-src/carcasses/src/main/resources/data/carcasses/loot_tables/cod/`, `mod-src/carcasses/src/main/resources/data/carcasses/loot_tables/salmon/`, `mod-src/carcasses/src/main/resources/data/carcasses/loot_tables/pufferfish/`: what each cut gives, vanilla items only
+- `mod-src/carcasses/src/main/resources/data/carcasses/tags/`: which animals leave a cow's, a pig's, a sheep's, a rabbit's, a chicken's, a polar bear's, a cod's, a salmon's or a pufferfish's carcass, and what counts as a cleaver, skinning knife or support
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/client/CarcassLayouts.java`: loads the layout files
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/client/CarcassLayout.java`: reads one layout and turns it into a mesh
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/client/CarcassMesh.java`: the quads, and which of them a state shows
@@ -66,7 +67,7 @@ The mod must work without `winterheart`, Butchery and Gore Edition. It has no de
 
 ### Pack data
 
-The mod's own data uses vanilla items only: axes, shears, chains, beef, pork, mutton, rabbit or chicken, leather, wool, rabbit hide and feet, feathers, cod, salmon, and bones. `datapacks/winterheart_carcasses/` overrides it so that cows, pigs, sheep, rabbits, chickens and polar bears give what Butchery's do, with beef, pork, mutton and chicken in place of its cuts. "L" adds 0 to 1 a level of Looting:
+The mod's own data uses vanilla items only: axes, shears, chains, beef, pork, mutton, rabbit or chicken, leather, wool, rabbit hide and feet, feathers, cod, salmon, pufferfish, bone meal, and bones. `datapacks/winterheart_carcasses/` overrides it so that cows, pigs, sheep, rabbits, chickens, polar bears and the three fish give what Butchery's do, with beef, pork, mutton and chicken in place of its cuts. "L" adds 0 to 1 a level of Looting:
 
 | Cut | Tool | Cow, in the pack | Pig, in the pack | Sheep, in the pack |
 | --- | --- | --- | --- | --- |
@@ -115,6 +116,21 @@ The polar bear has the cuts of the cow. Its meat is Butchery's `butchery:raw_pol
 
 That is 4 to 9 meat, 6.5 on average. The fish is what a living bear drops in vanilla, by the same chances: 0-2 cod, or in a quarter of the cases salmon, L. Apart from the fish and the least number of meat, 4 and not 3, it is what Butchery's polar bear gives.
 
+The fish aren't gutted. The amounts are [settled](../todo/carcasses-fish.md#decisions):
+
+| Cut | Tool | Cod, in the pack | Salmon, in the pack | In the mod's own data |
+| --- | --- | --- | --- | --- |
+| Head | as above | 1 bone meal (the mod's table) | the same | 1 bone meal |
+| Upper fillet | as the skin above | 1 `butchery:raw_cod_fillet`, L | 1 `butchery:raw_salmon`, L | 1 cod or salmon, L |
+| Lower fillet | as the skin above | 0-1 cod fillet, L; 1 bone | 0-2 raw salmon, L; 1 bone | 0-1 cod or 0-2 salmon, L; 1 bone |
+
+| Cut | Tool | Pufferfish, in the pack | Pufferfish, in the mod's own data |
+| --- | --- | --- | --- |
+| Skin | as above | 1-10 `butchery:pufferfish_spike`, L | 1 bone meal |
+| Meat | as the head | 1-3 `butchery:raw_pufferfish`, L; 1 bone | 1-3 pufferfish, L; 1 bone |
+
+That is 1 to 2 cod fillets, 1.5 on average, 1 to 3 raw salmon, 2 on average, and 1 to 3 pufferfish meat, 2 on average.
+
 Carcasses hang from `butchery:hook` and `butchery:rope` only, and the blood is Gore Edition's. The datapack overrides no species file, as that would replace all of it.
 
 ### Clean room
@@ -156,11 +172,11 @@ One block, item and block entity, all `carcasses:carcass`, serve every species: 
 
 These names are final: worlds will hold them. `Order` is reserved for a later step. What hasn't started isn't written. The block entity always writes `Species`, because Forge ignores an update packet without data.
 
-The item stacks to the species' `stack_size`; carcasses in different states don't stack together. An untouched cow has no tag as an item, so one from pick block stacks with one from a recipe, a loot table or a plain `/give`. `Removed` is written in alphabetical order, so the order of cutting doesn't matter either. Two things can differ: a `/give` that spells out the default values, and creative Ctrl + pick block, which copies all the block's data. Those make their own stack until the carcass is placed and picked.
+The item stacks to the species' `stack_size`; carcasses in different states don't stack together. An untouched cow has no tag as an item, so one from pick block stacks with one from a recipe, a loot table or a plain `/give`. `Removed` is written in alphabetical order, so the order of cutting doesn't matter either. All others have `BlockEntityTag`, in which the game also writes `id:"carcasses:carcass"`. Three things can differ: a `/give` without that `id`, a `/give` that spells out the default values, and creative Ctrl + pick block, which copies all the block's data. Those make their own stack until the carcass is placed and picked. So data that should stack with the mod's own fish has to read `{BlockEntityTag:{Species:"carcasses:cod",id:"carcasses:carcass"}}`.
 
 Carcasses with different looks don't stack. The default is written too, so changing it later doesn't change the carcasses there are; one without `Looks` gets the default when it is broken or picked. A look with a `part` isn't written once that part is gone, so shorn sheep of every colour stack, also with one that was sheared alive.
 
-Placed by hand, a carcass lies, faces the player and keeps the item's state. Pick block copies the state. The tooltip names a look if the language file has `carcass.<namespace>.<path>.<look>.<name>`, and says `Bled out` when drained. With parts gone it says `Partly butchered`, or, if the language file has `carcass.<namespace>.<path>.without.<part>` for every one of them, those names. So a sheep without wool is `Shorn`, also when it was sheared alive, until its head comes off too. A fresh and a drained carcass of each species, with the default looks, are in the creative Food & Drinks tab.
+Placed by hand, a carcass lies, faces the player and keeps the item's state. Pick block copies the state. The tooltip names a look if the language file has `carcass.<namespace>.<path>.<look>.<name>`, and says `Bled out` when drained. With parts gone it says `Partly butchered`, or, if the language file has `carcass.<namespace>.<path>.without.<part>` for every one of them, those names. So a sheep without wool is `Shorn`, also when it was sheared alive, until its head comes off too. A cod or a salmon without its head is `Headless`, and `Partly butchered` once the upper fillet is off too; a pufferfish without its skin is `Skinned`. A fresh and a drained carcass of each species, with the default looks, are in the creative Food & Drinks tab; of a fish, which doesn't bleed, only the fresh one.
 
 ### Drops of the animal
 
@@ -169,6 +185,7 @@ Placed by hand, a carcass lies, faces the player and keeps the item's state. Pic
 - How it died doesn't matter. Looting adds nothing to a kill; it counts when cutting.
 - Extra drops stay: fat from Hardcore Torches, tallow from Immersive Weathering, a pig's saddle, and the ham that Farmer's Delight's knives give half the time. The feather that those knives add to a chicken goes with the others. Cooked beef, pork, mutton, rabbit, chicken and fish go, so an animal on fire leaves a normal carcass. No other mod's loot modifiers name polar bears, so nothing else drops.
 - `#carcasses:cow` holds only `minecraft:cow`, so a mooshroom still leaves Butchery's carcass. `#carcasses:pig` holds only `minecraft:pig`, `#carcasses:sheep` only `minecraft:sheep`, `#carcasses:rabbit` only `minecraft:rabbit`, `#carcasses:chicken` only `minecraft:chicken`, and `#carcasses:polar_bear` only `minecraft:polar_bear`, the only bear in the pack besides pandas.
+- `#carcasses:cod`, `#carcasses:salmon` and `#carcasses:pufferfish` hold the living fish of that name. Its carcass takes the place of the fish, raw or cooked, and of the bone meal that vanilla adds in 5%. In this pack a killed fish leaves nothing: `fishDropNoLoot` of [fishing](fishing.md) cancels its drops before `AnimalDrops` looks at them.
 - The chicken of a chicken jockey leaves a carcass as any other. Its rider is an entity of its own with drops of its own, so killing one doesn't touch the other. Eggs aren't drops of a dead chicken and stay as they are.
 - If two species match one entity, the first by ID is used, with a warning.
 
@@ -177,7 +194,7 @@ The animal's switch in `config/Butchery.toml` (`Cow Carcass`, `Pig Carcass`, `Sh
 ### Hanging
 
 1. `CarcassItem.onItemUseFirst` runs before the clicked block's own `use`, as Butchery's hook may answer every click itself. It acts only on a block in `#carcasses:hanging_supports`, when not sneaking, with either hand.
-2. The species' `hanging_room` says how many blocks under the support must be air, the carcass's own included: two for the cow, the pig and the sheep, one for the rabbit and the chicken, three for the polar bear. If they aren't, the action bar says `Needs two free blocks below to hang`, with a text for each number. With an entity in the carcass's own block nothing happens. In both cases the carcass isn't laid against the hook instead.
+2. The species' `hanging_room` says how many blocks under the support must be air, the carcass's own included: two for the cow, the pig and the sheep, one for the rabbit and the chicken, three for the polar bear. If they aren't, the action bar says `Needs two free blocks below to hang`, with a text for each number. With an entity in the carcass's own block nothing happens. In both cases the carcass isn't laid against the hook instead. The same goes for a species without a hanging hitbox, such as a fish: the action bar says `This is too small to be hung`. Sneaking skips all of this, and lays any carcass down as a block.
 3. The block below becomes `pose=hanging` with the item's state. It faces as the support does, or towards the player if the support has no direction.
 
 With a hitbox larger than a block, the blocks it reaches beside the carcass must be air too, or the action bar says `Needs more free space around it to hang`. The room is never less than the hitbox takes. Blocks under the hook that the hitbox doesn't reach stay ordinary air, and room is checked only when hanging, so a blood grate can go there later. A larger `hanging_room` after `/reload` takes nothing down. When the support is gone, the carcass breaks and drops itself. That is checked only when the block above changes, so one placed by command without a hook stays.
@@ -270,7 +287,7 @@ The chicken has the same stages. Its parts are `head`, `skin`, `right_wing`, `le
 
 The polar bear has the parts and stages of the cow. It is as large as the living one, which the game draws at 1.2, so its texels are 1.2 pixels: 3 blocks long lying and 3.4 high hanging. Skinned, it keeps the fur on its paws. Hide and meat are separate elements, as vanilla unwraps its trunk in two halves. The rules are in the [style guide](../../mod-src/carcasses/STYLE.md#large-bodies).
 
-Three fish are drawn, lying only, but have no species file yet, so no fish leaves our carcass and only commands give one ([todo](../todo/carcasses-fish.md)). They neither hang nor bleed. They are as large as the living ones, with texels of 1 pixel; the rules are in the [style guide](../../mod-src/carcasses/STYLE.md#fish).
+The three fish lie only. They neither hang nor bleed, and can be cut as soon as they are laid down. They are as large as the living ones, with texels of 1 pixel; the rules are in the [style guide](../../mod-src/carcasses/STYLE.md#fish).
 
 | Fish | Parts | Stages |
 | --- | --- | --- |
@@ -361,11 +378,16 @@ The meat is painted as an unwrapped animal (`skinned_body`), not as repeating ti
 | polar bear: `hitbox` | same | 16 x 16 x 40 lying, 16 x 32 hanging | Outline and collision: two extra blocks lying, one hanging |
 | polar bear: `hanging_room` | same | 3 | Free blocks needed under the hook |
 | polar bear: `stack_size`, `cuts` | same | 16; see file | As for the cow |
+| fish: loot tables | `datapacks/winterheart_carcasses/data/carcasses/loot_tables/cod/`, `salmon/`, `pufferfish/` | see files | What the fillets, and the skin and meat of the pufferfish, give |
+| fish: head | `mod-src/carcasses/src/main/resources/data/carcasses/loot_tables/cod/head.json`, `salmon/head.json` | 1 bone meal | What the heads give, in the pack too |
+| fish: `replaces` | `mod-src/carcasses/src/main/resources/data/carcasses/carcasses/cod.json`, `salmon.json`, `pufferfish.json` | the fish, raw and cooked, bone meal | What the carcass replaces |
+| fish: `hitbox` | same | cod 7 x 3 x 15, salmon 10 x 4 x 16, pufferfish 12 x 9 x 12, lying only | Outline and collision. Without `hanging`, it can't be hung |
+| fish: `stack_size`, `cuts` | same | 16; see files | Head, upper fillet, lower fillet; for the pufferfish skin, meat |
 | `display.gui.rotation` | `mod-src/carcasses/src/main/resources/assets/carcasses/models/item/carcass.json` | `[30, 235, 0]` | Angle at which a slot shows the animal |
 | `display.gui.scale` | same | `[1, 1, 1]` | Size of all animals in a slot: at 1 the largest fill its 16 pixels; above 1 they stick out |
 | `SLOT_FULL_SIZE` | `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/client/CarcassItemRenderer.java` | 2.21 | How large an animal has to look in a slot, in blocks, to fill it |
 | `SLOT_SIZE_DIFFERENCE` | same | 0.25 | How much smaller the others are: 0 fills the slot with every animal, 1 keeps their true sizes to each other |
-| `looks` | a species file in `data/<namespace>/carcasses/` | none; the cow, the pig, the chicken and the polar bear have none | Which saved values of the animal the carcass keeps, their names and the default |
+| `looks` | a species file in `data/<namespace>/carcasses/` | none; the cow, the pig, the chicken, the polar bear and the fish have none | Which saved values of the animal the carcass keeps, their names and the default |
 | `starts_without` | same | none | Parts an animal may have lost alive |
 | `before_bleeding` | a cut in a species file | `false` | On: the cut can also be made before the animal has bled out |
 | `effects` | same | `carcasses:default` | Effects file with the sounds and blood of this cut |
@@ -388,6 +410,16 @@ The meat is painted as an unwrapped animal (`skinned_body`), not as repeating ti
 
 ## Changes
 
+- 2027-01-01: The cod, the salmon and the pufferfish can be laid down and cut up: species files, loot, names and tags. Nothing gives them in survival yet: fishing still gives Butchery's, and a killed fish leaves nothing as before ([todo](../todo/carcasses-fish.md)). Clicked onto a hook, they say `This is too small to be hung`, as the user asked, and so does any species that can't hang; before, such a click did nothing and said nothing. How carcasses are drawn in the hand, in a slot, on the ground and in an item frame didn't change. Tested with a temporary probe mod, since removed, in a hidden client on `Carcass Test` (a copy of a world, server at 20 ticks a second), sanity and mob spawns off:
+  - **Cutting, in the pack:** each fish laid down was cut at once, in order, with cleaver and skinning knife, and all the way with a Farmer's Delight knife. The tool of another cut, shears, a stick, an axe and a bare hand did nothing. Each cut cost 1 durability and sprayed blood at the wound.
+  - **Loot, in the pack**, 100 of each: 1 to 2 cod fillets, 1.46 on average, 1 to 3 raw salmon, 1.92, and 1 to 3 pufferfish meat, 1.96, always with 1 bone; 1 bone meal from every head; 1 to 10 spikes, 5.3. 50 with Looting III: 4.4 cod fillets, 4.9 raw salmon, 3.7 pufferfish meat and 6.8 spikes on average, still 1 bone and 1 bone meal.
+  - **Hook and rope:** every stage of each fish, from either hand, in creative mode and with no room below, stayed in the hand with the message. Sneaking laid all three, and a chicken, down beside the support. A chicken and a cow hung from either hand, and said how much room they need without it.
+  - **Moving:** a laid and broken fish stacked with two others, whole and at each half-cut stage. Pick block, shallow water and Carry On kept it as it was. One made by a command without the `id` didn't stack ([why](#block-item-and-saved-data)).
+  - **Saving:** all eight stages were the same after a restart. The cod without its upper fillet was then cut, and that worked.
+  - **Killed fish, in the pack:** 35 of each, hit by a player, burning, from a bucket or by `/kill`, left nothing with the present fishing config. Three chickens left one carcass each.
+  - **Without the pack:** a game folder with only this mod and the probe. 60 of each fish, killed in the same four ways, left one carcass each and no fish or bone meal. 40 of each cut with axe and shears gave 1 to 2 cod, 1 to 3 salmon and 1 to 3 pufferfish, and only vanilla items; clicks, a chain, stacks, tooltips as in the pack. No ERROR lines.
+  - **Pictures:** in first and third person, in a slot, on the ground and in an item frame all three are recognisable. The cod is small in a frame, and in first person the salmon and the pufferfish run a little over the edge of the screen, as the chicken does. A cut hides most of a cod behind blood for about a second, and a stain stays for more than 30 seconds, gone after 90.
+  - **Load test** without the probe, `./run-pack.sh --headless --world "Carcass Test"`: pass, joined in 26 s, `loaded 9 species`, `loaded 9 carcass layouts`. `/loot` gave Butchery's fillet, raw salmon, spikes and pufferfish meat. 56 ERROR lines as before, none from `carcasses`.
 - 2027-01-01: Drew the cod, the salmon and the pufferfish. Nothing changes for players yet: they have no species files. The gore texture got the palette `orange` for the salmon and two tiles, `cut_fillet` and `fish_eye`; all older tiles keep their places and pixels. A layout without a hanging pose no longer logs a warning at every load, only when such a carcass hangs, and `preview_layout.py` draws and checks it. The style guide's rules for [fish](../../mod-src/carcasses/STYLE.md#fish) are now tested, with the stages of the [cuts](../todo/carcasses-fish.md#decisions). The user looked at pictures of every stage before anything was committed: "they look good. the fins are fine", with one change, a third rib below the cod's spine, so that it has 3 above and 3 below. Tested with a temporary probe mod, since removed, in a hidden client on `Carcass Test` (sanity and mob spawns off):
   - **Pictures:** every stage of the three, placed with `/setblock`, from the front, from behind and from above. They look like the approved ones, rib included, with no faces fighting for the same place and no gaps. These are stills: nobody has walked around them yet.
   - **Other animals:** every vertex, colour and texture place of cow, pig, sheep, rabbit, chicken and polar bear, in 188 states, is the same with the old and the new jar, allowing for the taller texture.
@@ -713,7 +745,7 @@ The meat is painted as an unwrapped animal (`skinned_body`), not as repeating ti
 - **A missing extra block only comes back when the carcass is loaded again** or after `/reload`, not when what stood in its place goes.
 - **Cracks on a carcass of several blocks aren't seen by other players** when an extra block is mined. They can also be missing for the player who mines it, if the attack button stays held while a carcass is put back in the same place as the last one. A new click shows them, and breaking works either way. Left so on purpose: "leaving the cracks is fine" (user, 2026-12-31).
 - **The lower half of a hanging cow, pig or sheep can't be clicked:** the head and forelegs hang in the block below, outside the hitbox. Of a polar bear it is the lowest third.
-- **Everything reaches outside the block:** the cow is about 2.4 blocks long lying, tail included, but its hitbox is one block. The polar bear's snout ends half a block beyond its own.
+- **Everything reaches outside the block:** the cow is about 2.4 blocks long lying, tail included, but its hitbox is one block. The polar bear's snout ends half a block beyond its own, and the salmon's head and tail stand out by 4.6 pixels each.
 - **Pieces of a box need `ends`:** a face the piece doesn't share with the whole box is still taken from the whole box, so a piece of a leg shows the hoof's sole.
 - **Many carcasses in view cost frame time:** about 1.6 ms for 50 mixed ones, 1.9 ms for 50 cows at cut 2 (3.3 when first measured) and 3.0 ms for 50 polar bears at cut 2, the most there is to draw; 50 living cows cost 2.8 ms ([Changes](#changes), 2026-12-31). Butchery's block models cost almost nothing. Every vertex is sent again each frame; a vertex buffer for each state would be the fix.
 - **A copied layout is mostly new numbers:** for a pig, nearly every box and all 11 wound points changed. `fit_layout.py` does most of it. The gore tiles and the skinned painting fitted as they are.

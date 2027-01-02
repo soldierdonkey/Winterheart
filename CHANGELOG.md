@@ -12,6 +12,8 @@
 
 - carcasses: a polar bear is as large dead as alive. On the ground it takes three blocks in a row, and any of them can be clicked. It gives 1 to 3 skins, a lot of fat, and the fish it had eaten, which it no longer drops when killed.
 
+- carcasses: cod, salmon and pufferfish have new carcasses too. Lay one on the ground and cut it up at once: they aren't hung or bled. A cleaver takes the head of a cod or a salmon, and a skinning knife its two fillets. A pufferfish loses its spiny skin to the skinning knife and its meat to the cleaver. So far only creative mode has them.
+
 - carcasses: Carry On shows the carcass you carry, with its coat and its cuts.
 
 - carcasses: carcasses are larger in the inventory. A polar bear fills its slot, and smaller animals stay somewhat smaller.
