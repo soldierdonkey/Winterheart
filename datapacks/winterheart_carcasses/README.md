@@ -9,6 +9,7 @@ Minecraft 1.20.1 datapack by soldierdonkey2, made for the Winterheart modpack.
 - Cutting up a cow, pig, sheep, rabbit, chicken or polar bear carcass gives a head, skins, fat, hooves and organs from Butchery, and beef, pork, mutton, rabbit, chicken or Butchery's polar bear meat and bones. A rabbit gives rabbit hide and its two hind feet instead of a skin and hooves, a chicken feathers, its feet and a wishbone. A polar bear has no hooves, and gives the fish that it drops in vanilla. A cod or a salmon gives Butchery's fillets and a bone, a pufferfish Butchery's spikes and pufferfish meat and a bone. The sheep's wool, the rabbit's hide and the bone meal from a fish's head are the mod's own loot.
 - Only cleavers and skinning knives work, not axes. Shears only take the wool off a sheep.
 - Carcasses hang from Butchery's hook and rope, not from chains.
+- A killed cod, salmon or pufferfish leaves no carcass. In the modpack their carcasses come from fishing.
 - Bleeding and cutting use Gore Edition's blood, with less of it for a fish, and wetter sounds.
 
 It only overrides loot tables, tags and effects files of the mod. The rules of the animals, such as the order of the cuts, stay the mod's own.
