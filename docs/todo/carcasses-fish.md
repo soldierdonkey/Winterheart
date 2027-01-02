@@ -24,6 +24,8 @@ Settled on 2027-01-01. Change them here if the plan changes.
 | Drawings | Approved by the user from pictures of every stage, with one change: the cod without its upper fillet has 3 ribs above and 3 below the spine (the draft had 2 below). Fins and bones stay as thick as drawn |
 | Tooltip | `Headless` for a cod or a salmon without its head, and `Partly butchered` without its upper fillet too. `Skinned` for a pufferfish without its skin |
 | Stacks | 16, for fish in the same state |
+| Blood of a fish | A smaller spray than other animals, for all three: a little blood at every cut, the fish stays visible while it is cut, and no stain covers the cod's spine. Effects file `carcasses:fish`, in the mod and in the pack. 3 bursts in the pack, 8 bits in the mod alone, and no flying red bits |
+| Guide page | The Butchering page stays as it is: it doesn't say that fish are cut up on the ground |
 | Size of the item | True size in the hand, on the ground and in an item frame. Poses are in [carcasses-holding-poses](carcasses-holding-poses.md) |
 | A fish clicked onto a hook or chain | It isn't hung or laid down, and the action bar says `This is too small to be hung`. The same for any species that can't hang. Sneaking lays it down beside the hook, as every carcass |
 | `catchItems` format | An item ID with optional NBT, as in `/give`: `"minecraft:cod": "carcasses:carcass{BlockEntityTag:{Species:'carcasses:cod',id:'carcasses:carcass'}}"`. With the `id` they stack with other carcasses. Plain IDs keep working. An entry that can't be read logs a warning and gives the fish's loot table, as an unknown item does now |
@@ -65,10 +67,15 @@ Decisions, open questions, dead ends. Newest at the bottom, dated.
 - 2027-01-01: Inferred: two new shared tiles, `cut_fillet` and `fish_eye`, as no tile shows a fish's inside or an open eye (mirrors `cut_torso` and `eye` in `gen_gore_textures.py`).
 - 2027-01-01: Inferred: the carcass also replaces cooked fish and bone meal (mirrors `chicken.json`, and vanilla's loot tables `minecraft:entities/cod`, `salmon` and `pufferfish`).
 - 2027-01-01: Inferred: a carcass takes one block, also the salmon's, whose head and tail stand out (mirrors the cow's `hitbox`).
-- 2027-01-01: Inferred: the cuts use the sounds and blood of all others (mirrors `chicken.json`, which names no `effects`).
+- 2027-01-01: Inferred: the cuts use the sounds and blood of all others (mirrors `chicken.json`, which names no `effects`). Replaced: see Blood of a fish in the [Decisions](#decisions).
 - 2027-01-01: Inferred: the pack has no table of its own for the heads, as they are the same (mirrors the rabbit's `skin.json`).
 - 2027-01-01: Found in step 2: an item made from the first example of the `catchItems` decision, which had no `id`, works, but doesn't stack with a carcass that was laid and broken, killed or taken from the creative tab. Those also have the `id` that the game writes. With `{BlockEntityTag:{Species:'carcasses:cod',id:'carcasses:carcass'}}` they stack, so the example now has it.
 - 2027-01-01: Inferred: `catchItems` is read once per load, and a bad entry warns then, not at each catch (mirrors the reload listener in `Config.java`, where every other key is read).
 - 2027-01-01: Inferred: an entry with anything after the item, such as a count, counts as unreadable (mirrors `/give`, which takes the count as a separate argument).
 - 2027-01-01: Inferred: the docs say why the `id` is in the entries, as the JSON can't hold a comment (mirrors the `id` in `docs/features/carcasses.md`, "Block, item and saved data").
 - 2027-01-01: The user approved Looting, the tooltips, stacks of 16, the true size and sneaking at a hook ("those are fine, keep going"). They moved from here to the Decisions.
+- 2027-01-01: The user saw pictures of the cuts and asked for a "smaller spray for all three fish". Built between steps 3 and 4. It isn't a step, so Progress doesn't count it. On the Butchering guide page: "Leave the page as it is."
+- 2027-01-01: Inferred: one effects file for all three fish, named `fish`, in the mod and replaced as a whole by the pack (mirrors `shear.json`, and `default.json` in both).
+- 2027-01-01: Inferred: `cut_break` is off for fish, as its red bits are as many and as large as on a chicken and can't be made fewer. Its sound stays, as an entry of the list (mirrors `shear.json`, and `SoundType.HONEY_BLOCK` in `Carcasses.java`).
+- 2027-01-01: Inferred: the stain is avoided by not sending the particle that leaves it. The wounds stay where the cuts are (mirrors `wound` in `mod-src/carcasses/README.md`).
+- 2027-01-01: Inferred: the amounts, 3 bursts in the pack and 8 bits in the mod alone. No precedent: the fish stays visible and some blood shows at every cut, while 1 burst could hardly be seen at two cuts and 4 bits showed nothing at one ([tests](../features/carcasses.md#changes)). The user then saw the pack's spray beside the old one: "keep the spray as it is".

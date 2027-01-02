@@ -23,6 +23,7 @@ Our own mod `carcasses`, meant to replace Butchery: animals leave carcasses that
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/CarcassEffects.java`: loads the effects files; plays the sounds and blood
 - `mod-src/carcasses/src/main/resources/data/carcasses/carcass_effects/default.json`: those sounds and blood
 - `mod-src/carcasses/src/main/resources/data/carcasses/carcass_effects/shear.json`: the sound of shearing, without blood
+- `mod-src/carcasses/src/main/resources/data/carcasses/carcass_effects/fish.json`: the sounds and smaller spray of cutting up a fish
 - `config/carryon-common.toml`: how Carry On puts a carcass down (owned by [mod-configs](mod-configs.md))
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/Butchering.java`: the click that starts the bleeding or makes a cut, and the bleeding itself
 - `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/AnimalDrops.java`: puts the carcass in an animal's drops
@@ -256,11 +257,13 @@ One click with the main hand makes one cut:
 
 ### Effects
 
-`data/carcasses/carcass_effects/default.json` has the sounds and blood of hanging, bleeding and cutting for all species ([format](../../mod-src/carcasses/README.md#effects)). Blood sprays from the cut's `wound`. The mod's own file uses vanilla particles.
+`data/carcasses/carcass_effects/default.json` has the sounds and blood of hanging, bleeding and cutting for all species, except the cuts of the fish ([format](../../mod-src/carcasses/README.md#effects)). Blood sprays from the cut's `wound`. The mod's own file uses vanilla particles.
 
 Each cut also plays the event of the block breaking, with its sound and red bits, unless `cut_break` is off.
 
 A cut can name another file with `effects`, for example for shearing without blood. That file's `cut_sounds`, `cut_spray` and `cut_break` then replace those of `default.json`, with nothing taken over. It is a file of its own because the pack replaces `default.json` as a whole. A missing one gives a warning, and the cut has only the event of the block breaking. The sheep's wool uses `carcasses:shear`: the sound of shearing, no blood and no block event.
+
+The cuts of the cod, the salmon and the pufferfish use `carcasses:fish`, in the mod and in the pack. It sprays less, and only particles that are gone within about 2 seconds: the pack's `default.json` hid most of a cod at first when its upper fillet was cut, and the stain of `gore_edition:generic_meats` could then cover the spine for more than 30 seconds. How large a particle is and how long it stays can't be set here, only which one, how many and how fast. `cut_break` is off, as the red bits of the event can't be made fewer; its sound is in the list instead. A change to the cutting sounds in `default.json` has to be made in `fish.json` too.
 
 ### Breaking
 
@@ -322,6 +325,7 @@ The meat is painted as an unwrapped animal (`skinned_body`), not as repeating ti
 | loot tables | `datapacks/winterheart_carcasses/data/carcasses/loot_tables/cow/` | see files | What each cut gives |
 | tool and support tags | `datapacks/winterheart_carcasses/data/carcasses/tags/` | see files | What cuts it, what it hangs from |
 | sounds and blood | `datapacks/winterheart_carcasses/data/carcasses/carcass_effects/default.json` | see file | Effects of hanging, bleeding and cutting |
+| fish: sounds and blood | `datapacks/winterheart_carcasses/data/carcasses/carcass_effects/fish.json`; for the mod alone `mod-src/carcasses/src/main/resources/data/carcasses/carcass_effects/fish.json` | 3 bursts of `gore_edition:generic_death_blood`, spread and speed 0.04; 8 bits of redstone block, spread 0.04, speed 0.03 | Effects of cutting up a fish |
 | `Cow Carcass` | `config/Butchery.toml` | false | On: cows drop Butchery's carcass too |
 | `Pig Carcass` | `config/Butchery.toml` | false | On: pigs drop Butchery's carcass too |
 | `palette` | `mod-src/carcasses/src/main/resources/assets/carcasses/carcasses/cow.json` | `red` | Colour of the meat. Required in every layout |
@@ -390,7 +394,7 @@ The meat is painted as an unwrapped animal (`skinned_body`), not as repeating ti
 | `looks` | a species file in `data/<namespace>/carcasses/` | none; the cow, the pig, the chicken, the polar bear and the fish have none | Which saved values of the animal the carcass keeps, their names and the default |
 | `starts_without` | same | none | Parts an animal may have lost alive |
 | `before_bleeding` | a cut in a species file | `false` | On: the cut can also be made before the animal has bled out |
-| `effects` | same | `carcasses:default` | Effects file with the sounds and blood of this cut |
+| `effects` | same | `carcasses:default`; the fish: `carcasses:fish` | Effects file with the sounds and blood of this cut |
 | `cut_break` | an effects file in `data/<namespace>/carcass_effects/` | `true` | Off: cutting doesn't also sound and look like the block breaking |
 | `MOST`, `SIDE`, `HEIGHT` | `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/Hitbox.java` | 48, 1, 2 | Largest side of a hitbox, and how far extra blocks can be from the carcass. They belong together, and `SIDE` and `HEIGHT` set the saved states of the extra block |
 | `LEFTOVER_TICKS` | `mod-src/carcasses/src/main/java/io/github/soldierdonkey2/carcasses/CarcassExtraBlock.java` | 20 | When a new extra block looks whether a carcass claims it |
@@ -410,6 +414,14 @@ The meat is painted as an unwrapped animal (`skinned_body`), not as repeating ti
 
 ## Changes
 
+- 2027-01-01: Cutting up a fish sprays less blood, in the pack and in the mod alone. The user had seen pictures of a cod partly or mostly hidden by the blood at first and then stained: "yes, smaller spray for all three fish". Each cut sent 8 `gore_edition:generic_death_blood`, 4 `gore_edition:generic_meats` and the red bits of the block event. It now sends 3 of the first, slower and closer together, and nothing else; the mod alone sends 8 bits of redstone block instead of 12 and the event ([Effects](#effects)). No Java changed. Tested with a temporary probe mod, since removed, in hidden clients on `Carcass Test` (a copy of a world, server at 20 ticks a second), sanity and mob spawns off, with the player's visible breath off in the client config for the pictures, since put back:
+  - **Which particle does what:** each was sent alone at the wound of a cod. `generic_death_blood` makes the mound, and is gone between 0.7 and 1.5 seconds later, whether 1, 3 or 8 are sent. `generic_meats` makes the stain, still there after 30 seconds.
+  - **How much of the fish is hidden**, counted in pictures against a clean one of the same stage: the cod's upper fillet 54 to 67% before (three cuts) and 6 to 22% now (six) after 0.4 seconds, and 1 to 32% before and nothing now after 5 seconds. The other stages at most 21% now after 0.4 seconds, and nothing from 1.5 seconds on. Some blood showed at every cut.
+  - **Other amounts:** 1 burst could hardly be seen at the salmon's upper fillet and the pufferfish's skin. 4 bits of redstone block showed nothing at one of ten cuts, so the mod alone has 8.
+  - **Sounds:** every cut of the fish sent the same sounds as before, that of the block breaking included. Its pitch now varies by up to 10%, like the others'.
+  - **Other animals:** eight cuts of a chicken sent the same sounds, particles and events to the same places with the old and the new jar. The species files of the six other animals and both `default.json` are unchanged.
+  - **Without the pack:** a game folder with only this mod and the probe. The same cuts sent what the mod's own file says; the fish stayed visible, one cod hidden to 43% after 0.4 seconds, and the last bits were gone before 5 seconds. No ERROR lines.
+  - **Load test** without the probe, `./run-pack.sh --headless --world "Carcass Test"`: pass, joined in 28 s, `loaded 9 species`, `loaded effects: 2 sprays, drips; files: 3` (2 before). 56 ERROR lines as before, none from `carcasses`, and no warning about an effects file or a particle.
 - 2027-01-01: Fishing gives the carcasses of cod, salmon and pufferfish. Nothing changed in the mod itself; the tests are in [fishing](fishing.md#changes).
 - 2027-01-01: The cod, the salmon and the pufferfish can be laid down and cut up: species files, loot, names and tags. Nothing gives them in survival yet: fishing still gives Butchery's, and a killed fish leaves nothing as before ([todo](../todo/carcasses-fish.md)). Clicked onto a hook, they say `This is too small to be hung`, as the user asked, and so does any species that can't hang; before, such a click did nothing and said nothing. How carcasses are drawn in the hand, in a slot, on the ground and in an item frame didn't change. Tested with a temporary probe mod, since removed, in a hidden client on `Carcass Test` (a copy of a world, server at 20 ticks a second), sanity and mob spawns off:
   - **Cutting, in the pack:** each fish laid down was cut at once, in order, with cleaver and skinning knife, and all the way with a Farmer's Delight knife. The tool of another cut, shears, a stick, an axe and a bare hand did nothing. Each cut cost 1 durability and sprayed blood at the wound.
@@ -419,7 +431,7 @@ The meat is painted as an unwrapped animal (`skinned_body`), not as repeating ti
   - **Saving:** all eight stages were the same after a restart. The cod without its upper fillet was then cut, and that worked.
   - **Killed fish, in the pack:** 35 of each, hit by a player, burning, from a bucket or by `/kill`, left nothing with the present fishing config. Three chickens left one carcass each.
   - **Without the pack:** a game folder with only this mod and the probe. 60 of each fish, killed in the same four ways, left one carcass each and no fish or bone meal. 40 of each cut with axe and shears gave 1 to 2 cod, 1 to 3 salmon and 1 to 3 pufferfish, and only vanilla items; clicks, a chain, stacks, tooltips as in the pack. No ERROR lines.
-  - **Pictures:** in first and third person, in a slot, on the ground and in an item frame all three are recognisable. The cod is small in a frame, and in first person the salmon and the pufferfish run a little over the edge of the screen, as the chicken does. A cut hides most of a cod behind blood for about a second, and a stain stays for more than 30 seconds, gone after 90.
+  - **Pictures:** in first and third person, in a slot, on the ground and in an item frame all three are recognisable. The cod is small in a frame, and in first person the salmon and the pufferfish run a little over the edge of the screen, as the chicken does. Cutting off the upper fillet hides most of a cod behind blood at first, and a stain stays for more than 30 seconds, gone after 90.
   - **Load test** without the probe, `./run-pack.sh --headless --world "Carcass Test"`: pass, joined in 26 s, `loaded 9 species`, `loaded 9 carcass layouts`. `/loot` gave Butchery's fillet, raw salmon, spikes and pufferfish meat. 56 ERROR lines as before, none from `carcasses`.
 - 2027-01-01: Drew the cod, the salmon and the pufferfish. Nothing changes for players yet: they have no species files. The gore texture got the palette `orange` for the salmon and two tiles, `cut_fillet` and `fish_eye`; all older tiles keep their places and pixels. A layout without a hanging pose no longer logs a warning at every load, only when such a carcass hangs, and `preview_layout.py` draws and checks it. The style guide's rules for [fish](../../mod-src/carcasses/STYLE.md#fish) are now tested, with the stages of the [cuts](../todo/carcasses-fish.md#decisions). The user looked at pictures of every stage before anything was committed: "they look good. the fins are fine", with one change, a third rib below the cod's spine, so that it has 3 above and 3 below. Tested with a temporary probe mod, since removed, in a hidden client on `Carcass Test` (sanity and mob spawns off):
   - **Pictures:** every stage of the three, placed with `/setblock`, from the front, from behind and from above. They look like the approved ones, rib included, with no faces fighting for the same place and no gaps. These are stills: nobody has walked around them yet.
